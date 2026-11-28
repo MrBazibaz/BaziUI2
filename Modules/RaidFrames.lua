@@ -1043,7 +1043,13 @@ local function updatePartyCast(f,preview)
     cast.endTime=endTime
     cast.channel=channel
     cast.label:SetText(name)
-    cast:SetStatusBarColor(notInterruptible and .5 or .72,notInterruptible and .5 or .43,notInterruptible and .5 or .20)
+    local interruptKnown = not (issecretvalue and issecretvalue(notInterruptible))
+        and not (canaccessvalue and not canaccessvalue(notInterruptible))
+    if not interruptKnown then
+        cast:SetStatusBarColor(.5,.5,.5)
+    else
+        cast:SetStatusBarColor(notInterruptible and .5 or .72,notInterruptible and .5 or .43,notInterruptible and .5 or .20)
+    end
     cast:SetMinMaxValues(0,1)
     cast:Show()
 end
