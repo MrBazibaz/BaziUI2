@@ -716,7 +716,7 @@ local sections = {
         {"Interrupts", "interrupts"}, {"Elite kills", "eliteKills"}, {"Largest heal", "largestHeal"},
         {"Near-death experiences", "nearDeath"}, {"Combats finished", "battles"},
         {"Combats survived", "battlesSurvived"}, {"Kills per hour", "killsRate"},
-        {"Most used ability", "topAbility"}, {"Pet deaths", "petDeaths"}, {"Revive Pet casts", "petRevives"}, {"Times fed", "petFeeds"}, {"Dismiss Pet casts", "petDismissals"}, {"Call Pet casts", "petCalls"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
+        {"Most used ability", "topAbility"}, {"Pet deaths", "petDeaths"}, {"Pet revives", "petRevives"}, {"Times fed", "petFeeds"}, {"Pet dismissals", "petDismissals"}, {"Call Pet casts", "petCalls"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
     {"Gathering", "Sprig", {{"Veins mined", "veins"}, {"Herbs picked", "herbs"}, {"Creatures skinned", "skinned"},
         {"Materials gathered", "materials"}, {"Profession skill gains", "profession"},
         {"Gathering value", "gatheredValue", inventory.Money}, {"Most gathered", "topMaterial"},
@@ -752,7 +752,7 @@ function Stats.CleanAbilityRecords(totals)
     if not totals then return end
     if totals.abilityCounts then
         local removed = 0
-        for _, name in ipairs({"Smelt Copper", "Auto Shot", "Fishing"}) do
+        for _, name in ipairs({"Smelt Copper", "Auto Shot", "Fishing", "Feed Pet", "Revive Pet", "Dismiss Pet", "Call Pet", "Tame Beast"}) do
             removed = removed + (totals.abilityCounts[name] or 0)
             totals.abilityCounts[name] = nil
         end
@@ -1026,6 +1026,11 @@ local function highlights(totals, scope, records, limit)
         if pick.key == "topPicked" then pick.item = totals.topPicked end
         if pick.key == "topFarmed" then pick.item = totals.topFarmed end
         local identity = pick.item and (pick.item.id or pick.item.link)
+        if pick.key == "topAbility" and totals.topAbility then identity = "spell:" .. totals.topAbility.name end
+        if pick.key == "deadliestAbility" then
+            local spellName = abilityInfo(totals.deadliestSpellID)
+            if spellName then identity = "spell:" .. spellName end
+        end
         if (not pick.overlap or not used[pick.overlap]) and (not identity or not shownItems[identity]) then
             if pick.overlap then used[pick.overlap] = true end
             if identity then shownItems[identity] = true end
@@ -1041,7 +1046,9 @@ local function highlights(totals, scope, records, limit)
                 pick.detail = ("%d killing blows · %d deaths"):format(pvpKills, pvpDeaths)
             elseif pick.key == "highestDPS" then
                 pick.display = ("%.1f"):format(pick.value)
-            elseif pick.key == "dungeonTime" or pick.key == "petTime" then
+            elseif pick.key == "petTime" then
+                pick.display = pick.value >= 3600 and ("%dh %02dm"):format(math.floor(pick.value / 3600), math.floor(pick.value / 60) % 60) or ("%dm %02ds"):format(math.floor(pick.value / 60), math.floor(pick.value) % 60)
+            elseif pick.key == "dungeonTime" then
                 pick.display = fmtTime(pick.value)
             elseif pick.key == "topAbility" then
                 pick.detail = totals.topAbility.name .. " · casts"
@@ -1470,11 +1477,11 @@ local function paintCharacterPortrait(texture, entry)
 end
 
 local accountTotalMetrics = {
-    {"petRevives", "Revive Pet casts", "Heart"}, {"petFeeds", "Times fed", "Heart"},
-    {"petDismissals", "Dismiss Pet casts", "Heart"}, {"petCalls", "Call Pet casts", "Heart"},
+    {"petRevives", "Pet revives", "Heart"}, {"petFeeds", "Times fed", "Heart"},
+    {"petDismissals", "Pet dismissals", "Heart"}, {"petCalls", "Call Pet casts", "Heart"},
     {"topFarmed", "Most farmed material", "Sprig"}, {"topMined", "Most mined", "Sprig"},
     {"topPicked", "Most picked", "Sprig"}, {"topSkinned", "Most skinned", "Dagger"}, {"topFish", "Most fished", "Sprig"},
-    {"topAbility", "Signature ability", "Swords"},
+    {"topAbility", "Top ability", "Swords"},
     {"topCrafted", "Most crafted", "AccountCrafting"}, {"topHunted", "Most hunted", "Swords"},
     {"fishCaught", "Fish caught", "Sprig"},
     {"fishingValue", "Fishing value", "Coins"}, {"petDeaths", "Pet deaths", "Skull"},
@@ -2815,7 +2822,8 @@ function Stats.RecordAbility(id, castGUID)
     if castGUID and Stats.lastAbilityCast == castGUID then return end
     Stats.lastAbilityCast = castGUID
     local petMetric = ({[982] = "petRevives", [6991] = "petFeeds", [2641] = "petDismissals", [883] = "petCalls"})[id]
-    if petMetric then record(petMetric, 1) end
+    if petMetric then record(petMetric, 1); return end
+    if id == 1515 then return end
     -- Count only spells present in the player's class spellbook.
     local book = C_SpellBook
     local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
@@ -2897,7 +2905,7 @@ local function handleLootAndPetEvent(event, first)
             end
         else
             local crafted, amount, link = D.ReadSelfLoot(first, true)
-            if crafted then
+            if crafted and crafted ~= 20558 and crafted ~= 20559 and crafted ~= 20560 then
                 record("crafted", amount)
                 local name = link and link:match("|h%[(.-)%]|h")
                 if name and finite(amount) and amount > 0 then
