@@ -5646,71 +5646,86 @@ local function CreateVersionHistoryPage()
     page:SetAllPoints(contentFrame)
     pages["Version History"] = page
 
-    local panel = CreatePanel(page, -10, 458)
+    local panel = CreatePanel(page, -10, 578)
     CreateSection(panel, "VERSION HISTORY", -14)
 
+    local release = CreateLabel(panel, "v1.18", "GameFontNormalLarge")
+    release:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -56)
+    release:SetTextColor(1, 0.81, 0.45)
+    local releaseNotes = {
+        "Expanded Session, Today, Lifetime and Account statistics with dynamic highlights.",
+        "Detailed gathering, fishing, crafting, pet and ability statistics.",
+        "Dynamic account records, improved layouts and copyable diagnostics.",
+        "Combat compatibility fixes and integrated chat renamed to BaziChat.",
+    }
+    for i, note in ipairs(releaseNotes) do
+        local label = CreateLabel(panel, note, "GameFontHighlightSmall")
+        label:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -83 - (i - 1) * 20)
+        label:SetTextColor(0.92, 0.79, 0.65)
+    end
+
     local current = CreateLabel(panel, "v1.17", "GameFontNormalLarge")
-    current:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -56)
+    current:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -176)
     current:SetTextColor(1, 0.81, 0.45)
     local currentNotes = CreateLabel(panel,
         "Live module movers with drag locks, and quick keybinding for Bazi action bars.",
         "GameFontHighlightSmall")
-    currentNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -83)
+    currentNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -203)
     currentNotes:SetTextColor(0.92, 0.79, 0.65)
     local extraNotes = CreateLabel(panel,
         "Contextual Dashboard, Smart Alerts, Journey, Alt Manager and loot upgrades.",
         "GameFontHighlightSmall")
-    extraNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -103)
+    extraNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -223)
     extraNotes:SetTextColor(0.92, 0.79, 0.65)
 
     local lastVersion = CreateLabel(panel, "v1.1.3", "GameFontNormalLarge")
-    lastVersion:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -142)
+    lastVersion:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -262)
     lastVersion:SetTextColor(1, 0.81, 0.45)
     local lastNotes = CreateLabel(panel,
         "Portable quest tracker positions, smoother cast bars, and fixes for auras, bags, fonts and tooltips.",
         "GameFontHighlightSmall")
-    lastNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -169)
+    lastNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -289)
     lastNotes:SetTextColor(0.92, 0.79, 0.65)
     local lastExtraNotes = CreateLabel(panel,
         "Available quest markers, quest reward values, and automatic cleanup of finished loot rolls.",
         "GameFontHighlightSmall")
-    lastExtraNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -189)
+    lastExtraNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -309)
     lastExtraNotes:SetTextColor(0.92, 0.79, 0.65)
 
     local appearance = CreateLabel(panel, "v1.1.2", "GameFontNormalLarge")
-    appearance:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -220)
+    appearance:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -340)
     appearance:SetTextColor(1, 0.81, 0.45)
     local appearanceNotes = CreateLabel(panel,
         "New settings artwork, rounded controls, and matching inventory scrollbars and close buttons.",
         "GameFontHighlightSmall")
-    appearanceNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -247)
+    appearanceNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -367)
     appearanceNotes:SetTextColor(0.92, 0.79, 0.65)
 
     local meterVersion = CreateLabel(panel, "v0.8.1", "GameFontNormalLarge")
-    meterVersion:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -279)
+    meterVersion:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -399)
     meterVersion:SetTextColor(1, 0.81, 0.45)
     local meterNotes = CreateLabel(panel,
         "Damage and healing meters with automatic fight switching, spell breakdowns and dual windows.",
         "GameFontHighlightSmall")
-    meterNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -306)
+    meterNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -426)
     meterNotes:SetTextColor(0.92, 0.79, 0.65)
 
     local previous = CreateLabel(panel, "v0.1.2", "GameFontNormalLarge")
-    previous:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -339)
+    previous:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -459)
     previous:SetTextColor(1, 0.81, 0.45)
     local previousNotes = CreateLabel(panel,
         "Tooltip development: positioning, appearance and content controls.",
         "GameFontHighlightSmall")
-    previousNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -366)
+    previousNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -486)
     previousNotes:SetTextColor(0.92, 0.79, 0.65)
 
     local original = CreateLabel(panel, "v0.1.0", "GameFontNormalLarge")
-    original:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -399)
+    original:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -519)
     original:SetTextColor(1, 0.81, 0.45)
     local originalNotes = CreateLabel(panel,
         "Original options menu, settings and module placeholders.",
         "GameFontHighlightSmall")
-    originalNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -426)
+    originalNotes:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -546)
     originalNotes:SetTextColor(0.92, 0.79, 0.65)
     return page
 end
