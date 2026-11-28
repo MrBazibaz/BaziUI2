@@ -150,8 +150,22 @@ local function record(key, value, maximum)
     updatePersonalBest(key, today[key], today, day(at))
 end
 
-local petState
+local petState, petClock
+local function checkpointPet()
+    local at = now()
+    if session and inWorld and petState == false and petClock then
+        local seconds = math.max(0, math.min(20, at - petClock))
+        session.totals.petTime = (session.totals.petTime or 0) + seconds
+        character.lifetimeStats.petTime = (character.lifetimeStats.petTime or 0) + seconds
+        for second = at - seconds, at - 1 do
+            local totals = daily(second)
+            totals.petTime = (totals.petTime or 0) + 1
+        end
+    end
+    petClock = at
+end
 local function samplePet(baseline)
+    if baseline then petClock = now() else checkpointPet() end
     local exists = D.Call(UnitExists, "pet")
     if exists ~= true and exists ~= 1 then petState = nil; return end
     local dead = D.Call(UnitIsDeadOrGhost, "pet")
@@ -162,6 +176,7 @@ end
 
 local function checkpoint()
     if not session or not inWorld then return end
+    checkpointPet()
     local at = now()
     local seconds = math.max(0, math.min(20, at - clock))
     session.lastSeen = at
@@ -855,6 +870,7 @@ local highlightRules = {
     {"topHunted", "Most Hunted", "Skull", "combat", 5, 32, nil, "huntVolume"},
     {"streak", "Best Killstreak", "Skull", "combat", 5, 38, "Consecutive solo kills"},
     {"petDeaths", "Questionable Ownership", "Skull", "pet", 3, 32, "Pet deaths"},
+    {"petTime", "Best Friends", "Heart", "pet", 1800, 25, "Time with a living active pet"},
     {"deadliestAbility", "Deadliest Ability", "Swords", "combat", 150, 34, nil, "damage"},
     {"damage", "Damage Dealt", "Swords", "combat", 500, 15, "Total outgoing damage", "damage"},
     {"highestDPS", "Highest DPS", "Dagger", "combat", 10, 25, "Best completed fight"},
@@ -966,7 +982,7 @@ local function highlights(totals, scope, records, limit)
                 pick.detail = ("%d killing blows · %d deaths"):format(pvpKills, pvpDeaths)
             elseif pick.key == "highestDPS" then
                 pick.display = ("%.1f"):format(pick.value)
-            elseif pick.key == "dungeonTime" then
+            elseif pick.key == "dungeonTime" or pick.key == "petTime" then
                 pick.display = fmtTime(pick.value)
             elseif pick.key == "topHunted" then
                 pick.detail = totals.topHunted.name .. " · XP kills"
