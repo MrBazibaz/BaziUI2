@@ -261,7 +261,9 @@ local function deleteItem(request)
         BaziUI:Print("The client blocked item deletion. Try again after combat if you are still fighting.")
         return
     end
-    if BaziUI.ActivityStats then BaziUI.ActivityStats.RecordCleanupDiscard(current.stackCount) end
+    if BaziUI.ActivityStats then
+        BaziUI.ActivityStats.RecordCleanupDiscard(current.stackCount, value(current))
+    end
     if origin ~= "loot" then queueCleanupRefresh(); return end
     pendingLoot = best
     C_Timer.After(1, function()
