@@ -36,6 +36,8 @@ local function protectedAltUpgrade(item)
         if issecretvalue and (issecretvalue(live.isBound) or issecretvalue(live.hyperlink)) then return true end
         if live.hyperlink ~= item.hyperlink or type(live.isBound) ~= "boolean" then return true end
         if live.isBound then return false end
+        -- Defer tooltip-based alt scoring during combat; preserve uncertain gear.
+        if InCombatLockdown() then return true end
         return #advisor.AltRecommendations(item.hyperlink, true) > 0
     end)
     -- Never discard equipment when the protection check fails.
