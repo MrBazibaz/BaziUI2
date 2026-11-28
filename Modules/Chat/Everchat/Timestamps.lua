@@ -422,7 +422,8 @@ local function OnDisplayRefreshed(chatFrame)
 	if first and Readable(left) then
 		local point, relative, edge, _, y = first:GetPoint(1)
 		local anchorLeft = relative and relative:GetLeft()
-		if (point == "TOPLEFT" or point == "BOTTOMLEFT") and (edge == "TOPLEFT" or edge == "BOTTOMLEFT")
+		if canaccessvalue(point) and canaccessvalue(edge)
+			and (point == "TOPLEFT" or point == "BOTTOMLEFT") and (edge == "TOPLEFT" or edge == "BOTTOMLEFT")
 			and Readable(anchorLeft) and Readable(y) then
 			first:SetPoint(point, relative, edge, left + previousInset - anchorLeft, y)
 		else
