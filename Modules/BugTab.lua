@@ -130,6 +130,19 @@ local function capture(message, stack, eventSource, context)
     return true
 end
 
+function bugs.AddDiagnostic(message, report)
+    if type(message) ~= "string" or type(report) ~= "string" then return end
+    local logs = store.logs
+    local key = "diagnostic:" .. message
+    for i = #logs, 1, -1 do
+        if logs[i].key == key then table.remove(logs, i) end
+    end
+    table.insert(logs, 1, {key = key, source = "BaziUI", message = message,
+        count = 1, time = time(), stack = report})
+    if #logs > 100 then table.remove(logs) end
+    bugs.revision = bugs.revision + 1
+end
+
 local previous
 local function onError(message)
     if forwarding then return end
