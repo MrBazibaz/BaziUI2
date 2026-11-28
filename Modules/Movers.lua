@@ -258,9 +258,7 @@ local function makeOverlay(spec)
     label:SetWordWrap(false)
     frame.moverLabel = label
     frame:SetScript("OnClick", function()
-        if not spec.optionsPage or not addon.Options or InCombatLockdown() then selectEntry(spec); return end
-        M.Finish(true)
-        addon.Options:OpenModule(spec.optionsPage, spec.optionsSubpage)
+        selectEntry(spec)
     end)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", startDrag)
