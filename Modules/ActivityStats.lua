@@ -1433,6 +1433,9 @@ local function paintCharacterPortrait(texture, entry)
 end
 
 local accountTotalMetrics = {
+    {"abilityCasts", "Successful casts", "Swords"}, {"fishCaught", "Fish caught", "Sprig"},
+    {"fishingValue", "Fishing value", "Coins"}, {"petDeaths", "Pet deaths", "Skull"},
+    {"petTime", "Time together", "Heart"}, {"discardedValue", "Recorded discarded value", "Coins"},
     {"kills", "Enemies killed", "Swords"}, {"deaths", "Deaths", "Skull"},
     {"honorableKills", "Honorable kills", "Dagger"}, {"honor", "Honor gained", "Shield"}, {"quest", "Quests completed", "Quest"},
     {"crafted", "Items crafted", "AccountCrafting"}, {"materials", "Materials gathered", "Sprig"}, {"earned", "Money earned", "Coins"},
@@ -1557,9 +1560,9 @@ end
 
 local function accountValue(key, value)
     if not finite(value) then return "—" end
-    if key == "time" or key == "dungeonTime" then return ("%dh %02dm"):format(math.floor(value / 3600), math.floor(value / 60) % 60) end
+    if key == "time" or key == "dungeonTime" or key == "petTime" then return ("%dh %02dm"):format(math.floor(value / 3600), math.floor(value / 60) % 60) end
     if key == "net" then return fmtNet(value) end
-    if moneyHighlights[key] or key == "spent" or key == "repair" then return inventory.Money(value) end
+    if moneyHighlights[key] or key == "spent" or key == "repair" or key == "fishingValue" then return inventory.Money(value) end
     if key == "highestDPS" then return ("%.1f"):format(value) end
     return numeral(value)
 end
