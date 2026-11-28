@@ -2668,7 +2668,7 @@ local function recordFishing(id, count, link)
     if not available or not finite(count) or count <= 0 or count > available then return end
     fishingPending[id] = available - count
     local _, _, _, _, _, _, _, _, _, _, vendor, class, subclass = D.Call(inventory.GetItemInfo, link or id)
-    if class ~= 7 or subclass ~= 8 then return end
+    if not finite(class) or not finite(subclass) or class ~= 7 or subclass ~= 8 then return end
     record("fishCaught", count)
     if finite(vendor) and vendor >= 0 then record("fishingValue", vendor * count) end
     local name = link and link:match("|h%[(.-)%]|h")
@@ -2688,10 +2688,11 @@ function Stats.RecordAbility(id, castGUID)
     if trace and (id == 6991 or id == 982 or id == 883 or id == 2641 or id == 1515) then
         debugLog("Pet action", id, "exists", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "name", D.Call(UnitName, "pet"), "guid", D.Call(UnitGUID, "pet"))
     end
-    if gatheringSpells[id] then return end
+    if gatheringSpells[id] or id == 75 then return end
     local info = C_Spell and D.Call(C_Spell.GetSpellInfo, id)
     local name = type(info) == "table" and info.name or D.Call(GetSpellInfo, id)
-    if type(name) ~= "string" or name == "" then return end
+    if not D.Read(name) or type(name) ~= "string" or name == "" then return end
+    if not D.Read(castGUID) then castGUID = nil end
     if castGUID and Stats.lastAbilityCast == castGUID then return end
     Stats.lastAbilityCast = castGUID
     local petMetric = ({[982] = "petRevives", [6991] = "petFeeds", [2641] = "petDismissals", [883] = "petCalls"})[id]
@@ -2845,8 +2846,11 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
     elseif event == "PLAYER_DEAD" then
         local encounter = fight or finishingFight
         if encounter then encounter.died = true end
-        debugLog("Player died")
-        record("deaths", 1); chain, lastKill = 0, nil
+        if not Stats.lastDeathAt or GetTime() - Stats.lastDeathAt > 1 then
+            Stats.lastDeathAt = GetTime()
+            debugLog("Player died")
+            record("deaths", 1); chain, lastKill = 0, nil
+        end
     elseif event == "GROUP_ROSTER_UPDATE" then
         if isGrouped() then chain, lastKill = 0, nil end
     elseif event == "QUEST_TURNED_IN" then
