@@ -661,8 +661,28 @@ function UI.Settings(kind, parent, helpers)
         local target
         local sync = dropdown(panel, 209, 20, y, function()
             local result = {{false, "Choose an offline character"}}
+            local entries, counts = {}, {}
+            local profiles = BaziUIDB and BaziUIDB.personalProfiles or {}
             for key, char in pairs(M.Characters()) do
-                if key ~= A.Key() and char.identity then result[#result + 1] = {key, char.identity.name .. " · " .. char.identity.realm .. (char.excludeGear and " (excluded)" or "")} end
+                if key ~= A.Key() and char.identity then
+                    local profile = profiles[key]
+                    local name = profile and profile.name or char.identity.name or key
+                    local realm = profile and profile.realm or char.identity.realm
+                    entries[#entries + 1] = {key=key, name=name, realm=realm, excluded=char.excludeGear, level=char.identity.level, class=char.identity.class}
+                    counts[name] = (counts[name] or 0) + 1
+                end
+            end
+            table.sort(entries, function(a,b)
+                if a.name ~= b.name then return a.name < b.name end
+                return a.key < b.key
+            end)
+            for _, entry in ipairs(entries) do
+                local label = entry.name
+                if counts[entry.name] > 1 then
+                    label = label .. (entry.realm and entry.realm ~= "" and (" · " .. entry.realm) or "")
+                    label = label .. (" · %s %s"):format(tostring(entry.level or "?"), entry.class or "")
+                end
+                result[#result + 1] = {entry.key, label .. (entry.excluded and " (excluded)" or "")}
             end
             return result
         end, function() return target or false end, function(value) target = value end)
