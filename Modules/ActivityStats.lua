@@ -752,7 +752,7 @@ function Stats.CleanAbilityRecords(totals)
     if not totals then return end
     if totals.abilityCounts then
         local removed = 0
-        for _, name in ipairs({"Smelt Copper", "Auto Shot"}) do
+        for _, name in ipairs({"Smelt Copper", "Auto Shot", "Fishing"}) do
             removed = removed + (totals.abilityCounts[name] or 0)
             totals.abilityCounts[name] = nil
         end
@@ -1747,7 +1747,7 @@ local function accountRows(card, metrics, columns, width, scroll, owners)
         else
             label:SetPoint("RIGHT", value, "LEFT", -6, 0)
         end
-        rows[i] = {frame = row, value = value, owner = owner, key = metric[1]}
+        rows[i] = {frame = row, value = value, owner = owner, key = metric[1], stride = stride}
     end
     return rows
 end
@@ -1980,12 +1980,24 @@ local function refreshAccount(view, data)
         local item = data.totals[key]
         if item and item.id then specificMaterials[item.id] = true end
     end
+    local visibleCount = 0
     for _, row in ipairs(view.totals) do
         local item = data.totals[row.key]
         local duplicate = (row.key == "topFarmed" or row.key == "topMaterial")
             and type(item) == "table" and specificMaterials[item.id]
-        row.frame:SetShown(not duplicate)
+        local active = type(item) == "table" and finite(item.count) and item.count > 0 or finite(item) and item ~= 0
+        local visible = active and not duplicate
+        row.frame:SetShown(not not visible)
+        if visible then
+            row.frame:ClearAllPoints()
+            row.frame:SetPoint("TOPLEFT", row.frame:GetParent(), "TOPLEFT", (visibleCount % 2) * row.stride, -math.floor(visibleCount / 2) * 22)
+            visibleCount = visibleCount + 1
+        end
         row.value:SetText(accountValue(row.key, item))
+    end
+    if view.totals[1] then
+        local parent = view.totals[1].frame:GetParent()
+        parent:SetHeight(math.max(22, math.ceil(visibleCount / 2) * 22))
     end
     local picks, used = {}, {}
     for _, metric in ipairs(accountRecordMetrics) do
@@ -2795,10 +2807,10 @@ function Stats.RecordAbility(id, castGUID)
     if trace and (id == 6991 or id == 982 or id == 883 or id == 2641 or id == 1515) then
         debugLog("Pet action", id, "exists", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "name", D.Call(UnitName, "pet"), "guid", D.Call(UnitGUID, "pet"))
     end
-    if gatheringSpells[id] or id == 75 then return end
+    if gatheringSpells[id] or id == 75 or id == 7620 or id == 7731 or id == 7732 or id == 18248 or id == 33095 or id == 51294 or id == 131474 then return end
     local info = C_Spell and D.Call(C_Spell.GetSpellInfo, id)
     local name = type(info) == "table" and info.name or D.Call(GetSpellInfo, id)
-    if not D.Read(name) or type(name) ~= "string" or name == "" then return end
+    if not D.Read(name) or type(name) ~= "string" or name == "" or name == "Fishing" then return end
     if not D.Read(castGUID) then castGUID = nil end
     if castGUID and Stats.lastAbilityCast == castGUID then return end
     Stats.lastAbilityCast = castGUID
