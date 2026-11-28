@@ -750,6 +750,28 @@ local lastGatherCast, lastVein
 
 function Stats.CleanAbilityRecords(totals)
     if not totals then return end
+    if totals.craftedCounts then
+        local removed = 0
+        for _, id in ipairs({20558, 20559, 20560}) do
+            removed = removed + (totals.craftedCounts[id] or 0)
+            totals.craftedCounts[id] = nil
+            if totals.craftedNames then totals.craftedNames[id] = nil end
+        end
+        if removed > 0 then
+            totals.crafted = math.max(0, (totals.crafted or 0) - removed)
+            local previous = totals.topCrafted
+            totals.topCrafted = nil
+            for id, count in pairs(totals.craftedCounts) do
+                local top = totals.topCrafted
+                if finite(count) and count > 0 and (not top or count > top.count or count == top.count and id < top.id) then
+                    local name = totals.craftedNames and totals.craftedNames[id]
+                        or previous and previous.id == id and previous.name
+                        or D.Call(GetItemInfo, id) or ("Item #" .. id)
+                    totals.topCrafted = {id = id, name = name, count = count}
+                end
+            end
+        end
+    end
     if totals.abilityCounts then
         local removed = 0
         for _, name in ipairs({"Smelt Copper", "Auto Shot", "Fishing", "Feed Pet", "Revive Pet", "Dismiss Pet", "Call Pet", "Tame Beast"}) do
