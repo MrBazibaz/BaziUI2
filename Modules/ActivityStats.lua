@@ -978,7 +978,7 @@ local function highlights(totals, scope, records, limit)
             item = best, value = best.quality, score = best.quality >= 4 and 134 + best.quality or 66}
     end
     for _, pick in ipairs(candidates) do
-        pick.score = pick.score + math.min(13, (activity[pick.group] or 0) / 4) + (pick.personal and 180 or 0)
+        pick.score = pick.score + math.min(13, (activity[pick.group] or 0) / 4) + (pick.personal and 24 or 0)
     end
     table.sort(candidates, function(a, b)
         if a.score == b.score then return a.key < b.key end
@@ -1111,6 +1111,9 @@ local function statRow(card, index, label)
     local name = caption(row, label, "LEFT", 7, 0, -2)
     local value = caption(row, "", "RIGHT", -7, 0, 0)
     value:SetTextColor(1, 0.83, 0.49)
+    value:SetPoint("LEFT", name, "RIGHT", 6, 0)
+    value:SetJustifyH("RIGHT")
+    value:SetWordWrap(false)
     return row, name, value, stripe
 end
 
@@ -1967,7 +1970,7 @@ local function refreshRows(section, totals, choose)
                 local key = field.key
                 local specific = key:match("^top") or key == "deadliestAbility" or key == "bestLoot"
                 local rate = key:match("Rate$") or key:match("PerHour$") or key == "materialTypes" or key == "gatherActions"
-                local priority = active and (specific and 6 or rate and 3 or field.core and 5 or 4) or (field.core and 2 or 1)
+                local priority = active and (key == "fishCaught" and 7 or specific and ((key == "topMaterial" or key == "topFarmed") and 6 or 8) or rate and 3 or field.core and 5 or 4) or (field.core and 2 or 1)
                 candidates[#candidates + 1] = {field = field, index = index, priority = priority}
             end
         end
@@ -1977,7 +1980,19 @@ local function refreshRows(section, totals, choose)
         end)
         for _, field in ipairs(section.fields) do field.row:Hide() end
         local order = {}
-        for i = 1, math.min(rowsPerCard, #candidates) do order[candidates[i].field] = true end
+        local shown, selected = {}, 0
+        local materialKeys = {topMaterial = true, topFarmed = true, topFish = true, topMined = true, topPicked = true, topSkinned = true}
+        for _, candidate in ipairs(candidates) do
+            local field = candidate.field
+            local item = materialKeys[field.key] and totals[field.key]
+            local identity = item and (item.id or item.name)
+            if not identity or not shown[identity] then
+                order[field] = true
+                if identity then shown[identity] = true end
+                selected = selected + 1
+                if selected >= rowsPerCard then break end
+            end
+        end
         section.visibleFields = {}
         for _, field in ipairs(section.fields) do
             if order[field] then
