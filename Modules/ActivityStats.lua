@@ -2410,7 +2410,17 @@ SlashCmdList.BAZISTATDEBUG = function(input)
         addon:Print(event .. ": " .. (events:IsEventRegistered(event) and "registered" or "unavailable"))
     end
     if command == "show" and trace then
-        for offset = traceCount - 1, 0, -1 do addon:Print(trace[(traceIndex - offset - 1) % traceLimit + 1]) end
+        local lines = {("Client %s (%s) · Fishing/Pet diagnostic R2 · %d entries"):format(version or "?", build or "?", traceCount)}
+        for _, event in ipairs({"LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "CHAT_MSG_LOOT", "UNIT_PET", "UNIT_HEALTH"}) do
+            lines[#lines + 1] = event .. ": " .. (events:IsEventRegistered(event) and "registered" or "unavailable")
+        end
+        for offset = traceCount - 1, 0, -1 do lines[#lines + 1] = trace[(traceIndex - offset - 1) % traceLimit + 1] end
+        if addon.BugTab and addon.BugTab.AddDiagnostic then
+            addon.BugTab.AddDiagnostic("Activity Statistics diagnostic", table.concat(lines, "\n"))
+            addon:Print("Diagnostic saved to BugTab. Open BugTab to copy the report.")
+        else
+            for _, line in ipairs(lines) do addon:Print(line) end
+        end
     end
     local today, total = Stats.Get("today"), Stats.Get("session")
     addon:Print(("Deadliest Ability today %s / session %s. Toughest Battle today %s / session %s."):format(
