@@ -900,7 +900,7 @@ local highlightRules = {
     {"topMaterial", "Most Gathered", "Sprig", "gathering", 12, 27, nil},
     {"fishCaught", "Fish Caught", "Sprig", "gathering", 5, 28, "Fish received from fishing", "fishVolume"},
     {"topFish", "Most Fished", "Sprig", "gathering", 5, 32, nil, "fishVolume"},
-    {"topSkinned", "Most Skinned", "Sprig", "gathering", 5, 32, nil},
+    {"topSkinned", "Most Skinned", "Sprig", "gathering", 5, 32, nil, "skinVolume"},
     {"gatheredValue", "Gathering Value", "Coins", "gathering", 80, 29, "Vendor value of materials"},
     {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced", "craftVolume"},
     {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 34, nil, "craftVolume"},
