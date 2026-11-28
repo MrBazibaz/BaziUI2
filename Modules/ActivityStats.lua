@@ -715,7 +715,7 @@ local sections = {
         {"Interrupts", "interrupts"}, {"Elite kills", "eliteKills"}, {"Largest heal", "largestHeal"},
         {"Near-death experiences", "nearDeath"}, {"Combats finished", "battles"},
         {"Combats survived", "battlesSurvived"}, {"Kills per hour", "killsRate"},
-        {"Pet deaths", "petDeaths"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
+        {"Successful casts", "abilityCasts"}, {"Most used ability", "topAbility"}, {"Pet deaths", "petDeaths"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
     {"Gathering", "Sprig", {{"Veins mined", "veins"}, {"Herbs picked", "herbs"}, {"Creatures skinned", "skinned"},
         {"Materials gathered", "materials"}, {"Profession skill gains", "profession"},
         {"Gathering value", "gatheredValue", inventory.Money}, {"Most gathered", "topMaterial"},
@@ -792,7 +792,7 @@ local rateFields = {xpPerHour = "xp", moneyPerHour = "net", killsRate = "kills",
 
 local function statValue(totals, key)
     if key == "bestLoot" then return totals.bestLoot and totals.bestLoot.name end
-    if key == "topCrafted" or key == "topHunted" or key == "topFish" or key == "topSkinned" or key == "topMined" or key == "topPicked" or key == "topFarmed" then
+    if key == "topCrafted" or key == "topHunted" or key == "topFish" or key == "topSkinned" or key == "topMined" or key == "topPicked" or key == "topFarmed" or key == "topAbility" then
         local item = totals[key]
         return item and (item.name .. " ×" .. numeral(item.count)) or nil
     end
@@ -904,6 +904,8 @@ local highlightRules = {
     {"topMined", "Most Mined", "Sprig", "gathering", 5, 32, nil},
     {"topPicked", "Most Picked", "Sprig", "gathering", 5, 32, nil},
     {"topFarmed", "Most Farmed Material", "Sprig", "gathering", 10, 30, nil},
+    {"abilityCasts", "Spell Slinger", "Lightning", "combat", 30, 25, "Successful casts", "abilityVolume"},
+    {"topAbility", "Signature Ability", "Lightning", "combat", 15, 32, nil, "abilityVolume"},
     {"gatheredValue", "Gathering Value", "Coins", "gathering", 80, 29, "Vendor value of materials"},
     {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced", "craftVolume"},
     {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 34, nil, "craftVolume"},
@@ -960,6 +962,7 @@ local function highlights(totals, scope, records, limit)
         if key == "topMined" then value = totals.topMined and totals.topMined.count end
         if key == "topPicked" then value = totals.topPicked and totals.topPicked.count end
         if key == "topFarmed" then value = totals.topFarmed and totals.topFarmed.count end
+        if key == "topAbility" then value = totals.topAbility and totals.topAbility.count end
         if key == "topHunted" then value = totals.topHunted and totals.topHunted.count end
         local overlap = rule[8]
         if (key == "net" or key == "earned") and (totals.spent or 0) == 0 then overlap = "grossNet" end
@@ -1006,6 +1009,8 @@ local function highlights(totals, scope, records, limit)
                 pick.display = ("%.1f"):format(pick.value)
             elseif pick.key == "dungeonTime" or pick.key == "petTime" then
                 pick.display = fmtTime(pick.value)
+            elseif pick.key == "topAbility" then
+                pick.detail = totals.topAbility.name .. " · casts"
             elseif pick.key == "topHunted" then
                 pick.detail = totals.topHunted.name .. " · XP kills"
             elseif pick.key == "topMaterial" or pick.key == "topCrafted" or pick.key == "topFish" or pick.key == "topSkinned" or pick.key == "topMined" or pick.key == "topPicked" or pick.key == "topFarmed" then
@@ -2621,6 +2626,24 @@ local function recordFishing(id, count, link)
         end
     end
 end
+function Stats.RecordAbility(id, castGUID)
+    if gatheringSpells[id] then return end
+    local info = C_Spell and D.Call(C_Spell.GetSpellInfo, id)
+    local name = type(info) == "table" and info.name or D.Call(GetSpellInfo, id)
+    if type(name) ~= "string" or name == "" then return end
+    if castGUID and Stats.lastAbilityCast == castGUID then return end
+    Stats.lastAbilityCast = castGUID
+    record("abilityCasts", 1)
+    for _, totals in ipairs(periods(now())) do
+        totals.abilityCounts = totals.abilityCounts or {}
+        local count = (totals.abilityCounts[name] or 0) + 1
+        totals.abilityCounts[name] = count
+        local top = totals.topAbility
+        if not top or count > top.count or count == top.count and name < top.name then
+            totals.topAbility = {name = name, count = count, id = id}
+        end
+    end
+end
 local function handleLootAndPetEvent(event, first)
     if event == "LOOT_READY" or event == "LOOT_OPENED" or event == "LOOT_CLOSED" then
         observeFishing(event)
@@ -2819,6 +2842,7 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
             local name = type(info) == "table" and info.name or D.Call(GetSpellInfo, third)
             debugLog("Successful cast", third, "name", name)
         end
+        Stats.RecordAbility(third, D.Read(second) and second or nil)
         local kind = gatheringSpells[third]
         if kind and (not D.Read(second) or not second or second ~= lastGatherCast) then
             Stats.MarkGatherLoot(kind)
