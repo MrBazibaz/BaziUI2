@@ -2623,8 +2623,8 @@ function Stats.ObserveGatherLoot(event)
     for slot = 1, slots do
         local link = D.Call(GetLootSlotLink, slot)
         local _, _, quantity = D.Call(GetLootSlotInfo, slot)
-        local id = type(link) == "string" and tonumber(link:match("|Hitem:(%d+)"))
-        if id and finite(quantity) and quantity > 0 then gatherLoot[id] = math.max(gatherLoot[id] or 0, quantity) end
+        local id = D.Read(link) and type(link) == "string" and tonumber(link:match("|Hitem:(%d+)"))
+        if id and finite(quantity) and quantity > 0 and gatherLoot[id] == nil then gatherLoot[id] = quantity end
     end
 end
 function Stats.RecordFarmedMaterial(totals, id, name, count)
@@ -2672,9 +2672,9 @@ local function observeFishing(event)
     for slot = 1, slots do
         local link = D.Call(GetLootSlotLink, slot)
         local _, _, quantity = D.Call(GetLootSlotInfo, slot)
-        local id = type(link) == "string" and tonumber(link:match("|Hitem:(%d+)"))
+        local id = D.Read(link) and type(link) == "string" and tonumber(link:match("|Hitem:(%d+)"))
         if id and finite(quantity) and quantity > 0 then
-            fishingPending[id] = math.max(fishingPending[id] or 0, quantity)
+            if fishingPending[id] == nil then fishingPending[id] = quantity end
         end
     end
 end
