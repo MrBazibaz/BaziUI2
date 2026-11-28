@@ -2584,7 +2584,17 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
     elseif event == "CHAT_MSG_MONEY" then
         if D.ReadLootMoney then record("lootedMoney", D.ReadLootMoney(first)) end
     elseif event == "LOOT_READY" or event == "LOOT_OPENED" or event == "LOOT_CLOSED" then
-        if trace then debugLog(event, "fishing", D.Call(IsFishingLoot), "slots", D.Call(GetNumLootItems)) end
+        if trace then
+            local fishing, slots = D.Call(IsFishingLoot), D.Call(GetNumLootItems)
+            debugLog(event, "fishing", fishing, "slots", slots)
+            if fishing == true and finite(slots) then
+                for slot = 1, slots do
+                    local link = D.Call(GetLootSlotLink, slot)
+                    local _, name, quantity = D.Call(GetLootSlotInfo, slot)
+                    debugLog("Fishing slot", slot, "link", link, "name", name, "quantity", quantity)
+                end
+            end
+        end
         return
     elseif event == "UNIT_PET" or event == "UNIT_HEALTH" then
         local relevant = event == "UNIT_PET" and first == "player" or event == "UNIT_HEALTH" and first == "pet"
