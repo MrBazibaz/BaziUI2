@@ -1964,7 +1964,7 @@ local function refreshRows(section, totals, choose)
             if value ~= nil then
                 local active = type(value) == "number" and value ~= 0 or type(value) == "string"
                     and value ~= "0" and value ~= "Collecting"
-                candidates[#candidates + 1] = {field = field, index = index, priority = field.core and 3 or active and 2 or 1}
+                candidates[#candidates + 1] = {field = field, index = index, priority = active and (field.core and 4 or 3) or (field.core and 2 or 1)}
             end
         end
         table.sort(candidates, function(a, b)
