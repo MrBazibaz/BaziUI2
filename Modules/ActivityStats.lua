@@ -2405,6 +2405,10 @@ SlashCmdList.BAZISTATDEBUG = function(input)
     addon:Print(("Client %s (%s), exact combat log %s, self hit chat events %s"):format(
         version or "?", build or "?", legacyLog and "registered" or "unavailable",
         next(selfDamageEvents) and table.concat(selfDamageEvents, ", ") or "unavailable"))
+    addon:Print(("Fishing/Pet diagnostic R2: trace %s, entries %d"):format(trace and "ON" or "OFF", traceCount or 0))
+    for _, event in ipairs({"LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "CHAT_MSG_LOOT", "UNIT_PET", "UNIT_HEALTH"}) do
+        addon:Print(event .. ": " .. (events:IsEventRegistered(event) and "registered" or "unavailable"))
+    end
     if command == "show" and trace then
         for offset = traceCount - 1, 0, -1 do addon:Print(trace[(traceIndex - offset - 1) % traceLimit + 1]) end
     end
