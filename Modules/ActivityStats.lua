@@ -1975,7 +1975,18 @@ local function refreshAccount(view, data)
             row.value:SetText(accountValue(row.key, best and best.value))
         end
     end
-    for _, row in ipairs(view.totals) do row.value:SetText(accountValue(row.key, data.totals[row.key])) end
+    local specificMaterials = {}
+    for _, key in ipairs({"topMined", "topPicked", "topSkinned", "topFish"}) do
+        local item = data.totals[key]
+        if item and item.id then specificMaterials[item.id] = true end
+    end
+    for _, row in ipairs(view.totals) do
+        local item = data.totals[row.key]
+        local duplicate = (row.key == "topFarmed" or row.key == "topMaterial")
+            and type(item) == "table" and specificMaterials[item.id]
+        row.frame:SetShown(not duplicate)
+        row.value:SetText(accountValue(row.key, item))
+    end
     local picks, used = {}, {}
     for _, metric in ipairs(accountRecordMetrics) do
         local key = metric[1]
