@@ -301,6 +301,14 @@ local function prepareRows()
         dragChecks[spec] = check
         panel.items[index] = row
     end
+    -- Sort only the visible rows; keep mover registration and callbacks intact.
+    table.sort(panel.items, function(a, b)
+        return a.spec.label:lower() < b.spec.label:lower()
+    end)
+    for index, row in ipairs(panel.items) do
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", 23, -25 * (index - 1))
+    end
     for _, check in pairs(dragChecks) do check:SetChecked(false) end
     list:SetHeight(math.max(1, 25 * #panel.items))
 end
