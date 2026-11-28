@@ -908,10 +908,10 @@ local highlightRules = {
     {"topPicked", "Most Picked", "Sprig", "gathering", 5, 32, nil, "herbVolume"},
     {"topFarmed", "Most Farmed Material", "Sprig", "gathering", 10, 30, nil},
     {"abilityCasts", "Spell Slinger", "Swords", "combat", 30, 25, "Successful casts", "abilityVolume"},
-    {"topAbility", "Signature Ability", "Swords", "combat", 15, 32, nil, "abilityVolume"},
+    {"topAbility", "Signature Ability", "Swords", "combat", 15, 40, nil, "abilityVolume"},
     {"gatheredValue", "Gathering Value", "Coins", "gathering", 80, 29, "Vendor value of materials"},
     {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced", "craftVolume"},
-    {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 34, nil, "craftVolume"},
+    {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 48, nil, "craftVolume"},
     {"recipes", "Recipes Learned", "Quest", "crafting", 2, 35, "New recipes"},
     {"profession", "Profession Gains", "Sprig", "crafting", 5, 35, "Profession skill points"},
     {"skill", "Combat Skill Gains", "Dagger", "progress", 8, 24, "Combat skill points"},
@@ -2015,6 +2015,7 @@ local function refreshRows(section, totals, choose)
         local display = type(value) == "string" and value or finite(value)
             and (field.format and field.format(value) or numeral(value)) or ""
         field.text:SetText(display)
+        field.row.fullStatValue = display
         if field.key == "bestLoot" or field.key == "topMaterial" then
             field.text:SetTextColor(qualityColor(loot and loot.quality))
         end
@@ -2236,6 +2237,18 @@ local function makePanel(parent, name)
             if key == "valuableLoot" or key == "bestLoot" or key == "topMaterial" then
                 row:EnableMouse(true)
                 setLootTooltip(row)
+            elseif key:match("^top") then
+                row:EnableMouse(true)
+                row:SetScript("OnEnter", function(self)
+                    if not self.fullStatValue or self.fullStatValue == "" then return end
+                    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+                    GameTooltip:AddLine(spec[1], 1, 0.83, 0.49)
+                    GameTooltip:AddLine(self.fullStatValue, 1, 1, 1, true)
+                    GameTooltip:Show()
+                end)
+                row:SetScript("OnLeave", function(self)
+                    if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+                end)
             end
             if key == "bestLoot" or key == "topMaterial" then
                 value:ClearAllPoints()
