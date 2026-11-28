@@ -715,7 +715,7 @@ local sections = {
         {"Interrupts", "interrupts"}, {"Elite kills", "eliteKills"}, {"Largest heal", "largestHeal"},
         {"Near-death experiences", "nearDeath"}, {"Combats finished", "battles"},
         {"Combats survived", "battlesSurvived"}, {"Kills per hour", "killsRate"},
-        {"Successful casts", "abilityCasts"}, {"Most used ability", "topAbility"}, {"Pet deaths", "petDeaths"}, {"Revive Pet casts", "petRevives"}, {"Times fed", "petFeeds"}, {"Dismiss Pet casts", "petDismissals"}, {"Call Pet casts", "petCalls"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
+        {"Most used ability", "topAbility"}, {"Pet deaths", "petDeaths"}, {"Revive Pet casts", "petRevives"}, {"Times fed", "petFeeds"}, {"Dismiss Pet casts", "petDismissals"}, {"Call Pet casts", "petCalls"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
     {"Gathering", "Sprig", {{"Veins mined", "veins"}, {"Herbs picked", "herbs"}, {"Creatures skinned", "skinned"},
         {"Materials gathered", "materials"}, {"Profession skill gains", "profession"},
         {"Gathering value", "gatheredValue", inventory.Money}, {"Most gathered", "topMaterial"},
@@ -1442,7 +1442,7 @@ local accountTotalMetrics = {
     {"topPicked", "Most picked", "Sprig"}, {"topSkinned", "Most skinned", "Dagger"}, {"topFish", "Most fished", "Sprig"},
     {"topAbility", "Signature ability", "Swords"},
     {"topCrafted", "Most crafted", "AccountCrafting"}, {"topHunted", "Most hunted", "Swords"},
-    {"abilityCasts", "Successful casts", "Swords"}, {"fishCaught", "Fish caught", "Sprig"},
+    {"fishCaught", "Fish caught", "Sprig"},
     {"fishingValue", "Fishing value", "Coins"}, {"petDeaths", "Pet deaths", "Skull"},
     {"petTime", "Time together", "Heart"}, {"discardedValue", "Recorded discarded value", "Coins"},
     {"kills", "Enemies killed", "Swords"}, {"deaths", "Deaths", "Skull"},
@@ -2714,6 +2714,27 @@ function Stats.RecordAbility(id, castGUID)
     Stats.lastAbilityCast = castGUID
     local petMetric = ({[982] = "petRevives", [6991] = "petFeeds", [2641] = "petDismissals", [883] = "petCalls"})[id]
     if petMetric then record(petMetric, 1) end
+    -- Count only spells present in the player's class spellbook.
+    local book = C_SpellBook
+    local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
+    local found = false
+    if book and bank and book.GetNumSpellBookSkillLines and book.GetSpellBookSkillLineInfo and book.GetSpellBookItemInfo then
+        local lines = D.Call(book.GetNumSpellBookSkillLines)
+        if finite(lines) then
+            for line = 1, lines do
+                local info = D.Call(book.GetSpellBookSkillLineInfo, line)
+                if type(info) == "table" and info.isGuild ~= true and info.isOffSpec ~= true
+                    and finite(info.itemIndexOffset) and finite(info.numSpellBookItems) then
+                    for slot = info.itemIndexOffset + 1, info.itemIndexOffset + info.numSpellBookItems do
+                        local item = D.Call(book.GetSpellBookItemInfo, slot, bank)
+                        if type(item) == "table" and D.Read(item.spellID) and item.spellID == id then found = true; break end
+                    end
+                end
+                if found then break end
+            end
+        end
+    end
+    if not found then return end
     record("abilityCasts", 1)
     for _, totals in ipairs(periods(now())) do
         totals.abilityCounts = totals.abilityCounts or {}
