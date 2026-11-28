@@ -281,13 +281,10 @@ local function syncOverlays()
             overlay.liveFrame = measured and frame or nil
             overlay.positionScale = measured and source:GetEffectiveScale() / UIParent:GetEffectiveScale() or nil
             local positioned = measured or placeInactive(overlay, spec)
-            overlay:SetShown(not not positioned)
+            local unlocked = dragChecks[spec] and dragChecks[spec]:GetChecked()
+            overlay:SetShown(not not (positioned and unlocked))
             overlay:SetBackdropColor(0.08, 0.035, 0.11, overlay.liveFrame and 0.10 or 0.32)
-            if dragChecks[spec] and dragChecks[spec]:GetChecked() then
-                overlay:SetBackdropBorderColor(addon.Theme:AccentInk(selection == spec and 0.95 or overlay.liveFrame and 0.48 or 0.34))
-            else
-                overlay:SetBackdropBorderColor(0, 0, 0, 0)
-            end
+            overlay:SetBackdropBorderColor(addon.Theme:AccentInk(selection == spec and 0.95 or overlay.liveFrame and 0.48 or 0.34))
         elseif overlay then overlay:Hide() end
     end
 end
