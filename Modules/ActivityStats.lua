@@ -1699,7 +1699,22 @@ local function accountRows(card, metrics, columns, width, scroll, owners)
             end)
             row:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
         end
-        label:SetPoint("RIGHT", value, "LEFT", -6, 0)
+        if not owners then
+            label:SetWidth(math.floor(stride * 0.43) - 27)
+            value:SetPoint("LEFT", label, "RIGHT", 6, 0)
+            value:SetJustifyH("RIGHT")
+            value:SetWordWrap(false)
+            row:EnableMouse(true)
+            row:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_TOP")
+                GameTooltip:AddLine(metric[2], 1, 0.83, 0.49)
+                GameTooltip:AddLine(value:GetText() or "", 1, 1, 1, true)
+                GameTooltip:Show()
+            end)
+            row:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
+        else
+            label:SetPoint("RIGHT", value, "LEFT", -6, 0)
+        end
         rows[i] = {frame = row, value = value, owner = owner, key = metric[1]}
     end
     return rows
