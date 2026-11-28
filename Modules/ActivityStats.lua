@@ -74,6 +74,12 @@ local accountRecordMetrics = {
     {"earned", "Money earned", "Coins"}, {"honor", "Honor gained", "Shield"},
     {"levels", "Levels gained", "ChevronUp"}, {"time", "Playtime", "Hourglass"},
     {"fishCaught", "Fish caught", "Sprig"}, {"killingBlows", "PvP killing blows", "Dagger"},
+    {"kills", "Enemies killed", "Swords"}, {"healing", "Healing done", "Heart"},
+    {"highestDPS", "Highest DPS", "Dagger"}, {"veins", "Veins mined", "Sprig"},
+    {"herbs", "Herbs picked", "Sprig"}, {"skinned", "Creatures skinned", "Dagger"},
+    {"profession", "Profession gains", "Sprig"}, {"xp", "Experience gained", "XP"},
+    {"quest", "Quests completed", "Quest"}, {"bgWins", "Battleground wins", "Laurel"},
+    {"petFeeds", "Times fed", "Heart"}, {"petTime", "Time together", "Heart"},
 }
 
 local function saveSessionRecords(data, totals)
@@ -1736,7 +1742,7 @@ local function accountRows(card, metrics, columns, width, scroll, owners)
             stripe:SetAllPoints()
             stripe:SetColorTexture(0.75, 0.73, 0.80, 0.075)
         end
-        iconAt(row, metric[3], 19, "LEFT", 4, 0)
+        local metricIcon = iconAt(row, metric[3], 19, "LEFT", 4, 0)
         local label = caption(row, metric[2], "LEFT", 27, 0, -2)
         local value = caption(row, "", "RIGHT", -6, 0, -1)
         label:SetWordWrap(false)
@@ -1777,7 +1783,7 @@ local function accountRows(card, metrics, columns, width, scroll, owners)
         else
             label:SetPoint("RIGHT", value, "LEFT", -6, 0)
         end
-        rows[i] = {frame = row, value = value, owner = owner, key = metric[1], stride = stride}
+        rows[i] = {frame = row, value = value, owner = owner, key = metric[1], stride = stride, label = label, icon = metricIcon}
     end
     return rows
 end
@@ -1953,7 +1959,9 @@ local function makeAccountView(parent, inspect)
     view.highlights = {}
     for i = 1, 4 do view.highlights[i] = makeHighlight(featured, i, 171) end
     local records = accountCard(view, 232, 241, 718, 176, "Account Records · Single Session", "Laurel")
-    view.records = accountRows(records, accountRecordMetrics, 2, 718, false, true)
+    local slots = {}
+    for i = 1, 12 do slots[i] = accountRecordMetrics[i] end
+    view.records = accountRows(records, slots, 2, 718, false, true)
     local totals = accountCard(view, 0, 427, 592, 197, "Account Statistics · Lifetime", "AccountTotals")
     local leaders = accountCard(view, 602, 427, 348, 197, "Top Performers · Lifetime", "Star")
     local ordered, used = {}, {}
@@ -1996,6 +2004,26 @@ local function refreshAccount(view, data)
         view.characterContent:SetHeight(math.max(1, #data.characters * 54))
         view.characterViewport:UpdateScrollChildRect()
         view.characterScrollBar:SyncRange()
+    end
+    local recordOrder, rank = {}, {}
+    for i, pick in ipairs(highlights(data.recordTotals, "account", {}, #accountRecordMetrics)) do rank[pick.key] = i end
+    for i, metric in ipairs(accountRecordMetrics) do
+        if data.records[metric[1]] then recordOrder[#recordOrder + 1] = {metric = metric, index = i} end
+    end
+    table.sort(recordOrder, function(a, b)
+        local ar, br = rank[a.metric[1]] or math.huge, rank[b.metric[1]] or math.huge
+        if ar ~= br then return ar < br end
+        return a.index < b.index
+    end)
+    for i, row in ipairs(view.records) do
+        local entry = recordOrder[i]
+        row.frame:SetShown(entry ~= nil)
+        if entry then
+            local metric = entry.metric
+            row.key = metric[1]
+            row.label:SetText(metric[2])
+            setEmblem(row.icon, metric[3])
+        end
     end
     for _, set in ipairs({{view.records, data.records}, {view.leaders, data.leaders}}) do
         for _, row in ipairs(set[1]) do
