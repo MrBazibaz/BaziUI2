@@ -1433,6 +1433,7 @@ local function paintCharacterPortrait(texture, entry)
 end
 
 local accountTotalMetrics = {
+    {"topAbility", "Signature ability", "Swords"},
     {"abilityCasts", "Successful casts", "Swords"}, {"fishCaught", "Fish caught", "Sprig"},
     {"fishingValue", "Fishing value", "Coins"}, {"petDeaths", "Pet deaths", "Skull"},
     {"petTime", "Time together", "Heart"}, {"discardedValue", "Recorded discarded value", "Coins"},
@@ -1517,6 +1518,24 @@ function Stats.GetAccount()
         local latest = data.session and data.session.totals or {}
         seenNames[entry.name] = (seenNames[entry.name] or 0) + 1
         result.characters[#result.characters + 1] = entry
+        for name, count in pairs(lifetime.abilityCounts or {}) do
+            if type(name) == "string" and finite(count) and count > 0 then
+                result.abilityCounts = result.abilityCounts or {}
+                local amount = (result.abilityCounts[name] or 0) + count
+                result.abilityCounts[name] = amount
+                local top = result.totals.topAbility
+                if not top or amount > top.count or amount == top.count and name < top.name then
+                    result.totals.topAbility = {name = name, count = amount}
+                end
+            end
+        end
+        local ability = lifetime.topAbility
+        if ability and finite(ability.count) then
+            lead(result.leaders, "topAbility", ability.count, entry)
+            if result.leaders.topAbility and result.leaders.topAbility.owner == entry then
+                result.leaders.topAbility.ability = ability.name
+            end
+        end
         for _, metric in ipairs(accountTotalMetrics) do
             local stat = metric[1]
             local value = stat == "time" and entry.time or lifetime[stat]
@@ -1559,6 +1578,7 @@ function Stats.GetAccount()
 end
 
 local function accountValue(key, value)
+    if key == "topAbility" and type(value) == "table" then return value.name .. " ×" .. numeral(value.count) end
     if not finite(value) then return "—" end
     if key == "time" or key == "dungeonTime" or key == "petTime" then return ("%dh %02dm"):format(math.floor(value / 3600), math.floor(value / 60) % 60) end
     if key == "net" then return fmtNet(value) end
