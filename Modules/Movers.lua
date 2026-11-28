@@ -283,7 +283,11 @@ local function syncOverlays()
             local positioned = measured or placeInactive(overlay, spec)
             overlay:SetShown(not not positioned)
             overlay:SetBackdropColor(0.08, 0.035, 0.11, overlay.liveFrame and 0.10 or 0.32)
-            overlay:SetBackdropBorderColor(addon.Theme:AccentInk(selection == spec and 0.95 or overlay.liveFrame and 0.48 or 0.34))
+            if dragChecks[spec] and dragChecks[spec]:GetChecked() then
+                overlay:SetBackdropBorderColor(addon.Theme:AccentInk(selection == spec and 0.95 or overlay.liveFrame and 0.48 or 0.34))
+            else
+                overlay:SetBackdropBorderColor(0, 0, 0, 0)
+            end
         elseif overlay then overlay:Hide() end
     end
 end
