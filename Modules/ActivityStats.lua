@@ -1433,6 +1433,8 @@ local function paintCharacterPortrait(texture, entry)
 end
 
 local accountTotalMetrics = {
+    {"topFarmed", "Most farmed material", "Sprig"}, {"topMined", "Most mined", "Sprig"},
+    {"topPicked", "Most picked", "Sprig"}, {"topSkinned", "Most skinned", "Dagger"}, {"topFish", "Most fished", "Sprig"},
     {"topAbility", "Signature ability", "Swords"},
     {"abilityCasts", "Successful casts", "Swords"}, {"fishCaught", "Fish caught", "Sprig"},
     {"fishingValue", "Fishing value", "Coins"}, {"petDeaths", "Pet deaths", "Skull"},
@@ -1529,6 +1531,22 @@ function Stats.GetAccount()
                 end
             end
         end
+        for _, spec in ipairs({{"farmedCounts","topFarmed"},{"mineCounts","topMined"},{"herbCounts","topPicked"},{"skinCounts","topSkinned"},{"fishCounts","topFish"}}) do
+            local countsKey, topKey = spec[1], spec[2]
+            result[countsKey] = result[countsKey] or {}
+            for id, count in pairs(lifetime[countsKey] or {}) do
+                if finite(count) and count > 0 then
+                    local amount = (result[countsKey][id] or 0) + count
+                    result[countsKey][id] = amount
+                    local top = result.totals[topKey]
+                    if not top or amount > top.count or amount == top.count and id < top.id then
+                        result.totals[topKey] = {id = id, count = amount}
+                    end
+                end
+            end
+            local best = lifetime[topKey]
+            if best and finite(best.count) then lead(result.leaders, topKey, best.count, entry) end
+        end
         local ability = lifetime.topAbility
         if ability and finite(ability.count) then
             lead(result.leaders, "topAbility", ability.count, entry)
@@ -1565,6 +1583,19 @@ function Stats.GetAccount()
         local entry = characterEntry(key, data)
         if data.accountExcluded then result.archived[#result.archived + 1] = entry else include(entry, data) end
     end
+    for _, key in ipairs({"topFarmed","topMined","topPicked","topSkinned","topFish"}) do
+        local top = result.totals[key]
+        if top then
+            for _, entry in ipairs(result.characters) do
+                local lifetime = entry.stats.lifetimeStats
+                local name = lifetime.farmedNames and lifetime.farmedNames[top.id]
+                local best = lifetime[key]
+                if not name and best and best.id == top.id then name = best.name end
+                if name then top.name = name; break end
+            end
+            if not top.name then top.name = D.Call(GetItemInfo, top.id) or ("Item #" .. top.id) end
+        end
+    end
     for stat, record in pairs(result.records) do result.recordTotals[stat] = record.value end
     for _, entry in ipairs(result.characters) do
         entry.displayName = seenNames[entry.name] > 1 and entry.realm and (entry.name .. " · " .. entry.realm) or entry.name
@@ -1578,7 +1609,7 @@ function Stats.GetAccount()
 end
 
 local function accountValue(key, value)
-    if key == "topAbility" and type(value) == "table" then return value.name .. " ×" .. numeral(value.count) end
+    if type(value) == "table" and value.name and finite(value.count) then return value.name .. " ×" .. numeral(value.count) end
     if not finite(value) then return "—" end
     if key == "time" or key == "dungeonTime" or key == "petTime" then return ("%dh %02dm"):format(math.floor(value / 3600), math.floor(value / 60) % 60) end
     if key == "net" then return fmtNet(value) end
@@ -2578,6 +2609,8 @@ function Stats.ObserveGatherLoot(event)
     end
 end
 function Stats.RecordFarmedMaterial(totals, id, name, count)
+    totals.farmedNames = totals.farmedNames or {}
+    totals.farmedNames[id] = name
     totals.farmedCounts = totals.farmedCounts or {}
     local amount = (totals.farmedCounts[id] or 0) + count
     totals.farmedCounts[id] = amount
