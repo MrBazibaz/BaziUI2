@@ -714,14 +714,16 @@ local sections = {
         {"Damage dealt", "damage"}, {"Damage taken", "damageTaken"}, {"Healing done", "healing"},
         {"Interrupts", "interrupts"}, {"Elite kills", "eliteKills"}, {"Largest heal", "largestHeal"},
         {"Near-death experiences", "nearDeath"}, {"Combats finished", "battles"},
-        {"Combats survived", "battlesSurvived"}, {"Kills per hour", "killsRate"}}},
+        {"Combats survived", "battlesSurvived"}, {"Kills per hour", "killsRate"},
+        {"Pet deaths", "petDeaths"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
     {"Gathering", "Sprig", {{"Veins mined", "veins"}, {"Herbs picked", "herbs"}, {"Creatures skinned", "skinned"},
         {"Materials gathered", "materials"}, {"Profession skill gains", "profession"},
         {"Gathering value", "gatheredValue", inventory.Money}, {"Most gathered", "topMaterial"},
-        {"Gathering actions", "gatherActions"}, {"Material types tracked", "materialTypes"}, {"Materials per hour", "materialRate"}}},
+        {"Gathering actions", "gatherActions"}, {"Material types tracked", "materialTypes"}, {"Materials per hour", "materialRate"},
+        {"Fish caught", "fishCaught"}, {"Fishing value", "fishingValue", inventory.Money}, {"Most fished", "topFish"}}},
     {"Progression", "ChevronUp", {{"Levels gained", "levels"}, {"Experience gained", "xp"}, {"Experience per hour", "xpPerHour"},
         {"Reputation gained", "reputation"},
-        {"Recipes learned", "recipes"}, {"Spells learned", "spellsLearned"}, {"Items crafted", "crafted"},
+        {"Recipes learned", "recipes"}, {"Spells learned", "spellsLearned"}, {"Items crafted", "crafted"}, {"Most crafted", "topCrafted"},
         {"Combat skill gains", "skill"}, {"Honor gained", "honor"}}},
     {"Adventuring", "Pin", {{"Dungeons entered", "dungeons"}, {"Bosses defeated", "bosses"}, {"Zones visited", "zones"},
         {"Quests completed", "quest"}, {"New areas discovered", "discoveries"}, {"Flight paths unlocked", "flightPaths"},
@@ -790,6 +792,10 @@ local rateFields = {xpPerHour = "xp", moneyPerHour = "net", killsRate = "kills",
 
 local function statValue(totals, key)
     if key == "bestLoot" then return totals.bestLoot and totals.bestLoot.name end
+    if key == "topCrafted" or key == "topHunted" or key == "topFish" then
+        local item = totals[key]
+        return item and (item.name .. " ×" .. numeral(item.count)) or nil
+    end
     if key == "topMaterial" then
         local item = totals.topMaterial
         if item then return item.name end
