@@ -18,11 +18,11 @@ local SHADOWS = {
 		width = 64, height = 64, side = 12, above = 12, below = 12, across = 19, down = 19, up = 19,
 	},
 	card = {
-		file = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\CardShadow",
+		file = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\CardShadow",
 		width = 64, height = 64, side = 15, above = 11, below = 19, across = 16, down = 19, up = 11,
 	},
 	tab = {
-		file = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\TabShadow",
+		file = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\TabShadow",
 		width = 64, height = 64, side = 8, above = 6, below = 9, across = 10, down = 12, up = 9,
 	},
 }
@@ -1444,7 +1444,7 @@ end
 -- (Media/IconMinimize), lit under the mouse with the glow, or, with the
 -- game's art, drawn as the tabs' letters are (Tabs.CreateLetterGlyph). Its
 -- click stays the game's own. It rests with the chat's controls.
-local MINIMIZE_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconMinimize"
+local MINIMIZE_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconMinimize"
 local MINIMIZE_WIDTH = 20
 local MINIMIZE_AXIS = 16
 

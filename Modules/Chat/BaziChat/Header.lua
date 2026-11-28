@@ -62,12 +62,12 @@ end
 local function StripInset()
 	return Theme.GAME_ART and GAME_ART_OVERHANG or 0
 end
-local GRIP_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconGripMove"
+local GRIP_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconGripMove"
 local LIST_INSET = 4
 -- Everchat's gold chevron (art/add-icons.py), of the "+"'s family and size:
 -- Blizzard's thin one (uitools-icon-chevron-down) tinted gold looked of
 -- another set beside the "+".
-local CHEVRON_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconChevron"
+local CHEVRON_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconChevron"
 -- How far left of a tab's right end its own unread dot is (Alerts.lua), to
 -- tell whether that dot is in view.
 local TAB_DOT_INSET = 4

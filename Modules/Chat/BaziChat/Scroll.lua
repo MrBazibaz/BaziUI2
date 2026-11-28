@@ -73,13 +73,13 @@ local GLOW_PIXELS = 30
 local GLOW_BASE = 0.2
 local GLOW_BEAT = 0.75
 local BEAT_PERIOD = 2.6
-local HALO = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\Halo"
+local HALO = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\Halo"
 -- Everchat's gold chevron, the one that opens the list of tabs, and the same
 -- over a bar for the button to the newest line (art/add-icons.py): the
 -- game's thin chevron was flat beside the header's icons, and turned for the
 -- top stepper it came out a row off on one side.
-local CHEVRON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconChevron"
-local CHEVRON_END = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconChevronEnd"
+local CHEVRON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconChevron"
+local CHEVRON_END = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconChevronEnd"
 
 local L = ns.L
 

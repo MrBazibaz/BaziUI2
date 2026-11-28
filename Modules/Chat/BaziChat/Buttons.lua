@@ -64,7 +64,7 @@ local GAME_BUTTONS = {
 -- on the docked window on show. Opening the game's own panels (guild, group
 -- finder, friends) was left out: calling them from addon code risks taint.
 local ICON_SIZE = 16
-local MEDIA = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\"
+local MEDIA = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\"
 local railButtons = {}
 -- The options' pictures of the rail's buttons, painted like them.
 local pictures = {}

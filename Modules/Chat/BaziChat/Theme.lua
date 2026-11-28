@@ -317,7 +317,7 @@ Theme.SLASH = CreateColor(238 / 255, 8 / 255, 0)
 -- screen pixels (times the art's scale), a little darker at rest.
 Theme.ICON_PIXELS = 16
 Theme.ICON_REST = 0.85
-Theme.GLOW_TEXTURE = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\Halo"
+Theme.GLOW_TEXTURE = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\Halo"
 Theme.GLOW_SIZE = 26
 Theme.GLOW_HOVER_ALPHA = 0.35
 Theme.GLOW_OPEN_ALPHA = 0.5

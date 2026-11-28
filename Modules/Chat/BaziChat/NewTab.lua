@@ -14,7 +14,7 @@ local BUTTON_WIDTH = 24
 -- game's kind, at Theme.ICON_PIXELS. The game's thin plus (uitools-icon-plus)
 -- read as a typed character, two thick rounded bars as crossed band-aids, and
 -- a thin ring around a plus as any website's "add".
-local ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconAdd"
+local ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconAdd"
 
 local MENU_WIDTH = 200
 local MENU_PADDING = 10

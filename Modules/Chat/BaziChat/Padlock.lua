@@ -12,7 +12,7 @@ local Theme = ns.Theme
 -- top it hangs under the header instead. Its frames are made the first time and
 -- only run while it plays.
 
-local MEDIA = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\"
+local MEDIA = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
 -- Sizes in screen pixels, times the art's scale.

@@ -9,7 +9,7 @@ ns.Shapes = Shapes
 -- top-left NxN texels hold a corner of radius N, filled or as a 1px outline),
 -- drawn at their size in screen pixels so they're as crisp as the 1px lines
 -- next to them. Pieces are white, tinted with SetVertexColor.
-local MEDIA = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\"
+local MEDIA = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local ART_SIZE = 16
 

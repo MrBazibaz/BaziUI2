@@ -397,8 +397,8 @@ end
 -- their colors and shading baked in (art/marks.py); all at the font's height.
 local MARK_EVENTS = { CHAT_MSG_CHANNEL = true, CHAT_MSG_SAY = true, CHAT_MSG_YELL = true }
 local MARKS = {
-	friend = "|TInterface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconFriend32:0|t",
-	guild = "|TInterface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconGuild32:0|t",
+	friend = "|TInterface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconFriend32:0|t",
+	guild = "|TInterface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconGuild32:0|t",
 }
 
 -- A mark in a line, lowered like the item icons so it sits on the text's middle.

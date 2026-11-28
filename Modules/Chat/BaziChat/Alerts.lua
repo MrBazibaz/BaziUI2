@@ -27,11 +27,11 @@ ns.Alerts = Alerts
 -- (Media/Dot.tga, top-left of an 8x8 texture) and a soft round glow
 -- (Media/Halo.tga). The dot sits in the tab's right padding, a little right of
 -- the name, so tabs keep their width.
-local DOT_TEXTURE = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\Dot"
+local DOT_TEXTURE = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\Dot"
 local DOT_PIXELS = 6
 local DOT_TEXTURE_PIXELS = 8
 local DOT_GAP = 3
-local HALO_TEXTURE = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\Halo"
+local HALO_TEXTURE = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\Halo"
 local HALO_PIXELS = 20
 -- Each breath goes from off to full and back to off.
 local PEAK_ALPHA = 1

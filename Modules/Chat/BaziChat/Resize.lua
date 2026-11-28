@@ -36,7 +36,7 @@ local GRIP_INSET = 2
 -- under the mouse like Everchat's other gold glyphs. Before: a triangle of
 -- flat gold dots; Blizzard's own grabber art (UI-ChatIM-SizeGrabber) read as
 -- the 2004 game.
-local GRIP_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconGripResize"
+local GRIP_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconGripResize"
 -- From the grip's corner to the icon's, in screen pixels.
 local GRIP_ICON_INSET = 2
 

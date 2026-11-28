@@ -30,7 +30,7 @@ local MAX_RESULTS = 300
 local SLIDE = 8
 local OPEN_SECONDS = 0.16
 local MATCH_COLOR = "|cffffd100"
-local ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\Everchat\\IconSearch"
+local ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconSearch"
 
 local L = ns.L
 
