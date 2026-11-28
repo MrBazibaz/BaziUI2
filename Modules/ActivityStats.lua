@@ -2917,6 +2917,7 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
             if kind == "veins" then lastVein = node end
         else return end
     elseif event == "CHAT_MSG_COMBAT_HONOR_GAIN" and D.Read(first) and type(first) == "string" then
+        if trace then debugLog("Honor message", first, "format", COMBATLOG_HONORGAIN) end
         local killed = D.MatchChatFormat(first, COMBATLOG_HONORGAIN, false, 3)
         if killed then
             record("honorableKills", 1)
