@@ -256,6 +256,7 @@ local function makeOverlay(spec)
     label:SetPoint("CENTER")
     label:SetText(spec.label)
     label:SetWordWrap(false)
+    frame.moverLabel = label
     frame:SetScript("OnClick", function()
         if not spec.optionsPage or not addon.Options or InCombatLockdown() then selectEntry(spec); return end
         M.Finish(true)
@@ -282,9 +283,15 @@ local function syncOverlays()
             overlay.positionScale = measured and source:GetEffectiveScale() / UIParent:GetEffectiveScale() or nil
             local positioned = measured or placeInactive(overlay, spec)
             local unlocked = dragChecks[spec] and dragChecks[spec]:GetChecked()
-            overlay:SetShown(not not (positioned and unlocked))
-            overlay:SetBackdropColor(0.08, 0.035, 0.11, overlay.liveFrame and 0.10 or 0.32)
-            overlay:SetBackdropBorderColor(addon.Theme:AccentInk(selection == spec and 0.95 or overlay.liveFrame and 0.48 or 0.34))
+            overlay:SetShown(not not positioned)
+            overlay.moverLabel:SetShown(not not unlocked)
+            if unlocked then
+                overlay:SetBackdropColor(0.08, 0.035, 0.11, overlay.liveFrame and 0.10 or 0.32)
+                overlay:SetBackdropBorderColor(addon.Theme:AccentInk(selection == spec and 0.95 or overlay.liveFrame and 0.48 or 0.34))
+            else
+                overlay:SetBackdropColor(0, 0, 0, 0)
+                overlay:SetBackdropBorderColor(0, 0, 0, 0)
+            end
         elseif overlay then overlay:Hide() end
     end
 end
