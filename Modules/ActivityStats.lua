@@ -720,7 +720,7 @@ local sections = {
         {"Materials gathered", "materials"}, {"Profession skill gains", "profession"},
         {"Gathering value", "gatheredValue", inventory.Money}, {"Most gathered", "topMaterial"},
         {"Gathering actions", "gatherActions"}, {"Material types tracked", "materialTypes"}, {"Materials per hour", "materialRate"},
-        {"Fish caught", "fishCaught"}, {"Fishing value", "fishingValue", inventory.Money}, {"Most fished", "topFish"}, {"Most skinned", "topSkinned"}}},
+        {"Fish caught", "fishCaught"}, {"Fishing value", "fishingValue", inventory.Money}, {"Most fished", "topFish"}, {"Most skinned", "topSkinned"}, {"Most mined", "topMined"}}},
     {"Progression", "ChevronUp", {{"Levels gained", "levels"}, {"Experience gained", "xp"}, {"Experience per hour", "xpPerHour"},
         {"Reputation gained", "reputation"},
         {"Recipes learned", "recipes"}, {"Spells learned", "spellsLearned"}, {"Items crafted", "crafted"}, {"Most crafted", "topCrafted"},
@@ -792,7 +792,7 @@ local rateFields = {xpPerHour = "xp", moneyPerHour = "net", killsRate = "kills",
 
 local function statValue(totals, key)
     if key == "bestLoot" then return totals.bestLoot and totals.bestLoot.name end
-    if key == "topCrafted" or key == "topHunted" or key == "topFish" or key == "topSkinned" then
+    if key == "topCrafted" or key == "topHunted" or key == "topFish" or key == "topSkinned" or key == "topMined" then
         local item = totals[key]
         return item and (item.name .. " ×" .. numeral(item.count)) or nil
     end
@@ -901,6 +901,7 @@ local highlightRules = {
     {"fishCaught", "Fish Caught", "Sprig", "gathering", 5, 28, "Fish received from fishing", "fishVolume"},
     {"topFish", "Most Fished", "Sprig", "gathering", 5, 32, nil, "fishVolume"},
     {"topSkinned", "Most Skinned", "Sprig", "gathering", 5, 32, nil, "skinVolume"},
+    {"topMined", "Most Mined", "Sprig", "gathering", 5, 32, nil},
     {"gatheredValue", "Gathering Value", "Coins", "gathering", 80, 29, "Vendor value of materials"},
     {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced", "craftVolume"},
     {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 34, nil, "craftVolume"},
@@ -954,6 +955,7 @@ local function highlights(totals, scope, records, limit)
         if key == "topCrafted" then value = totals.topCrafted and totals.topCrafted.count end
         if key == "topFish" then value = totals.topFish and totals.topFish.count end
         if key == "topSkinned" then value = totals.topSkinned and totals.topSkinned.count end
+        if key == "topMined" then value = totals.topMined and totals.topMined.count end
         if key == "topHunted" then value = totals.topHunted and totals.topHunted.count end
         local overlap = rule[8]
         if (key == "net" or key == "earned") and (totals.spent or 0) == 0 then overlap = "grossNet" end
@@ -979,6 +981,7 @@ local function highlights(totals, scope, records, limit)
         if pick.key == "topCrafted" then pick.item = totals.topCrafted end
         if pick.key == "topFish" then pick.item = totals.topFish end
         if pick.key == "topSkinned" then pick.item = totals.topSkinned end
+        if pick.key == "topMined" then pick.item = totals.topMined end
         local identity = pick.item and (pick.item.id or pick.item.link)
         if (not pick.overlap or not used[pick.overlap]) and (not identity or not shownItems[identity]) then
             if pick.overlap then used[pick.overlap] = true end
@@ -999,7 +1002,7 @@ local function highlights(totals, scope, records, limit)
                 pick.display = fmtTime(pick.value)
             elseif pick.key == "topHunted" then
                 pick.detail = totals.topHunted.name .. " · XP kills"
-            elseif pick.key == "topMaterial" or pick.key == "topCrafted" or pick.key == "topFish" or pick.key == "topSkinned" then
+            elseif pick.key == "topMaterial" or pick.key == "topCrafted" or pick.key == "topFish" or pick.key == "topSkinned" or pick.key == "topMined" then
                 pick.detail = pick.item.name
             elseif moneyHighlights[pick.key] then
                 local shownValue = statValue(totals, pick.key)
@@ -2518,9 +2521,10 @@ local function queueReportRefresh()
     end)
 end
 local fishingPending, fishingClosed
-local gatherLoot, gatherCastAt, gatherClosed
+local gatherLoot, gatherCastAt, gatherClosed, gatherKind, gatherOpened
 function Stats.MarkGatherLoot(kind)
-    gatherLoot, gatherCastAt, gatherClosed = kind == "skinned" and {} or nil, GetTime(), nil
+    gatherLoot, gatherCastAt, gatherClosed = (kind == "skinned" or kind == "veins") and {} or nil, GetTime(), nil
+    gatherKind, gatherOpened = kind, false
 end
 function Stats.ObserveGatherLoot(event)
     if not gatherLoot then return end
@@ -2528,7 +2532,8 @@ function Stats.ObserveGatherLoot(event)
         gatherClosed = gatherClosed or GetTime()
         return
     end
-    if gatherClosed or GetTime() - gatherCastAt > 2 or D.Call(IsFishingLoot) == true then gatherLoot = nil; return end
+    if gatherClosed or (not gatherOpened and GetTime() - gatherCastAt > 2) or D.Call(IsFishingLoot) == true then gatherLoot = nil; return end
+    gatherOpened = true
     local slots = D.Call(GetNumLootItems)
     if not finite(slots) then return end
     for slot = 1, slots do
@@ -2539,19 +2544,21 @@ function Stats.ObserveGatherLoot(event)
     end
 end
 function Stats.RecordGatherLoot(id, count, link)
-    if not gatherLoot or GetTime() - (gatherClosed or gatherCastAt) > 2 then return end
+    if not gatherLoot or not gatherOpened or (gatherClosed and GetTime() - gatherClosed > 2) then return end
     local available = gatherLoot[id]
     if not available or not finite(count) or count <= 0 or count > available then return end
     gatherLoot[id] = available - count
     local name = link and link:match("|h%[(.-)%]|h")
     if not name then return end
     for _, totals in ipairs(periods(now())) do
-        totals.skinCounts = totals.skinCounts or {}
-        local amount = (totals.skinCounts[id] or 0) + count
-        totals.skinCounts[id] = amount
-        local top = totals.topSkinned
+        local countsKey, topKey = "skinCounts", "topSkinned"
+        if gatherKind == "veins" then countsKey, topKey = "mineCounts", "topMined" end
+        totals[countsKey] = totals[countsKey] or {}
+        local amount = (totals[countsKey][id] or 0) + count
+        totals[countsKey][id] = amount
+        local top = totals[topKey]
         if not top or amount > top.count or amount == top.count and id < top.id then
-            totals.topSkinned = {id = id, name = name, count = amount}
+            totals[topKey] = {id = id, name = name, count = amount}
         end
     end
 end
