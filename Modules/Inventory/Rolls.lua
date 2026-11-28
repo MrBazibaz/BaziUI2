@@ -56,7 +56,9 @@ end
 local function altUpgrades(drop)
     local advisor = addon.LootUpgrades
     if drop.demo or drop.finished or not drop.link or not advisor or not advisor.AltRecommendations then return {} end
+    if InCombatLockdown() then return drop.cachedAltUpgrades or {} end
     local ok, result = pcall(advisor.AltRecommendations, drop.link, true)
+    if ok then drop.cachedAltUpgrades = result end
     return ok and result or {}
 end
 
@@ -538,12 +540,16 @@ local function updateDrop(encounter, key)
 end
 
 local events = CreateFrame("Frame")
-for _, event in ipairs({"START_LOOT_ROLL", "CANCEL_LOOT_ROLL", "LOOT_HISTORY_UPDATE_DROP"}) do
+for _, event in ipairs({"START_LOOT_ROLL", "CANCEL_LOOT_ROLL", "LOOT_HISTORY_UPDATE_DROP", "PLAYER_REGEN_ENABLED"}) do
     pcall(events.RegisterEvent, events, event)
 end
 events:SetScript("OnEvent", function(_, event, id, duration)
     local db = inventory.Settings()
     if not db.enabled or not db.rolls then return end
+    if event == "PLAYER_REGEN_ENABLED" then
+        inventory.RefreshRolls()
+        return
+    end
     if event == "START_LOOT_ROLL" then
         for key, drop in pairs(active) do
             if drop.finished then active[key] = nil end
