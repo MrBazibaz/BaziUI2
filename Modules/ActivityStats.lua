@@ -1438,6 +1438,7 @@ local accountTotalMetrics = {
     {"topFarmed", "Most farmed material", "Sprig"}, {"topMined", "Most mined", "Sprig"},
     {"topPicked", "Most picked", "Sprig"}, {"topSkinned", "Most skinned", "Dagger"}, {"topFish", "Most fished", "Sprig"},
     {"topAbility", "Signature ability", "Swords"},
+    {"topCrafted", "Most crafted", "AccountCrafting"}, {"topHunted", "Most hunted", "Swords"},
     {"abilityCasts", "Successful casts", "Swords"}, {"fishCaught", "Fish caught", "Sprig"},
     {"fishingValue", "Fishing value", "Coins"}, {"petDeaths", "Pet deaths", "Skull"},
     {"petTime", "Time together", "Heart"}, {"discardedValue", "Recorded discarded value", "Coins"},
@@ -1533,7 +1534,7 @@ function Stats.GetAccount()
                 end
             end
         end
-        for _, spec in ipairs({{"farmedCounts","topFarmed"},{"mineCounts","topMined"},{"herbCounts","topPicked"},{"skinCounts","topSkinned"},{"fishCounts","topFish"}}) do
+        for _, spec in ipairs({{"craftedCounts","topCrafted"},{"farmedCounts","topFarmed"},{"mineCounts","topMined"},{"herbCounts","topPicked"},{"skinCounts","topSkinned"},{"fishCounts","topFish"}}) do
             local countsKey, topKey = spec[1], spec[2]
             result[countsKey] = result[countsKey] or {}
             for id, count in pairs(lifetime[countsKey] or {}) do
@@ -1549,6 +1550,18 @@ function Stats.GetAccount()
             local best = lifetime[topKey]
             if best and finite(best.count) then lead(result.leaders, topKey, best.count, entry) end
         end
+        result.huntedCounts = result.huntedCounts or {}
+        for name, count in pairs(lifetime.huntedCounts or {}) do
+            if type(name) == "string" and finite(count) and count > 0 then
+                local amount = (result.huntedCounts[name] or 0) + count
+                result.huntedCounts[name] = amount
+                local top = result.totals.topHunted
+                if not top or amount > top.count or amount == top.count and name < top.name then
+                    result.totals.topHunted = {name = name, count = amount}
+                end
+            end
+        end
+        if lifetime.topHunted then lead(result.leaders, "topHunted", lifetime.topHunted.count, entry) end
         local ability = lifetime.topAbility
         if ability and finite(ability.count) then
             lead(result.leaders, "topAbility", ability.count, entry)
@@ -1585,12 +1598,13 @@ function Stats.GetAccount()
         local entry = characterEntry(key, data)
         if data.accountExcluded then result.archived[#result.archived + 1] = entry else include(entry, data) end
     end
-    for _, key in ipairs({"topFarmed","topMined","topPicked","topSkinned","topFish"}) do
+    for _, key in ipairs({"topCrafted","topFarmed","topMined","topPicked","topSkinned","topFish"}) do
         local top = result.totals[key]
         if top then
             for _, entry in ipairs(result.characters) do
                 local lifetime = entry.stats.lifetimeStats
-                local name = lifetime.farmedNames and lifetime.farmedNames[top.id]
+                local names = key == "topCrafted" and lifetime.craftedNames or lifetime.farmedNames
+                local name = names and names[top.id]
                 local best = lifetime[key]
                 if not name and best and best.id == top.id then name = best.name end
                 if name then top.name = name; break end
@@ -2763,6 +2777,8 @@ local function handleLootAndPetEvent(event, first)
                 if name and finite(amount) and amount > 0 then
                     for _, totals in ipairs(periods(now())) do
                         totals.craftedCounts = totals.craftedCounts or {}
+                        totals.craftedNames = totals.craftedNames or {}
+                        totals.craftedNames[crafted] = name
                         local count = (totals.craftedCounts[crafted] or 0) + amount
                         totals.craftedCounts[crafted] = count
                         local top = totals.topCrafted
