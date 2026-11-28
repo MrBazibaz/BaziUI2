@@ -1964,7 +1964,11 @@ local function refreshRows(section, totals, choose)
             if value ~= nil then
                 local active = type(value) == "number" and value ~= 0 or type(value) == "string"
                     and value ~= "0" and value ~= "Collecting"
-                candidates[#candidates + 1] = {field = field, index = index, priority = active and (field.core and 4 or 3) or (field.core and 2 or 1)}
+                local key = field.key
+                local specific = key:match("^top") or key == "deadliestAbility" or key == "bestLoot"
+                local rate = key:match("Rate$") or key:match("PerHour$") or key == "materialTypes" or key == "gatherActions"
+                local priority = active and (specific and 6 or rate and 3 or field.core and 5 or 4) or (field.core and 2 or 1)
+                candidates[#candidates + 1] = {field = field, index = index, priority = priority}
             end
         end
         table.sort(candidates, function(a, b)
