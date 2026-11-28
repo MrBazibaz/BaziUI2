@@ -646,8 +646,12 @@ if RepairAllItems then
     end)
 end
 
-function Stats.RecordCleanupDiscard(count)
+function Stats.RecordCleanupDiscard(count, vendorValue)
     record("discarded", count)
+    if finite(vendorValue) and vendorValue >= 0 then
+        record("valuedDiscards", count)
+        record("discardedValue", vendorValue)
+    end
 end
 
 local function isGrouped()
@@ -702,7 +706,7 @@ local sections = {
     {"Loot", "Chest", {{"Items looted", "looted"}, {"Total loot value", "lootValue", inventory.Money},
         {"Uncommon items", "uncommon"}, {"Rare items", "rare"}, {"Epic items", "epic"}, {"Legendary items", "legendary"},
         {"Best loot", "bestLoot"}, {"Most valuable loot", "valuableLoot", inventory.Money}, {"Common items", "common"},
-        {"Items discarded via Cleanup", "discarded"}, {"Items looted per hour", "lootRate"}}},
+        {"Items discarded via Cleanup", "discarded"}, {"Discarded vendor value", "discardedValue", inventory.Money}, {"Items looted per hour", "lootRate"}}},
     {"Economy", "Coins", {{"Money earned", "earned", inventory.Money}, {"Money spent", "spent", inventory.Money},
         {"Vendor sales", "vendor", inventory.Money}, {"Repair costs", "repair", inventory.Money},
         {"Quest money rewards", "questMoney", inventory.Money}, {"Looted money", "lootedMoney", inventory.Money},
@@ -789,6 +793,12 @@ local function statValue(totals, key)
         local priced = gathering and totals.valuedMaterials or not gathering and totals.valuedLoot
         if finite(totals[key]) and (priced or 0) < count then return "≥ " .. inventory.Money(totals[key]) end
     end
+    if key == "discardedValue" then
+        if not finite(totals.valuedDiscards) then return nil end
+        local value = totals.discardedValue or 0
+        if totals.valuedDiscards < (totals.discarded or 0) then return "≥ " .. inventory.Money(value) end
+        return value
+    end
     local net = (totals.earned or 0) - (totals.spent or 0)
     if key == "net" then return net end
     local base = rateFields[key]
@@ -873,10 +883,11 @@ local highlightRules = {
     {"lootValue", "Total Loot Value", "Chest", "loot", 150, 28, "Vendor value of loot", "lootVolume"},
     {"looted", "Items Looted", "Chest", "loot", 12, 17, "Items collected", "lootVolume"},
     {"valuableLoot", "Most Valuable Loot", "Coins", "loot", 75, 29, "Vendor sell value"},
+    {"discardedValue", "Gold Wasted", "Coins", "loot", 100, 34, nil},
 }
 
 local moneyHighlights = {gatheredValue = true, earned = true, net = true, vendor = true, lootValue = true,
-    valuableLoot = true, questMoney = true, lootedMoney = true}
+    valuableLoot = true, questMoney = true, lootedMoney = true, discardedValue = true}
 
 local function highlights(totals, scope, records, limit)
     local candidates, activity = {}, {}
@@ -947,6 +958,9 @@ local function highlights(totals, scope, records, limit)
                 local shownValue = statValue(totals, pick.key)
                 pick.display = type(shownValue) == "string" and shownValue or inventory.Money(pick.value)
                 if pick.item then pick.detail = pick.item.name end
+                if pick.key == "discardedValue" then
+                    pick.detail = numeral(totals.valuedDiscards or 0) .. " items discarded via Cleanup"
+                end
             end
             selected[#selected + 1] = pick
             if #selected == (limit or 3) then break end
