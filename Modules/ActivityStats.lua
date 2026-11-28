@@ -2504,6 +2504,72 @@ local function queueReportRefresh()
         refreshWindow()
     end)
 end
+local function handleLootAndPetEvent(event, first)
+    if event == "LOOT_READY" or event == "LOOT_OPENED" or event == "LOOT_CLOSED" then
+        if trace then
+            local fishing, slots = D.Call(IsFishingLoot), D.Call(GetNumLootItems)
+            debugLog(event, "fishing", fishing, "slots", slots)
+            if fishing == true and finite(slots) then
+                for slot = 1, slots do
+                    local link = D.Call(GetLootSlotLink, slot)
+                    local _, name, quantity = D.Call(GetLootSlotInfo, slot)
+                    debugLog("Fishing slot", slot, "link", link, "name", name, "quantity", quantity)
+                end
+            end
+        end
+        return
+    elseif event == "UNIT_PET" or event == "UNIT_HEALTH" then
+        local relevant = event == "UNIT_PET" and first == "player" or event == "UNIT_HEALTH" and first == "pet"
+        if relevant and inWorld then samplePet(false) end
+        if trace and relevant then
+            debugLog(event, "pet", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "health", D.Call(UnitHealth, "pet"))
+        end
+        return
+    elseif event == "CHAT_MSG_LOOT" then
+        local id, count, link = D.ReadSelfLoot(first)
+        if trace and id then
+            local _, _, _, _, _, _, _, _, _, _, _, class, subclass = D.Call(inventory.GetItemInfo, link or id)
+            debugLog("Self loot", id, count, "fishing", D.Call(IsFishingLoot), "class", class, "subclass", subclass)
+        end
+        if id then
+            record("looted", count)
+            local at = now()
+            local kind, skin
+            if addon.Gathering and addon.Gathering.DashboardContext then kind, skin = addon.Gathering.DashboardContext() end
+            local item = {id = id, count = count, link = link, gathered = skin or kind == "ore" or kind == "herb",
+                buckets = periods(at), sessionTotals = session.totals, date = day(at)}
+            if not inspectLoot(item) then
+                local queued = itemQueue[id] or {}
+                itemQueue[id] = queued
+                queued[#queued + 1] = item
+                if #queued == 1 then
+                    D.Call(C_Item and C_Item.RequestLoadItemDataByID, id)
+                    C_Timer.After(15, function()
+                        if itemQueue[id] == queued then flushLoot(id, true); refreshWindow() end
+                    end)
+                end
+            end
+        else
+            local crafted, amount, link = D.ReadSelfLoot(first, true)
+            if crafted then
+                record("crafted", amount)
+                local name = link and link:match("|h%[(.-)%]|h")
+                if name and finite(amount) and amount > 0 then
+                    for _, totals in ipairs(periods(now())) do
+                        totals.craftedCounts = totals.craftedCounts or {}
+                        local count = (totals.craftedCounts[crafted] or 0) + amount
+                        totals.craftedCounts[crafted] = count
+                        local top = totals.topCrafted
+                        if not top or count > top.count or count == top.count and crafted < top.id then
+                            totals.topCrafted = {id = crafted, name = name, count = count}
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fifth)
     if event == "PLAYER_LOGIN" then
         registerAlias("/stats", "SLASH_BAZIACTIVITYSTATS2")
@@ -2583,68 +2649,9 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
         record("questMoney", third)
     elseif event == "CHAT_MSG_MONEY" then
         if D.ReadLootMoney then record("lootedMoney", D.ReadLootMoney(first)) end
-    elseif event == "LOOT_READY" or event == "LOOT_OPENED" or event == "LOOT_CLOSED" then
-        if trace then
-            local fishing, slots = D.Call(IsFishingLoot), D.Call(GetNumLootItems)
-            debugLog(event, "fishing", fishing, "slots", slots)
-            if fishing == true and finite(slots) then
-                for slot = 1, slots do
-                    local link = D.Call(GetLootSlotLink, slot)
-                    local _, name, quantity = D.Call(GetLootSlotInfo, slot)
-                    debugLog("Fishing slot", slot, "link", link, "name", name, "quantity", quantity)
-                end
-            end
-        end
-        return
-    elseif event == "UNIT_PET" or event == "UNIT_HEALTH" then
-        local relevant = event == "UNIT_PET" and first == "player" or event == "UNIT_HEALTH" and first == "pet"
-        if relevant and inWorld then samplePet(false) end
-        if trace and relevant then
-            debugLog(event, "pet", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "health", D.Call(UnitHealth, "pet"))
-        end
-        return
-    elseif event == "CHAT_MSG_LOOT" then
-        local id, count, link = D.ReadSelfLoot(first)
-        if trace and id then
-            local _, _, _, _, _, _, _, _, _, _, _, class, subclass = D.Call(inventory.GetItemInfo, link or id)
-            debugLog("Self loot", id, count, "fishing", D.Call(IsFishingLoot), "class", class, "subclass", subclass)
-        end
-        if id then
-            record("looted", count)
-            local at = now()
-            local kind, skin
-            if addon.Gathering and addon.Gathering.DashboardContext then kind, skin = addon.Gathering.DashboardContext() end
-            local item = {id = id, count = count, link = link, gathered = skin or kind == "ore" or kind == "herb",
-                buckets = periods(at), sessionTotals = session.totals, date = day(at)}
-            if not inspectLoot(item) then
-                local queued = itemQueue[id] or {}
-                itemQueue[id] = queued
-                queued[#queued + 1] = item
-                if #queued == 1 then
-                    D.Call(C_Item and C_Item.RequestLoadItemDataByID, id)
-                    C_Timer.After(15, function()
-                        if itemQueue[id] == queued then flushLoot(id, true); refreshWindow() end
-                    end)
-                end
-            end
-        else
-            local crafted, amount, link = D.ReadSelfLoot(first, true)
-            if crafted then
-                record("crafted", amount)
-                local name = link and link:match("|h%[(.-)%]|h")
-                if name and finite(amount) and amount > 0 then
-                    for _, totals in ipairs(periods(now())) do
-                        totals.craftedCounts = totals.craftedCounts or {}
-                        local count = (totals.craftedCounts[crafted] or 0) + amount
-                        totals.craftedCounts[crafted] = count
-                        local top = totals.topCrafted
-                        if not top or count > top.count or count == top.count and crafted < top.id then
-                            totals.topCrafted = {id = crafted, name = name, count = count}
-                        end
-                    end
-                end
-            end
-        end
+    elseif event == "LOOT_READY" or event == "LOOT_OPENED" or event == "LOOT_CLOSED"
+        or event == "UNIT_PET" or event == "UNIT_HEALTH" or event == "CHAT_MSG_LOOT" then
+        handleLootAndPetEvent(event, first)
     elseif event == "GET_ITEM_INFO_RECEIVED" and D.Read(first) then flushLoot(first, second)
     elseif event == "NEW_RECIPE_LEARNED" and D.Read(first) then rememberUnique("recipes", first)
     elseif event == "ZONE_CHANGED_NEW_AREA" then visitZone()
