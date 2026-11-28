@@ -51,6 +51,7 @@ local function remember(totals, key, identity)
 end
 
 local function addAbility(totals, id, delta)
+    if id == 0 or id == 6603 or id == 75 then return end
     totals.abilityDamage = totals.abilityDamage or {}
     local value = (totals.abilityDamage[id] or 0) + delta
     totals.abilityDamage[id] = value
@@ -747,11 +748,41 @@ local gatheringSpells = {
 }
 local lastGatherCast, lastVein
 
+function Stats.CleanAbilityRecords(totals)
+    if not totals then return end
+    if totals.abilityCounts then
+        local removed = 0
+        for _, name in ipairs({"Smelt Copper", "Auto Shot"}) do
+            removed = removed + (totals.abilityCounts[name] or 0)
+            totals.abilityCounts[name] = nil
+        end
+        if removed > 0 then
+            totals.abilityCasts = math.max(0, (totals.abilityCasts or 0) - removed)
+            totals.topAbility = nil
+            for name, count in pairs(totals.abilityCounts) do
+                local top = totals.topAbility
+                if finite(count) and count > 0 and (not top or count > top.count or count == top.count and name < top.name) then
+                    totals.topAbility = {name = name, count = count}
+                end
+            end
+        end
+    end
+    if totals.deadliestSpellID == 0 or totals.deadliestSpellID == 6603 or totals.deadliestSpellID == 75 then
+        totals.deadliestSpellID, totals.deadliestAbility = nil, nil
+        for id, amount in pairs(totals.abilityDamage or {}) do
+            if finite(id) and id ~= 0 and id ~= 6603 and id ~= 75 and finite(amount) and amount > (totals.deadliestAbility or 0) then
+                totals.deadliestSpellID, totals.deadliestAbility = id, amount
+            end
+        end
+    end
+end
+
 function Stats.Get(scope)
     if not session then return {} end
     checkpoint()
-    if scope == "lifetime" then return character.lifetimeStats end
-    return scope == "today" and daily(now()) or session.totals
+    local totals = scope == "lifetime" and character.lifetimeStats or scope == "today" and daily(now()) or session.totals
+    Stats.CleanAbilityRecords(totals)
+    return totals
 end
 
 local panelWidth, panelHeight = 984, 690
@@ -1526,6 +1557,7 @@ function Stats.GetAccount()
     end
     local function include(entry, data)
         local lifetime = data.lifetimeStats
+        Stats.CleanAbilityRecords(lifetime)
         local latest = data.session and data.session.totals or {}
         seenNames[entry.name] = (seenNames[entry.name] or 0) + 1
         result.characters[#result.characters + 1] = entry
