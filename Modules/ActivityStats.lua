@@ -2814,6 +2814,11 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
         if D.Call(InCombatLockdown) then return end
         sampleCombat(false)
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" and first == "player" and D.Read(third) then
+        if trace then
+            local info = C_Spell and D.Call(C_Spell.GetSpellInfo, third)
+            local name = type(info) == "table" and info.name or D.Call(GetSpellInfo, third)
+            debugLog("Successful cast", third, "name", name)
+        end
         local kind = gatheringSpells[third]
         if kind and (not D.Read(second) or not second or second ~= lastGatherCast) then
             Stats.MarkGatherLoot(kind)
