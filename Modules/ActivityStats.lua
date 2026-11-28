@@ -73,6 +73,7 @@ local accountRecordMetrics = {
     {"materials", "Materials gathered", "Sprig"}, {"crafted", "Items crafted", "AccountCrafting"},
     {"earned", "Money earned", "Coins"}, {"honor", "Honor gained", "Shield"},
     {"levels", "Levels gained", "ChevronUp"}, {"time", "Playtime", "Hourglass"},
+    {"fishCaught", "Fish caught", "Sprig"}, {"killingBlows", "PvP killing blows", "Dagger"},
 }
 
 local function saveSessionRecords(data, totals)
