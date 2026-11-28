@@ -841,7 +841,8 @@ local highlightRules = {
     {"xp", "Experience Gained", "XP", "progress", 1000, 17, "Experience earned"},
     {"spellsLearned", "Spells Learned", "Quest", "progress", 3, 29, "Abilities and spell ranks"},
     {"reputation", "Reputation Gained", "Star", "progress", 250, 24, "Reputation points"},
-    {"kills", "Enemies Defeated", "Swords", "combat", 20, 25, "XP-yielding enemies"},
+    {"kills", "Enemies Defeated", "Swords", "combat", 20, 25, "XP-yielding enemies", "huntVolume"},
+    {"topHunted", "Most Hunted", "Skull", "combat", 5, 32, nil, "huntVolume"},
     {"streak", "Best Killstreak", "Skull", "combat", 5, 38, "Consecutive solo kills"},
     {"deadliestAbility", "Deadliest Ability", "Swords", "combat", 150, 34, nil, "damage"},
     {"damage", "Damage Dealt", "Swords", "combat", 500, 15, "Total outgoing damage", "damage"},
@@ -915,6 +916,7 @@ local function highlights(totals, scope, records, limit)
         if key == "gatherActions" then value = statValue(totals, key) end
         if key == "topMaterial" then value = totals.topMaterial and totals.topMaterial.count end
         if key == "topCrafted" then value = totals.topCrafted and totals.topCrafted.count end
+        if key == "topHunted" then value = totals.topHunted and totals.topHunted.count end
         local overlap = rule[8]
         if (key == "net" or key == "earned") and (totals.spent or 0) == 0 then overlap = "grossNet" end
         if (key == "lootValue" or key == "gatheredValue") and totals.lootValue == totals.gatheredValue
@@ -955,6 +957,8 @@ local function highlights(totals, scope, records, limit)
                 pick.display = ("%.1f"):format(pick.value)
             elseif pick.key == "dungeonTime" then
                 pick.display = fmtTime(pick.value)
+            elseif pick.key == "topHunted" then
+                pick.detail = totals.topHunted.name .. " · XP kills"
             elseif pick.key == "topMaterial" or pick.key == "topCrafted" then
                 pick.detail = pick.item.name
             elseif moneyHighlights[pick.key] then
@@ -2636,6 +2640,28 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
         end
     elseif event == "CHAT_MSG_COMBAT_XP_GAIN" and D.IsKillMessage(first) then
         record("kills", 1)
+        local formats = {"COMBATLOG_XPGAIN_FIRSTPERSON", "COMBATLOG_XPGAIN_FIRSTPERSON_GROUP", "COMBATLOG_XPGAIN_FIRSTPERSON_RAID"}
+        for _, suffix in ipairs({"1", "2", "4", "5"}) do
+            for _, group in ipairs({"", "_GROUP", "_RAID"}) do
+                formats[#formats + 1] = "COMBATLOG_XPGAIN_EXHAUSTION" .. suffix .. group
+            end
+        end
+        for _, key in ipairs(formats) do
+            local name = D.MatchChatFormat(first, _G[key], false, 1)
+            local amount = tonumber(D.MatchChatFormat(first, _G[key], false, 2))
+            if type(name) == "string" and name ~= "" and amount and amount > 0 then
+                for _, totals in ipairs(periods(now())) do
+                    totals.huntedCounts = totals.huntedCounts or {}
+                    local count = (totals.huntedCounts[name] or 0) + 1
+                    totals.huntedCounts[name] = count
+                    local top = totals.topHunted
+                    if not top or count > top.count or count == top.count and name < top.name then
+                        totals.topHunted = {name = name, count = count}
+                    end
+                end
+                break
+            end
+        end
         if not isGrouped() then
             local at = GetTime()
             chain = (lastKill and at - lastKill < 20 and chain or 0) + 1
