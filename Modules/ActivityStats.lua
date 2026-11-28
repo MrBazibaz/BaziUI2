@@ -2420,6 +2420,7 @@ for _, event in ipairs({"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING
     "GROUP_ROSTER_UPDATE", "ZONE_CHANGED_NEW_AREA", "NEW_RECIPE_LEARNED", "GET_ITEM_INFO_RECEIVED", "CHAT_MSG_SYSTEM",
     "CHAT_MSG_COMBAT_FACTION_CHANGE", "PVP_MATCH_ACTIVE", "PVP_MATCH_COMPLETE", "DAMAGE_METER_RESET",
     "DAMAGE_METER_COMBAT_SESSION_UPDATED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "UI_INFO_MESSAGE",
+    "LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "UNIT_PET", "UNIT_HEALTH",
     "MERCHANT_SHOW", "MERCHANT_UPDATE", "MERCHANT_CLOSED", "PLAYER_SPECIALIZATION_CHANGED",
     "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED", "LEARNED_SPELL_IN_SKILL_LINE", "TIME_PLAYED_MSG"}) do
     pcall(events.RegisterEvent, events, event)
@@ -2540,8 +2541,20 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
         record("questMoney", third)
     elseif event == "CHAT_MSG_MONEY" then
         if D.ReadLootMoney then record("lootedMoney", D.ReadLootMoney(first)) end
+    elseif event == "LOOT_READY" or event == "LOOT_OPENED" or event == "LOOT_CLOSED" then
+        if trace then debugLog(event, "fishing", D.Call(IsFishingLoot), "slots", D.Call(GetNumLootItems)) end
+        return
+    elseif event == "UNIT_PET" or event == "UNIT_HEALTH" then
+        if trace and (event == "UNIT_PET" and first == "player" or event == "UNIT_HEALTH" and first == "pet") then
+            debugLog(event, "pet", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "health", D.Call(UnitHealth, "pet"))
+        end
+        return
     elseif event == "CHAT_MSG_LOOT" then
         local id, count, link = D.ReadSelfLoot(first)
+        if trace and id then
+            local _, _, _, _, _, _, _, _, _, _, _, class, subclass = D.Call(inventory.GetItemInfo, link or id)
+            debugLog("Self loot", id, count, "fishing", D.Call(IsFishingLoot), "class", class, "subclass", subclass)
+        end
         if id then
             record("looted", count)
             local at = now()
