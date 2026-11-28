@@ -2683,6 +2683,9 @@ local function recordFishing(id, count, link)
     end
 end
 function Stats.RecordAbility(id, castGUID)
+    if trace and (id == 6991 or id == 982 or id == 883 or id == 2641 or id == 1515) then
+        debugLog("Pet action", id, "exists", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "name", D.Call(UnitName, "pet"), "guid", D.Call(UnitGUID, "pet"))
+    end
     if gatheringSpells[id] then return end
     local info = C_Spell and D.Call(C_Spell.GetSpellInfo, id)
     local name = type(info) == "table" and info.name or D.Call(GetSpellInfo, id)
@@ -2719,7 +2722,7 @@ local function handleLootAndPetEvent(event, first)
         local relevant = event == "UNIT_PET" and first == "player" or event == "UNIT_HEALTH" and first == "pet"
         if relevant and inWorld then samplePet(false) end
         if trace and relevant then
-            debugLog(event, "pet", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "health", D.Call(UnitHealth, "pet"))
+            debugLog(event, "pet", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "name", D.Call(UnitName, "pet"), "guid", D.Call(UnitGUID, "pet"))
         end
         return
     elseif event == "CHAT_MSG_LOOT" then
