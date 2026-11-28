@@ -892,6 +892,8 @@ local highlightRules = {
     {"materials", "Materials Gathered", "Sprig", "gathering", 10, 34, "Materials collected"},
     {"gatherActions", "Gathering Actions", "Sprig", "gathering", 6, 27, "Mining, herbalism and skinning"},
     {"topMaterial", "Most Gathered", "Sprig", "gathering", 12, 27, nil},
+    {"fishCaught", "Fish Caught", "Sprig", "gathering", 5, 28, "Fish received from fishing", "fishVolume"},
+    {"topFish", "Most Fished", "Sprig", "gathering", 5, 32, nil, "fishVolume"},
     {"gatheredValue", "Gathering Value", "Coins", "gathering", 80, 29, "Vendor value of materials"},
     {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced", "craftVolume"},
     {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 34, nil, "craftVolume"},
@@ -943,6 +945,7 @@ local function highlights(totals, scope, records, limit)
         if key == "gatherActions" then value = statValue(totals, key) end
         if key == "topMaterial" then value = totals.topMaterial and totals.topMaterial.count end
         if key == "topCrafted" then value = totals.topCrafted and totals.topCrafted.count end
+        if key == "topFish" then value = totals.topFish and totals.topFish.count end
         if key == "topHunted" then value = totals.topHunted and totals.topHunted.count end
         local overlap = rule[8]
         if (key == "net" or key == "earned") and (totals.spent or 0) == 0 then overlap = "grossNet" end
@@ -966,6 +969,7 @@ local function highlights(totals, scope, records, limit)
         if pick.key == "valuableLoot" then pick.item = valued end
         if pick.key == "topMaterial" then pick.item = totals.topMaterial end
         if pick.key == "topCrafted" then pick.item = totals.topCrafted end
+        if pick.key == "topFish" then pick.item = totals.topFish end
         local identity = pick.item and (pick.item.id or pick.item.link)
         if (not pick.overlap or not used[pick.overlap]) and (not identity or not shownItems[identity]) then
             if pick.overlap then used[pick.overlap] = true end
@@ -986,7 +990,7 @@ local function highlights(totals, scope, records, limit)
                 pick.display = fmtTime(pick.value)
             elseif pick.key == "topHunted" then
                 pick.detail = totals.topHunted.name .. " · XP kills"
-            elseif pick.key == "topMaterial" or pick.key == "topCrafted" then
+            elseif pick.key == "topMaterial" or pick.key == "topCrafted" or pick.key == "topFish" then
                 pick.detail = pick.item.name
             elseif moneyHighlights[pick.key] then
                 local shownValue = statValue(totals, pick.key)
@@ -2504,8 +2508,49 @@ local function queueReportRefresh()
         refreshWindow()
     end)
 end
+local fishingPending, fishingClosed
+local function observeFishing(event)
+    if event == "LOOT_CLOSED" then
+        if fishingPending and not fishingClosed then fishingClosed = GetTime() end
+        return
+    end
+    if D.Call(IsFishingLoot) ~= true then fishingPending, fishingClosed = nil, nil; return end
+    if not fishingPending or fishingClosed then fishingPending, fishingClosed = {}, nil end
+    local slots = D.Call(GetNumLootItems)
+    if not finite(slots) then return end
+    for slot = 1, slots do
+        local link = D.Call(GetLootSlotLink, slot)
+        local _, _, quantity = D.Call(GetLootSlotInfo, slot)
+        local id = type(link) == "string" and tonumber(link:match("|Hitem:(%d+)"))
+        if id and finite(quantity) and quantity > 0 then
+            fishingPending[id] = math.max(fishingPending[id] or 0, quantity)
+        end
+    end
+end
+local function recordFishing(id, count, link)
+    if not fishingPending or fishingClosed and GetTime() - fishingClosed > 2 then return end
+    local available = fishingPending[id]
+    if not available or not finite(count) or count <= 0 or count > available then return end
+    fishingPending[id] = available - count
+    local _, _, _, _, _, _, _, _, _, _, vendor, class, subclass = D.Call(inventory.GetItemInfo, link or id)
+    if class ~= 7 or subclass ~= 8 then return end
+    record("fishCaught", count)
+    if finite(vendor) and vendor >= 0 then record("fishingValue", vendor * count) end
+    local name = link and link:match("|h%[(.-)%]|h")
+    if not name then return end
+    for _, totals in ipairs(periods(now())) do
+        totals.fishCounts = totals.fishCounts or {}
+        local amount = (totals.fishCounts[id] or 0) + count
+        totals.fishCounts[id] = amount
+        local top = totals.topFish
+        if not top or amount > top.count or amount == top.count and id < top.id then
+            totals.topFish = {id = id, name = name, count = amount}
+        end
+    end
+end
 local function handleLootAndPetEvent(event, first)
     if event == "LOOT_READY" or event == "LOOT_OPENED" or event == "LOOT_CLOSED" then
+        observeFishing(event)
         if trace then
             local fishing, slots = D.Call(IsFishingLoot), D.Call(GetNumLootItems)
             debugLog(event, "fishing", fishing, "slots", slots)
@@ -2533,6 +2578,7 @@ local function handleLootAndPetEvent(event, first)
         end
         if id then
             record("looted", count)
+            recordFishing(id, count, link)
             local at = now()
             local kind, skin
             if addon.Gathering and addon.Gathering.DashboardContext then kind, skin = addon.Gathering.DashboardContext() end
