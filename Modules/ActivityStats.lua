@@ -865,7 +865,8 @@ local highlightRules = {
     {"gatherActions", "Gathering Actions", "Sprig", "gathering", 6, 27, "Mining, herbalism and skinning"},
     {"topMaterial", "Most Gathered", "Sprig", "gathering", 12, 27, nil},
     {"gatheredValue", "Gathering Value", "Coins", "gathering", 80, 29, "Vendor value of materials"},
-    {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced"},
+    {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced", "craftVolume"},
+    {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 34, nil, "craftVolume"},
     {"recipes", "Recipes Learned", "Quest", "crafting", 2, 35, "New recipes"},
     {"profession", "Profession Gains", "Sprig", "crafting", 5, 35, "Profession skill points"},
     {"skill", "Combat Skill Gains", "Dagger", "progress", 8, 24, "Combat skill points"},
@@ -913,6 +914,7 @@ local function highlights(totals, scope, records, limit)
         if key == "valuableLoot" then value = valued and valued.vendor end
         if key == "gatherActions" then value = statValue(totals, key) end
         if key == "topMaterial" then value = totals.topMaterial and totals.topMaterial.count end
+        if key == "topCrafted" then value = totals.topCrafted and totals.topCrafted.count end
         local overlap = rule[8]
         if (key == "net" or key == "earned") and (totals.spent or 0) == 0 then overlap = "grossNet" end
         if (key == "lootValue" or key == "gatheredValue") and totals.lootValue == totals.gatheredValue
@@ -934,6 +936,7 @@ local function highlights(totals, scope, records, limit)
     for _, pick in ipairs(candidates) do
         if pick.key == "valuableLoot" then pick.item = valued end
         if pick.key == "topMaterial" then pick.item = totals.topMaterial end
+        if pick.key == "topCrafted" then pick.item = totals.topCrafted end
         local identity = pick.item and (pick.item.id or pick.item.link)
         if (not pick.overlap or not used[pick.overlap]) and (not identity or not shownItems[identity]) then
             if pick.overlap then used[pick.overlap] = true end
@@ -952,7 +955,7 @@ local function highlights(totals, scope, records, limit)
                 pick.display = ("%.1f"):format(pick.value)
             elseif pick.key == "dungeonTime" then
                 pick.display = fmtTime(pick.value)
-            elseif pick.key == "topMaterial" then
+            elseif pick.key == "topMaterial" or pick.key == "topCrafted" then
                 pick.detail = pick.item.name
             elseif moneyHighlights[pick.key] then
                 local shownValue = statValue(totals, pick.key)
@@ -2554,8 +2557,22 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
                 end
             end
         else
-            local crafted, amount = D.ReadSelfLoot(first, true)
-            if crafted then record("crafted", amount) end
+            local crafted, amount, link = D.ReadSelfLoot(first, true)
+            if crafted then
+                record("crafted", amount)
+                local name = link and link:match("|h%[(.-)%]|h")
+                if name and finite(amount) and amount > 0 then
+                    for _, totals in ipairs(periods(now())) do
+                        totals.craftedCounts = totals.craftedCounts or {}
+                        local count = (totals.craftedCounts[crafted] or 0) + amount
+                        totals.craftedCounts[crafted] = count
+                        local top = totals.topCrafted
+                        if not top or count > top.count or count == top.count and crafted < top.id then
+                            totals.topCrafted = {id = crafted, name = name, count = count}
+                        end
+                    end
+                end
+            end
         end
     elseif event == "GET_ITEM_INFO_RECEIVED" and D.Read(first) then flushLoot(first, second)
     elseif event == "NEW_RECIPE_LEARNED" and D.Read(first) then rememberUnique("recipes", first)
