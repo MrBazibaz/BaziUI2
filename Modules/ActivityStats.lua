@@ -150,6 +150,16 @@ local function record(key, value, maximum)
     updatePersonalBest(key, today[key], today, day(at))
 end
 
+local petState
+local function samplePet(baseline)
+    local exists = D.Call(UnitExists, "pet")
+    if exists ~= true and exists ~= 1 then petState = nil; return end
+    local dead = D.Call(UnitIsDeadOrGhost, "pet")
+    if type(dead) ~= "boolean" then petState = nil; return end
+    if not baseline and petState == false and dead then record("petDeaths", 1) end
+    petState = dead
+end
+
 local function checkpoint()
     if not session or not inWorld then return end
     local at = now()
@@ -844,6 +854,7 @@ local highlightRules = {
     {"kills", "Enemies Defeated", "Swords", "combat", 20, 25, "XP-yielding enemies", "huntVolume"},
     {"topHunted", "Most Hunted", "Skull", "combat", 5, 32, nil, "huntVolume"},
     {"streak", "Best Killstreak", "Skull", "combat", 5, 38, "Consecutive solo kills"},
+    {"petDeaths", "Questionable Ownership", "Skull", "pet", 3, 32, "Pet deaths"},
     {"deadliestAbility", "Deadliest Ability", "Swords", "combat", 150, 34, nil, "damage"},
     {"damage", "Damage Dealt", "Swords", "combat", 500, 15, "Total outgoing damage", "damage"},
     {"highestDPS", "Highest DPS", "Dagger", "combat", 10, 25, "Best completed fight"},
@@ -2487,6 +2498,7 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
         if not session and addon.db then openSession(); sampleCombat(true) end
         if session then
             clock, inWorld = now(), true
+            samplePet(true)
             sampleInstance()
             visitZone()
             local _, _, classID = D.Call(UnitClass, "player")
@@ -2559,7 +2571,9 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
         if trace then debugLog(event, "fishing", D.Call(IsFishingLoot), "slots", D.Call(GetNumLootItems)) end
         return
     elseif event == "UNIT_PET" or event == "UNIT_HEALTH" then
-        if trace and (event == "UNIT_PET" and first == "player" or event == "UNIT_HEALTH" and first == "pet") then
+        local relevant = event == "UNIT_PET" and first == "player" or event == "UNIT_HEALTH" and first == "pet"
+        if relevant and inWorld then samplePet(false) end
+        if trace and relevant then
             debugLog(event, "pet", D.Call(UnitExists, "pet"), "dead", D.Call(UnitIsDeadOrGhost, "pet"), "health", D.Call(UnitHealth, "pet"))
         end
         return
