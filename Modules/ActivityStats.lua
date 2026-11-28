@@ -15,7 +15,7 @@ local function finite(value)
 end
 
 local trace, traceIndex, traceCount
-local traceLimit = 48
+local traceLimit = 256
 local function describe(value)
     if not D.Read(value) then return "<restricted>" end
     return value == nil and "—" or tostring(value)
@@ -420,7 +420,7 @@ local function sampleCombat(baseline)
         if readable then
             local total = not source and 0 or finite(source.totalAmount) and source.totalAmount or nil
             if not baseline and total and meterBase[stat] and total >= meterBase[stat] then
-                debugLog("Meter total delta", stat, total - meterBase[stat])
+                if total > meterBase[stat] then debugLog("Meter total delta", stat, total - meterBase[stat]) end
                 record(stat, total - meterBase[stat])
             end
             if total or baseline then meterBase[stat] = total end
@@ -2515,13 +2515,13 @@ SlashCmdList.BAZISTATDEBUG = function(input)
     addon:Print(("Client %s (%s), exact combat log %s, self hit chat events %s"):format(
         version or "?", build or "?", legacyLog and "registered" or "unavailable",
         next(selfDamageEvents) and table.concat(selfDamageEvents, ", ") or "unavailable"))
-    addon:Print(("Fishing/Pet diagnostic R2: trace %s, entries %d"):format(trace and "ON" or "OFF", traceCount or 0))
-    for _, event in ipairs({"LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "CHAT_MSG_LOOT", "UNIT_PET", "UNIT_HEALTH"}) do
+    addon:Print(("Activity diagnostic R3: trace %s, entries %d"):format(trace and "ON" or "OFF", traceCount or 0))
+    for _, event in ipairs({"LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "CHAT_MSG_LOOT", "UNIT_PET", "UNIT_HEALTH", "CHAT_MSG_COMBAT_HONOR_GAIN"}) do
         addon:Print(event .. ": " .. (events:IsEventRegistered(event) and "registered" or "unavailable"))
     end
     if command == "show" and trace then
-        local lines = {("Client %s (%s) · Fishing/Pet diagnostic R2 · %d entries"):format(version or "?", build or "?", traceCount)}
-        for _, event in ipairs({"LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "CHAT_MSG_LOOT", "UNIT_PET", "UNIT_HEALTH"}) do
+        local lines = {("Client %s (%s) · Activity diagnostic R3 · %d entries"):format(version or "?", build or "?", traceCount)}
+        for _, event in ipairs({"LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "CHAT_MSG_LOOT", "UNIT_PET", "UNIT_HEALTH", "CHAT_MSG_COMBAT_HONOR_GAIN"}) do
             lines[#lines + 1] = event .. ": " .. (events:IsEventRegistered(event) and "registered" or "unavailable")
         end
         for offset = traceCount - 1, 0, -1 do lines[#lines + 1] = trace[(traceIndex - offset - 1) % traceLimit + 1] end
