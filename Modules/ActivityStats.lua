@@ -2560,11 +2560,11 @@ local function handleLootAndPetEvent(event, first)
         if trace then
             local fishing, slots = D.Call(IsFishingLoot), D.Call(GetNumLootItems)
             debugLog(event, "fishing", fishing, "slots", slots)
-            if fishing == true and finite(slots) then
+            if (event == "LOOT_READY" or event == "LOOT_OPENED") and finite(slots) then
                 for slot = 1, slots do
                     local link = D.Call(GetLootSlotLink, slot)
                     local _, name, quantity = D.Call(GetLootSlotInfo, slot)
-                    debugLog("Fishing slot", slot, "link", link, "name", name, "quantity", quantity)
+                    debugLog("Loot slot", slot, "link", link, "name", name, "quantity", quantity)
                 end
             end
         end
@@ -2749,6 +2749,7 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" and first == "player" and D.Read(third) then
         local kind = gatheringSpells[third]
         if kind and (not D.Read(second) or not second or second ~= lastGatherCast) then
+            if trace then debugLog("Gather cast", kind, third) end
             lastGatherCast = D.Read(second) and second or nil
             local node = kind == "veins" and D.Call(UnitGUID, "softinteract")
             if type(node) ~= "string" or not node:match("^GameObject%-") then node = nil end
