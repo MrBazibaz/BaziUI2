@@ -720,7 +720,7 @@ local sections = {
         {"Materials gathered", "materials"}, {"Profession skill gains", "profession"},
         {"Gathering value", "gatheredValue", inventory.Money}, {"Most gathered", "topMaterial"},
         {"Gathering actions", "gatherActions"}, {"Material types tracked", "materialTypes"}, {"Materials per hour", "materialRate"},
-        {"Fish caught", "fishCaught"}, {"Fishing value", "fishingValue", inventory.Money}, {"Most fished", "topFish"}, {"Most skinned", "topSkinned"}, {"Most mined", "topMined"}}},
+        {"Fish caught", "fishCaught"}, {"Fishing value", "fishingValue", inventory.Money}, {"Most fished", "topFish"}, {"Most skinned", "topSkinned"}, {"Most mined", "topMined"}, {"Most picked", "topPicked"}}},
     {"Progression", "ChevronUp", {{"Levels gained", "levels"}, {"Experience gained", "xp"}, {"Experience per hour", "xpPerHour"},
         {"Reputation gained", "reputation"},
         {"Recipes learned", "recipes"}, {"Spells learned", "spellsLearned"}, {"Items crafted", "crafted"}, {"Most crafted", "topCrafted"},
@@ -792,7 +792,7 @@ local rateFields = {xpPerHour = "xp", moneyPerHour = "net", killsRate = "kills",
 
 local function statValue(totals, key)
     if key == "bestLoot" then return totals.bestLoot and totals.bestLoot.name end
-    if key == "topCrafted" or key == "topHunted" or key == "topFish" or key == "topSkinned" or key == "topMined" then
+    if key == "topCrafted" or key == "topHunted" or key == "topFish" or key == "topSkinned" or key == "topMined" or key == "topPicked" then
         local item = totals[key]
         return item and (item.name .. " ×" .. numeral(item.count)) or nil
     end
@@ -902,6 +902,7 @@ local highlightRules = {
     {"topFish", "Most Fished", "Sprig", "gathering", 5, 32, nil, "fishVolume"},
     {"topSkinned", "Most Skinned", "Sprig", "gathering", 5, 32, nil, "skinVolume"},
     {"topMined", "Most Mined", "Sprig", "gathering", 5, 32, nil},
+    {"topPicked", "Most Picked", "Sprig", "gathering", 5, 32, nil},
     {"gatheredValue", "Gathering Value", "Coins", "gathering", 80, 29, "Vendor value of materials"},
     {"crafted", "Items Crafted", "Chest", "crafting", 5, 32, "Items produced", "craftVolume"},
     {"topCrafted", "Most Crafted", "Chest", "crafting", 5, 34, nil, "craftVolume"},
@@ -956,6 +957,7 @@ local function highlights(totals, scope, records, limit)
         if key == "topFish" then value = totals.topFish and totals.topFish.count end
         if key == "topSkinned" then value = totals.topSkinned and totals.topSkinned.count end
         if key == "topMined" then value = totals.topMined and totals.topMined.count end
+        if key == "topPicked" then value = totals.topPicked and totals.topPicked.count end
         if key == "topHunted" then value = totals.topHunted and totals.topHunted.count end
         local overlap = rule[8]
         if (key == "net" or key == "earned") and (totals.spent or 0) == 0 then overlap = "grossNet" end
@@ -982,6 +984,7 @@ local function highlights(totals, scope, records, limit)
         if pick.key == "topFish" then pick.item = totals.topFish end
         if pick.key == "topSkinned" then pick.item = totals.topSkinned end
         if pick.key == "topMined" then pick.item = totals.topMined end
+        if pick.key == "topPicked" then pick.item = totals.topPicked end
         local identity = pick.item and (pick.item.id or pick.item.link)
         if (not pick.overlap or not used[pick.overlap]) and (not identity or not shownItems[identity]) then
             if pick.overlap then used[pick.overlap] = true end
@@ -1002,7 +1005,7 @@ local function highlights(totals, scope, records, limit)
                 pick.display = fmtTime(pick.value)
             elseif pick.key == "topHunted" then
                 pick.detail = totals.topHunted.name .. " · XP kills"
-            elseif pick.key == "topMaterial" or pick.key == "topCrafted" or pick.key == "topFish" or pick.key == "topSkinned" or pick.key == "topMined" then
+            elseif pick.key == "topMaterial" or pick.key == "topCrafted" or pick.key == "topFish" or pick.key == "topSkinned" or pick.key == "topMined" or pick.key == "topPicked" then
                 pick.detail = pick.item.name
             elseif moneyHighlights[pick.key] then
                 local shownValue = statValue(totals, pick.key)
@@ -2523,7 +2526,7 @@ end
 local fishingPending, fishingClosed
 local gatherLoot, gatherCastAt, gatherClosed, gatherKind, gatherOpened
 function Stats.MarkGatherLoot(kind)
-    gatherLoot, gatherCastAt, gatherClosed = (kind == "skinned" or kind == "veins") and {} or nil, GetTime(), nil
+    gatherLoot, gatherCastAt, gatherClosed = (kind == "skinned" or kind == "veins" or kind == "herbs") and {} or nil, GetTime(), nil
     gatherKind, gatherOpened = kind, false
 end
 function Stats.ObserveGatherLoot(event)
@@ -2552,7 +2555,8 @@ function Stats.RecordGatherLoot(id, count, link)
     if not name then return end
     for _, totals in ipairs(periods(now())) do
         local countsKey, topKey = "skinCounts", "topSkinned"
-        if gatherKind == "veins" then countsKey, topKey = "mineCounts", "topMined" end
+        if gatherKind == "veins" then countsKey, topKey = "mineCounts", "topMined"
+        elseif gatherKind == "herbs" then countsKey, topKey = "herbCounts", "topPicked" end
         totals[countsKey] = totals[countsKey] or {}
         local amount = (totals[countsKey][id] or 0) + count
         totals[countsKey][id] = amount
