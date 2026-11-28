@@ -715,7 +715,7 @@ local sections = {
         {"Interrupts", "interrupts"}, {"Elite kills", "eliteKills"}, {"Largest heal", "largestHeal"},
         {"Near-death experiences", "nearDeath"}, {"Combats finished", "battles"},
         {"Combats survived", "battlesSurvived"}, {"Kills per hour", "killsRate"},
-        {"Successful casts", "abilityCasts"}, {"Most used ability", "topAbility"}, {"Pet deaths", "petDeaths"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
+        {"Successful casts", "abilityCasts"}, {"Most used ability", "topAbility"}, {"Pet deaths", "petDeaths"}, {"Revive Pet casts", "petRevives"}, {"Times fed", "petFeeds"}, {"Dismiss Pet casts", "petDismissals"}, {"Call Pet casts", "petCalls"}, {"Time together", "petTime", fmtTime}, {"Most hunted (XP kills)", "topHunted"}}},
     {"Gathering", "Sprig", {{"Veins mined", "veins"}, {"Herbs picked", "herbs"}, {"Creatures skinned", "skinned"},
         {"Materials gathered", "materials"}, {"Profession skill gains", "profession"},
         {"Gathering value", "gatheredValue", inventory.Money}, {"Most gathered", "topMaterial"},
@@ -1433,6 +1433,8 @@ local function paintCharacterPortrait(texture, entry)
 end
 
 local accountTotalMetrics = {
+    {"petRevives", "Revive Pet casts", "Heart"}, {"petFeeds", "Times fed", "Heart"},
+    {"petDismissals", "Dismiss Pet casts", "Heart"}, {"petCalls", "Call Pet casts", "Heart"},
     {"topFarmed", "Most farmed material", "Sprig"}, {"topMined", "Most mined", "Sprig"},
     {"topPicked", "Most picked", "Sprig"}, {"topSkinned", "Most skinned", "Dagger"}, {"topFish", "Most fished", "Sprig"},
     {"topAbility", "Signature ability", "Swords"},
@@ -2692,6 +2694,8 @@ function Stats.RecordAbility(id, castGUID)
     if type(name) ~= "string" or name == "" then return end
     if castGUID and Stats.lastAbilityCast == castGUID then return end
     Stats.lastAbilityCast = castGUID
+    local petMetric = ({[982] = "petRevives", [6991] = "petFeeds", [2641] = "petDismissals", [883] = "petCalls"})[id]
+    if petMetric then record(petMetric, 1) end
     record("abilityCasts", 1)
     for _, totals in ipairs(periods(now())) do
         totals.abilityCounts = totals.abilityCounts or {}
