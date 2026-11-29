@@ -610,3 +610,42 @@ trackingEvents:SetScript("OnEvent", function(_, event)
         queueTrackingRestore(0.25, true)
     end
 end)
+
+-- On-demand diagnostic only; no scanning or hooks during gameplay.
+local gatheringDiagnostic = {}
+SLASH_BAZIGATHERDEBUG1 = "/bazigatherdebug"
+SlashCmdList.BAZIGATHERDEBUG = function(input)
+    if InCombatLockdown() then return end
+    local mode = (input or ""):lower():match("^%s*(%S+)")
+    if mode == "clear" then gatheringDiagnostic = {}; return end
+    local lines = {}
+    local function dump(label, value, depth)
+        if ns.IsSecret(value) then lines[#lines+1] = label .. " = <secret>"; return end
+        if type(value) ~= "table" then
+            lines[#lines+1] = label .. " = " .. tostring(value)
+            return
+        end
+        if depth >= 5 then return end
+        for k, v in pairs(value) do
+            if not ns.IsSecret(k) then dump(label .. "." .. tostring(k), v, depth+1) end
+        end
+    end
+    if mode ~= "show" then
+        lines[#lines+1] = "Capture: " .. (mode or "unknown")
+        local unit = ns.ResolveTarget()
+        dump("resolvedUnit", unit, 0)
+        for _, token in ipairs({"softinteract", "mouseover"}) do
+            dump(token .. ".name", safe(UnitName, token), 0)
+            if C_TooltipInfo then
+                dump(token .. ".worldLoot", safe(C_TooltipInfo.GetWorldLootObject, token), 0)
+                dump(token .. ".unitTooltip", safe(C_TooltipInfo.GetUnit, token), 0)
+            end
+        end
+        if C_TooltipInfo then dump("worldCursor", safe(C_TooltipInfo.GetWorldCursor), 0) end
+        gatheringDiagnostic[#gatheringDiagnostic+1] = table.concat(lines, "\n")
+        if #gatheringDiagnostic > 4 then table.remove(gatheringDiagnostic, 1) end
+    end
+    if BaziUI.BugTab and BaziUI.BugTab.AddDiagnostic then
+        BaziUI.BugTab.AddDiagnostic("Gathering diagnostic", table.concat(gatheringDiagnostic, "\n\n"))
+    end
+end
