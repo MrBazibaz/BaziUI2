@@ -235,12 +235,17 @@ function M:Refresh()
     local carriers = cfg.enabled and P.GetFlagCarriers() or {}
     for _, faction in ipairs({"Alliance","Horde"}) do
         local f = frames[faction]
-        if not f then f = create(faction) end
+        if not f and not InCombatLockdown() then f = create(faction) end
+        if f then
         if not InCombatLockdown() then layout(f,cfg[faction]) end
         local carrier = carriers[faction]
         if showingPreview or carrier then
-            local unit = not showingPreview and carrier.unit
-            f.name:SetText(unit and read(UnitName,unit) or faction.." Carrier")
+            local unit = not showingPreview and carrier and carrier.unit or nil
+            -- Never bind a protected target action to a mutable target/focus
+            -- token: its identity may change while combat locks attributes.
+            f.carrierGUID = unit and read(UnitGUID,unit) or nil
+            f.carrierUnit = unit
+            f.name:SetText(unit and read(UnitName,unit) or (not showingPreview and carrier and carrier.name) or faction.." Carrier")
             local hpMax = unit and read(UnitHealthMax,unit)
             local hp = unit and read(UnitHealth,unit)
             local powerMax = unit and read(UnitPowerMax,unit)
@@ -273,7 +278,11 @@ function M:Refresh()
             f.leader:SetShown(own.showLeader ~= false and (showingPreview or read(UnitIsGroupLeader,unit) == true))
             updateExtras(f,unit,own,showingPreview)
             f:Show()
-        else f:Hide() end
+        else
+            f.carrierGUID, f.carrierUnit = nil, nil
+            f:Hide()
+        end
+        end
     end
 end
 
@@ -291,6 +300,7 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent",function()
+    M:Refresh()
     C_Timer.NewTicker(.5,function()
         local cfg = settings()
         if preview or movePreview or (cfg and cfg.enabled) then M:Refresh() end
