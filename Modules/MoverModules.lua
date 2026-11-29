@@ -259,7 +259,11 @@ refreshInstance = function()
             for i=1,frame:GetNumPoints() do points[i] = {frame:GetPoint(i)} end
             originalPoints[frame] = points
             points.scale = frame:GetScale()
+            points.strata = frame:GetFrameStrata()
+            points.level = frame:GetFrameLevel()
         end
+        frame:SetFrameStrata("FULLSCREEN")
+        frame:SetFrameLevel(math.max(40, originalPoints[frame].level))
         frame:SetScale(originalPoints[frame].scale * cfg.scale / 100)
         placeInstance(frame,x,y)
     elseif frame and originalPoints[frame] then
@@ -267,6 +271,8 @@ refreshInstance = function()
         frame:ClearAllPoints()
         for _, point in ipairs(originalPoints[frame]) do frame:SetPoint(unpack(point,1,5)) end
         frame:SetScale(originalPoints[frame].scale)
+        frame:SetFrameStrata(originalPoints[frame].strata)
+        frame:SetFrameLevel(originalPoints[frame].level)
         originalPoints[frame] = nil
         instancePlacing = false
     end
@@ -274,7 +280,8 @@ refreshInstance = function()
     if show and frame and not instancePreview then
         instancePreview = CreateFrame("Frame", nil, UIParent)
         instancePreview:SetSize(frame:GetSize())
-        instancePreview:SetFrameStrata("HIGH")
+        instancePreview:SetFrameStrata("FULLSCREEN")
+        instancePreview:SetFrameLevel(40)
         instancePreview:EnableMouse(false)
         local art = instancePreview:CreateTexture(nil,"ARTWORK")
         art:SetAllPoints()
