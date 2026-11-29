@@ -607,7 +607,10 @@ local function layout(f, settings)
         end
     end
     f.levelDisc:SetSize(portraitSize / 2, portraitSize / 2)
-    if f.restingIcon then f.restingIcon:SetSize(portraitSize / 3, portraitSize / 3) end
+    if f.restingIcon then
+        local size = math.max(8, math.min(48, tonumber(settings.restingIconSize) or portraitSize / 3))
+        f.restingIcon:SetSize(size, size)
+    end
     f.levelDisc:ClearAllPoints()
     f.levelDisc:SetPoint("BOTTOM", f.portrait, "BOTTOM", side == "LEFT" and -portraitSize * 17 / 48 or portraitSize * 17 / 48, -portraitSize * 9 / 48)
     f:SetSize(width + 62, math.max(48, hpHeight + powerHeight + 16))

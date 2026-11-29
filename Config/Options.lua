@@ -2724,7 +2724,7 @@ local function CreateUnitFramesPage()
                 local canvas = CreateFrame("Frame", nil, rootPanel)
                 canvas:SetPoint("TOPLEFT", rootPanel, "TOPLEFT", 0, -49)
                 canvas:SetPoint("TOPRIGHT", rootPanel, "TOPRIGHT", 0, -49)
-                canvas:SetHeight(category == "Indicators" and (name == "Pet" and 930 or 590) or (category == "Buffs / Debuffs" and 510 or (category == "Bar Text" and name == "Target" and 690 or 520)))
+                canvas:SetHeight(category == "Indicators" and (name == "Pet" and 930 or (name == "Player" and 650 or 590)) or (category == "Buffs / Debuffs" and 510 or (category == "Bar Text" and name == "Target" and 690 or 520)))
                 canvas:Hide()
                 groups[category] = canvas
             end
@@ -2736,7 +2736,7 @@ local function CreateUnitFramesPage()
                 for label, button in pairs(groupButtons) do
                     addon.Theme:Paint(button.fill, label == category and "purple" or "panel", 1)
                 end
-                rootPanel:SetHeight(category == "Indicators" and (name == "Pet" and 950 or 610) or (category == "Buffs / Debuffs" and 550 or (category == "Bar Text" and name == "Target" and 730 or (category == "Layout" and 540 or 490))))
+                rootPanel:SetHeight(category == "Indicators" and (name == "Pet" and 950 or (name == "Player" and 700 or 610)) or (category == "Buffs / Debuffs" and 550 or (category == "Bar Text" and name == "Target" and 730 or (category == "Layout" and 540 or 490))))
                 viewport:SetVerticalScroll(0)
             end
             for i, category in ipairs({"Layout", "Indicators", "Bar Text", "Fonts", "Buffs / Debuffs"}) do
@@ -3165,6 +3165,22 @@ local function CreateUnitFramesPage()
                 indicatorField(spec[1], "indicatorSize", 215, rowY, "SIZE")
                 indicatorField(spec[1], "indicatorX", 310, rowY, "X")
                 indicatorField(spec[1], "indicatorY", 405, rowY, "Y")
+            end
+            if key == "player" then
+                local function restingSize()
+                    return tonumber(own.restingIconSize) or math.floor((tonumber(own.portraitSize) or tonumber(db.portraitSize) or 60) / 3 + .5)
+                end
+                local syncing = false
+                local slider = CreateTabSlider(panel, "RESTING ICON SIZE", "Size of the resting Zzz icon", 8, 48, 1, restingSize(), -530, function(value)
+                    if syncing then return end
+                    own.restingIconSize = value
+                    if addon.UnitFrames then addon.UnitFrames:Refresh() end
+                end, false)
+                refreshers[#refreshers+1] = function()
+                    syncing = true
+                    slider:SetValue(restingSize())
+                    syncing = false
+                end
             end
             if name == "Pet" then
                 local function petBarControl(prefix, title, top)
