@@ -82,13 +82,30 @@ local function hideNativeBar(hide)
         for _, container in pairs({MainStatusTrackingBarContainer, SecondaryStatusTrackingBarContainer}) do
             local types = StatusTrackingBarInfo and StatusTrackingBarInfo.BarsEnum
             local xp = types and container.bars and container.bars[types.Experience]
-            if not xp then
-                for _, child in ipairs({container:GetChildren()}) do
-                    if child.isExpBar then xp = child; break end
+            local shown = container.GetShownBar and container:GetShownBar()
+            local function isXP(child)
+                if not child then return false end
+                if child.isExpBar == true then return true end
+                if child.GetBarType and types and types.Experience ~= nil then
+                    local ok, kind = pcall(child.GetBarType, child)
+                    if ok and not (issecretvalue and issecretvalue(kind)) and kind == types.Experience then return true end
+                end
+                return false
+            end
+            -- The active status bar can be a different instance from the
+            -- cached Experience entry after a battleground transition.
+            if isXP(shown) then
+                parkExperience(shown, combat)
+                holder = container
+            end
+            for _, child in ipairs({container:GetChildren()}) do
+                if isXP(child) then
+                    parkExperience(child, combat)
+                    if child == shown then holder = container end
                 end
             end
             parkExperience(xp, combat)
-            if xp and container.GetShownBar and container:GetShownBar() == xp then holder = container end
+            if xp and shown == xp then holder = container end
         end
     else
         restoreExperience(combat)
