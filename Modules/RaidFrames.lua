@@ -1108,10 +1108,11 @@ local function create(key, spec)
     f.barBorder = border
     local selection = CreateFrame("Frame", nil, f, "BackdropTemplate")
     selection:SetAllPoints(border)
-    selection:SetFrameLevel(border:GetFrameLevel()+3)
+    selection:SetFrameLevel(f:GetFrameLevel()+6)
     selection:EnableMouse(false)
-    selection:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1.5})
-    selection:SetBackdropBorderColor(1,.85,.35,1)
+    -- Illuminate the existing textured border instead of drawing a square outline.
+    selection:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12})
+    selection:SetBackdropBorderColor(1,.88,.48,1)
     selection:Hide()
     f.baziTargetHighlight = selection
     local function refreshSelection()
