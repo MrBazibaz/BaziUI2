@@ -386,11 +386,11 @@ end
 local function applyLayout(frame, settings, enabled, def)
     local state = frameStates[frame]
     if not state then state = {}; frameStates[frame] = state end
-    local pet = frame == _G.PetActionBar
+    local nativeAnchor = frame == _G.PetActionBar or frame == _G.MultiCastActionBarFrame
     -- The native Edit Mode wrappers edit snap state even for a visual move.
-    local setPoint = pet and frame.SetPointBase or frame.SetPoint
-    local clearPoints = pet and frame.ClearAllPointsBase or frame.ClearAllPoints
-    local setScale = pet and frame.SetScaleBase or frame.SetScale
+    local setPoint = nativeAnchor and frame.SetPointBase or frame.SetPoint
+    local clearPoints = nativeAnchor and frame.ClearAllPointsBase or frame.ClearAllPoints
+    local setScale = nativeAnchor and frame.SetScaleBase or frame.SetScale
     setVisible(frame, state, settings.visible)
     -- The pet bar's container can span several rows of empty world space.
     -- Its individual secure buttons keep their own mouse input.
