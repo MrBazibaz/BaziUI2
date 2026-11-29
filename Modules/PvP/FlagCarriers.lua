@@ -52,7 +52,9 @@ local function create(faction)
     local border = CreateFrame("Frame", nil, f, "BackdropTemplate")
     border:SetAllPoints()
     border:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", edgeSize=12})
-    border:SetBackdropBorderColor(.90,.72,.42,1)
+    addon.Theme:PaintWindowEdge(border)
+    addon.Theme:TrackWindowBorder(border,false)
+    addon.Theme:AddDropShadow("UnitFrames",f,border)
     border:SetFrameLevel(f:GetFrameLevel()+5)
     f.border = border
     for _, key in ipairs({"health","power"}) do
