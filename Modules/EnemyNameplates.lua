@@ -239,9 +239,7 @@ end
 
 local function updateThreat(f)
     local player = UnitIsPlayer(f.unit)
-    local faction, own
-    if readable(player) and player then faction, own = UnitFactionGroup(f.unit), UnitFactionGroup("player") end
-    if readable(faction) and faction and readable(own) and own and faction ~= own then
+    if readable(player) and player then
         local _, class = UnitClass(f.unit)
         local color = readable(class) and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
         if color then
