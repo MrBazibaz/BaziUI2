@@ -141,7 +141,7 @@ end
 
 local function Role(unit)
     local role = UnitGroupRolesAssigned and UnitGroupRolesAssigned(unit)
-    if role and role ~= "NONE" then return role end
+    if readable(role) and type(role) == "string" and role ~= "NONE" then return role end
     -- Never invent a role for strangers. MiniMarkers uses its Inspector
     -- for this; we deliberately avoid guessing until that is integrated.
     return nil
