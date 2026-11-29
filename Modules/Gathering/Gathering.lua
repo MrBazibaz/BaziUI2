@@ -145,7 +145,18 @@ local function skinLine(text)
         or text == _G.UNIT_SKINNABLE or text == _G.SKINNABLE
 end
 
+-- Player corpses can expose a skinning cursor in battlegrounds.
+-- Require a positively identified non-player before showing a corpse beam.
+local function isCreatureCorpse(unit)
+    local guid = safe(UnitGUID, unit)
+    if type(guid) == "string" then
+        return guid:match("^Creature%-") ~= nil
+    end
+    return safe(UnitIsPlayer, unit) == false and safe(UnitPlayerControlled, unit) == false
+end
+
 local function isSkinnable(unit)
+    if not isCreatureCorpse(unit) then return false end
     if safe(UnitIsDead, unit) ~= true then return false end
     if safe(UnitIsSkinnable, unit) == true then return true end
     local _, cursor = ns.ReadCursor(unit)
@@ -192,6 +203,7 @@ local function hoveredSkinLine()
     end
     if type(unit) ~= "string"
         or (unit ~= "mouseover" and safe(UnitIsUnit, unit, "mouseover") ~= true) then return end
+    if not isCreatureCorpse(unit) then return end
     for i = 2, GameTooltip:NumLines() do
         local line = _G["GameTooltipTextLeft" .. i]
         local text = line and safe(line.GetText, line)
