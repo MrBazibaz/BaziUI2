@@ -1486,8 +1486,11 @@ function M:Refresh()
             f.value:Hide()
             f.powerText:Hide()
             f.name:ClearAllPoints()
-            f.name:SetPoint("CENTER",f.health,"CENTER",0,0)
+            f.name:SetPoint("LEFT",f.health,"LEFT",4,0)
+            f.name:SetPoint("RIGHT",f.health,"RIGHT",-4,0)
             f.name:SetJustifyH("CENTER")
+            f.name:SetWordWrap(false)
+            f.name:SetMaxLines(1)
             -- Preview/live updates may show portrait textures again.
             -- Raid intentionally has no portrait, ring, level disc or portrait decorations.
             for _,region in ipairs({f.portrait,f.portraitBack,f.rim,f.model,f.roleArt,f.levelDisc,f.level,f.classIcon,f.pvpIcon,f.leaderIcon,f.roleIcon,f.happinessIcon}) do
