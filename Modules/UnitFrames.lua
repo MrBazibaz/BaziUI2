@@ -1143,7 +1143,7 @@ local function create(key, spec)
     f.level = level
     if key == "player" then
         local resting = badgeLayer:CreateTexture(nil, "OVERLAY", nil, 2)
-        resting:SetPoint("CENTER", disc, "CENTER")
+        resting:SetPoint("CENTER", disc, "CENTER", 0, 2)
         resting:SetTexture("Interface\\CharacterFrame\\UI-StateIcon")
         resting:SetTexCoord(0, 0.5, 0, 0.421875)
         resting:Hide()
