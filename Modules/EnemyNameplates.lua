@@ -237,11 +237,71 @@ local function petHoldsThreat(unit)
     return readable(targetIsPet) and targetIsPet == true
 end
 
+-- Readable scoreboard identity is a fallback for protected PvP class values.
+local scoreClasses, scoreStamp, scoreMap, lastScoreRequest = {}, nil, nil, -math.huge
+local function refreshScoreClasses()
+    local _, kind = GetInstanceInfo()
+    if not readable(kind) or kind ~= "pvp" then
+        scoreClasses, scoreStamp, scoreMap = {}, nil, nil
+        return false
+    end
+    local now = GetTime()
+    local map = GetInstanceInfo()
+    if readable(map) and map ~= scoreMap then
+        scoreClasses, scoreStamp, scoreMap = {}, nil, map
+    end
+    if type(RequestBattlefieldScoreData) == "function" and now-lastScoreRequest >= 5 then
+        lastScoreRequest = now
+        pcall(RequestBattlefieldScoreData)
+    end
+    if scoreStamp and now-scoreStamp < 1 then return true end
+    scoreStamp = now
+    local nextClasses = {}
+    local n = GetNumBattlefieldScores and GetNumBattlefieldScores()
+    if readable(n) and type(n) == "number" then
+        for i=1,n do
+            local name, token, side
+            if C_PvP and C_PvP.GetScoreInfo then
+                local ok, info = pcall(C_PvP.GetScoreInfo,i)
+                if ok and readable(info) and type(info) == "table" then
+                    name, token, side = info.name, info.classToken, info.faction
+                end
+            elseif GetBattlefieldScore then
+                local nm, _, _, _, _, faction, _, _, cls = GetBattlefieldScore(i)
+                name, token, side = nm, cls, faction
+            end
+            if readable(name) and readable(token) and readable(side)
+                and type(name) == "string" and type(token) == "string"
+                and (side == 0 or side == 1) and RAID_CLASS_COLORS[token] then
+                local key = side..":"..name
+                if nextClasses[key] == nil then nextClasses[key] = token
+                else nextClasses[key] = false end
+            end
+        end
+    end
+    scoreClasses = nextClasses
+    return true
+end
+local function resolveEnemyClass(unit, player)
+    if readable(player) and player == false then return end
+    if readable(player) and player == true then
+        local _, class = UnitClass(unit)
+        if readable(class) and type(class) == "string" and RAID_CLASS_COLORS[class] then return class end
+    end
+    if not refreshScoreClasses() then return end
+    local name, surname = UnitName(unit)
+    local faction = UnitFactionGroup(unit)
+    if not readable(name) or not readable(surname) or not readable(faction) or type(name) ~= "string" then return end
+    if faction ~= "Alliance" and faction ~= "Horde" then return end
+    if type(surname) == "string" and surname ~= "" then name = name.." "..surname end
+    return scoreClasses[(faction == "Alliance" and 1 or 0)..":"..name] or nil
+end
+
 local function updateThreat(f)
     local player = UnitIsPlayer(f.unit)
-    if readable(player) and player then
-        local _, class = UnitClass(f.unit)
-        local color = readable(class) and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    local class = resolveEnemyClass(f.unit, player)
+    if class then
+        local color = RAID_CLASS_COLORS[class]
         if color then
             if not f.playerGradient then f.hp:SetStatusBarTexture("Interface\\AddOns\\BaziUI\\Assets\\Bars\\BaziHealthGradientRight.tga") end
             f.playerGradient = true
@@ -1138,7 +1198,19 @@ function M:Initialize()
     pcall(events.RegisterEvent, events, "UNIT_POWER_UPDATE")
     pcall(events.RegisterUnitEvent, events, "UNIT_THREAT_SITUATION_UPDATE", "pet")
     pcall(events.RegisterUnitEvent, events, "UNIT_PET", "player")
+    pcall(events.RegisterEvent, events, "UPDATE_BATTLEFIELD_SCORE")
+    pcall(events.RegisterEvent, events, "PLAYER_ENTERING_WORLD")
     events:SetScript("OnEvent", function(_, event, unit, power)
+        if event == "PLAYER_ENTERING_WORLD" then
+            scoreClasses, scoreStamp, scoreMap, lastScoreRequest = {}, nil, nil, -math.huge
+            return
+        elseif event == "UPDATE_BATTLEFIELD_SCORE" then
+            scoreStamp = nil
+            for _, f in pairs(units) do
+                if not f.dead and not f.hiddenPet then updateThreat(f) end
+            end
+            return
+        end
         if event == "UNIT_POWER_UPDATE" and (unit ~= "player" or power ~= "COMBO_POINTS") then return end
         if event == "UPDATE_SHAPESHIFT_FORM" or event == "COMBO_TARGET_CHANGED" or event == "UNIT_POWER_UPDATE" or event == "PLAYER_TARGET_CHANGED" then
             for _, f in pairs(units) do if not f.dead and not f.hiddenPet and f.db.enemyCombo then updateCombo(f) end end
