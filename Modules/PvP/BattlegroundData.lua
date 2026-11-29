@@ -65,6 +65,23 @@ function P.GetFlagCarriers()
     for i = 1, 5 do inspect("arena" .. i) end
     inspect("target")
     inspect("focus")
+    -- Warsong Gulch exposes opposing flag carriers through legacy arena
+    -- unit tokens even when their PvP classification is unavailable.
+    -- Restrict this fallback to WSG; other battlegrounds can expose
+    -- different objective types through the same tokens.
+    if context.name == "Warsong Gulch" then
+        for i = 1, 5 do
+            local unit = "arena" .. i
+            if call(UnitExists, unit) and call(UnitIsPlayer, unit) then
+                local faction = call(UnitFactionGroup, unit)
+                if (faction == "Alliance" or faction == "Horde") and not carriers[faction] then
+                    carriers[faction] = {unit = unit, faction = faction,
+                        flagClassification = faction == "Alliance" and "Horde" or "Alliance",
+                        name = call(UnitName, unit), source = "wsgArenaToken"}
+                end
+            end
+        end
+    end
     return carriers
 end
 
