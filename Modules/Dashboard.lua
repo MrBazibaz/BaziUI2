@@ -659,10 +659,12 @@ function D.Refresh()
         for event in pairs(needed) do if not eventOwners[event] then pcall(events.RegisterEvent, events, event) end end
         eventOwners = needed
         if not clock then
-            clock = C_Timer.NewTicker(2, function()
+            local ticks = 0
+            clock = C_Timer.NewTicker(1, function()
+                ticks = ticks + 1
                 for _, widget in ipairs(D.widgets) do
                     local settings = D.WidgetSettings(widget.id)
-                    if settings.enabled and widget.tick and (widget.tick == true or widget.tick(settings)) then D.Invalidate(widget.id) end
+                    if ticks % (widget.tickInterval or 2) == 0 and settings.enabled and widget.tick and (widget.tick == true or widget.tick(settings)) then D.Invalidate(widget.id) end
                 end
             end)
         end
