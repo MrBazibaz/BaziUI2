@@ -154,18 +154,23 @@ local function create(faction)
     for _,field in ipairs({"pvpIcon","leaderIcon","raidIcon","roleIcon","classIcon","happinessIcon"}) do
         if f[field] then f[field]:Hide() end
     end
-    -- Separate protected button: never anchor it to the live display.
-    -- It is available only outside combat; the secure state driver hides
-    -- it on combat entry without insecure attribute changes.
+    -- WSG uses arena tokens for its two flag carriers. Secure conditional
+    -- state drivers can select the friendly/hostile token during combat,
+    -- without insecure changes to the button's unit attribute.
     local target = CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate,SecureHandlerStateTemplate")
     target:RegisterForClicks("AnyUp","AnyDown")
-    target:SetAttribute("type","target")
-    target:SetAttribute("_onstate-combat","if newstate == 'combat' then self:Hide() end")
+    target:SetAttribute("type1","target")
+    target:SetAttribute("_onstate-carrier", [[
+        if newstate and newstate ~= "none" then
+            self:SetAttribute("unit", newstate)
+            self:Show()
+        else
+            self:SetAttribute("unit", nil)
+            self:Hide()
+        end
+    ]])
     target:Hide()
-    if RegisterStateDriver then
-        RegisterStateDriver(target,"combat","[combat] combat; peace")
-        f.targetButton = target
-    end
+    if RegisterStateDriver and UnregisterStateDriver then f.targetButton = target end
     frames[faction] = f
     return f
 end
@@ -182,6 +187,39 @@ local function layout(f, own)
         f:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
     end
 
+end
+
+local function syncTargetButton(f, faction, own, enabled)
+    local button = f.targetButton
+    if not button or InCombatLockdown() then return end
+    local context = P.GetContext()
+    local arranging = addon.Movers and addon.Movers.IsActive and addon.Movers.IsActive()
+    local side = context and context.faction
+    local driver
+    if enabled and not arranging and context and context.name == "Warsong Gulch"
+        and (side == "Alliance" or side == "Horde") then
+        local condition = faction == side and "help" or "harm"
+        local clauses = {}
+        for i=1,5 do
+            clauses[#clauses+1] = "[@arena"..i..","..condition.."] arena"..i
+        end
+        driver = table.concat(clauses,"; ").."; none"
+    end
+    if button.carrierDriver ~= driver then
+        if button.carrierDriver then UnregisterStateDriver(button,"carrier") end
+        button.carrierDriver = driver
+        button:Hide()
+        button:SetAttribute("unit",nil)
+        if driver then RegisterStateDriver(button,"carrier",driver) end
+    end
+    if driver then
+        button:ClearAllPoints()
+        button:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
+        button:SetSize(f:GetWidth()*f:GetScale(),f:GetHeight()*f:GetScale())
+        button:SetFrameStrata(f:GetFrameStrata())
+        button:SetFrameLevel(f:GetFrameLevel()+20)
+        button:EnableMouse(true)
+    end
 end
 
 function M:Refresh()
@@ -312,32 +350,13 @@ function M:Refresh()
             f.leader:SetShown(own.showLeader ~= false and (not showingPreview and unit and read(UnitIsGroupLeader,unit) == true))
             updateExtras(f,unit,own,showingPreview)
             f:Show()
-            if f.targetButton and not InCombatLockdown() then
-                local button = f.targetButton
-                local guid = unit and read(UnitGUID,unit)
-                if guid and unit ~= "target" and unit ~= "focus" and not showingPreview and not movePreview and not (addon.Movers and addon.Movers.IsActive and addon.Movers.IsActive()) then
-                    button:ClearAllPoints()
-                    button:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
-                    button:SetSize(f:GetWidth(),f:GetHeight())
-                    button:SetFrameStrata(f:GetFrameStrata())
-                    button:SetFrameLevel(f:GetFrameLevel()+20)
-                    button:SetAttribute("unit",unit)
-                    button:Show()
-                else
-                    button:Hide()
-                    button:SetAttribute("unit",nil)
-                end
-            end
         else
-            if f.targetButton and not InCombatLockdown() then
-                f.targetButton:Hide()
-                f.targetButton:SetAttribute("unit",nil)
-            end
             f.carrierGUID, f.carrierUnit = nil, nil
             f.cast.startTime, f.cast.endTime = nil, nil
             f.cast:Hide()
             f:Hide()
         end
+        syncTargetButton(f, faction, cfg[faction], cfg.enabled and not showingPreview)
         end
     end
 end
