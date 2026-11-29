@@ -17,6 +17,9 @@ local nativeHolder, inputFrame, nativeInput
 local nativeXP, nativeChrome = {}, {}
 local nativeHooks = {}
 local questXP
+local xpVisibilityHooks = setmetatable({}, {__mode = "k"})
+local refreshingNative
+local refreshNativeBar
 
 local function completedQuestXP()
     if questXP then return questXP end
@@ -35,6 +38,13 @@ end
 
 local function parkExperience(frame, combat)
     if not frame or frame.IsForbidden and frame:IsForbidden() then return end
+    if not xpVisibilityHooks[frame] then
+        xpVisibilityHooks[frame] = true
+        frame:HookScript("OnShow", function() if refreshNativeBar then refreshNativeBar() end end)
+        hooksecurefunc(frame, "SetAlpha", function(_, alpha)
+            if alpha ~= 0 and nativeXP[frame] and refreshNativeBar then refreshNativeBar() end
+        end)
+    end
     local state = nativeXP[frame]
     if not state then
         state = {alpha = frame:GetAlpha()}
@@ -119,10 +129,13 @@ local function hideNativeBar(hide)
     end
 end
 
-local function refreshNativeBar()
+refreshNativeBar = function()
+    if refreshingNative then return end
+    refreshingNative = true
     local saved = BaziUI.db and BaziUI.db.profile.actionbars
     local xp = options or saved and saved.experience
     hideNativeBar(xp and xp.enabled)
+    refreshingNative = nil
 end
 
 local function watchBlizzardContainers()
@@ -148,11 +161,17 @@ nativeLoader:RegisterEvent("ADDON_LOADED")
 nativeLoader:RegisterEvent("PLAYER_LOGIN")
 nativeLoader:RegisterEvent("PLAYER_ENTERING_WORLD")
 nativeLoader:RegisterEvent("PLAYER_REGEN_ENABLED")
+nativeLoader:RegisterEvent("UPDATE_BATTLEFIELD_STATUS")
+nativeLoader:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 nativeLoader:SetScript("OnEvent", function(self, event, name)
     if event == "ADDON_LOADED" and name ~= "Blizzard_StatusTrackingBar" and name ~= BaziUI.name then return end
     if event == "PLAYER_LOGIN" then self:UnregisterEvent(event) end
     watchBlizzardContainers()
     refreshNativeBar()
+    if event == "UPDATE_BATTLEFIELD_STATUS" or event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+        C_Timer.After(0, refreshNativeBar)
+        C_Timer.After(0.5, refreshNativeBar)
+    end
 end)
 
 local function updateTooltip()
