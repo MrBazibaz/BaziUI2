@@ -4,10 +4,11 @@ local toasts = {}
 chat.FriendToasts = toasts
 local preview, frame, original, positioning, queued
 function toasts.GetMoverFrame() return frame end
-local recipeSystem
+local recipeSystem, lootSystem
 local movedRecipes = setmetatable({}, {__mode = "k"})
 local friendOnline, friendOffline = 1, 2
 local onlineHeight = 63
+local friendOffset = 0
 
 local function position(region, verticalOffset)
     local cfg = chat.Settings()
@@ -38,7 +39,7 @@ local function positionRecipes()
     local scale = UIParent:GetEffectiveScale()
     local offset = 0
     if frame and frame:IsShown() and (frame.toastType == friendOnline or frame.toastType == friendOffline) then
-        offset = frame:GetHeight() / 2 * frame:GetEffectiveScale() / scale + 6
+        offset = friendOffset + frame:GetHeight() / 2 * frame:GetEffectiveScale() / scale + 6
     end
     for recipe in pool:EnumerateActive() do
         local height = recipe:GetHeight() * recipe:GetEffectiveScale() / scale
@@ -48,10 +49,37 @@ local function positionRecipes()
     end
 end
 
+-- Loot awards keep their native anchor. Move the social toast clear of an
+-- overlapping award, using screen-space bounds rather than fixed offsets.
+local function avoidLoot(region)
+    local pool = lootSystem and lootSystem.alertFramePool
+    if not (pool and pool.EnumerateActive) then return end
+    local scale = UIParent:GetEffectiveScale()
+    local function bounds(f)
+        local k = f:GetEffectiveScale() / scale
+        local l, b, w, h = f:GetRect()
+        if l and b and w and h then return l*k, b*k, (l+w)*k, (b+h)*k end
+    end
+    local l,b,r,t = bounds(region)
+    if not l then return end
+    local offset = 0
+    for award in pool:EnumerateActive() do
+        if award:IsShown() then
+            local al,ab,ar,at = bounds(award)
+            if al and l < ar and r > al and b < at + 6 and t > ab - 6 then
+                offset = math.max(offset, at - b + 6)
+            end
+        end
+    end
+    if offset > 0 then position(region, offset) end
+    return offset
+end
+
 function toasts.Refresh()
     if not addon.db or positioning then return end
     local cfg = chat.Settings()
     positioning = true
+    friendOffset = 0
     local kind = frame and frame.toastType
     if kind == friendOnline and frame:IsShown() then onlineHeight = frame:GetHeight() end
     if frame and cfg.friendToastPosition and (kind == friendOnline or kind == friendOffline) then
@@ -60,6 +88,7 @@ function toasts.Refresh()
             for i = 1, frame:GetNumPoints() do original[i] = {frame:GetPoint(i)} end
         end
         position(frame)
+        friendOffset = avoidLoot(frame) or 0
     elseif frame and original then
         frame:ClearAllPoints()
         for _, point in ipairs(original) do frame:SetPoint(unpack(point, 1, 5)) end
@@ -133,6 +162,10 @@ events:SetScript("OnEvent", function()
         recipeSystem = NewRecipeLearnedAlertSystem
         hooksecurefunc(recipeSystem, "AdjustAnchors", positionRecipes)
     end
-    if frame and recipeSystem then events:UnregisterAllEvents() end
+    if not lootSystem and LootWonAlertSystem and LootWonAlertSystem.AdjustAnchors then
+        lootSystem = LootWonAlertSystem
+        hooksecurefunc(lootSystem, "AdjustAnchors", queue)
+    end
+    if frame and recipeSystem and lootSystem then events:UnregisterAllEvents() end
     queue()
 end)
