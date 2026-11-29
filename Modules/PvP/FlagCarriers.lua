@@ -314,13 +314,31 @@ function M:SetPreview(value)
     self:Refresh()
 end
 
--- Opt-in foundation: no native suppression or secure targeting until verified.
+-- Refresh on native opponent changes and retain polling as a fallback.
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent",function()
-    M:Refresh()
-    C_Timer.NewTicker(.5,function()
-        local cfg = settings()
-        if preview or movePreview or (cfg and cfg.enabled) or (frames.Alliance and frames.Alliance:IsShown()) or (frames.Horde and frames.Horde:IsShown()) then M:Refresh() end
-    end)
+for _, event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED",
+    "PLAYER_DEAD","PLAYER_ALIVE","PLAYER_UNGHOST","ARENA_OPPONENT_UPDATE",
+    "UPDATE_BATTLEFIELD_STATUS","UPDATE_BATTLEFIELD_SCORE"}) do
+    events:RegisterEvent(event)
+end
+local queued
+local function active()
+    local cfg = settings()
+    return preview or movePreview or (cfg and cfg.enabled) or
+        (frames.Alliance and frames.Alliance:IsShown()) or (frames.Horde and frames.Horde:IsShown())
+end
+events:SetScript("OnEvent",function(_,event)
+    if event == "PLAYER_LOGIN" then
+        M:Refresh()
+        C_Timer.NewTicker(.5,function() if active() then M:Refresh() end end)
+    elseif active() then
+        M:Refresh()
+        if not queued then
+            queued = true
+            C_Timer.After(0,function()
+                queued = nil
+                if active() then M:Refresh() end
+            end)
+        end
+    end
 end)
