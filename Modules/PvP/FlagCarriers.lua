@@ -242,6 +242,26 @@ function M:Refresh()
                 if ok then class = token end
             end
             if issecretvalue and issecretvalue(class) then class = nil end
+            -- Resolve the class from the public battlefield scoreboard when
+            -- the unit token's class is protected. Require an unambiguous name.
+            if unit and not class and GetNumBattlefieldScores and GetBattlefieldScore then
+                local full, realm = UnitName(unit)
+                if not (issecretvalue and (issecretvalue(full) or issecretvalue(realm))) and type(full) == "string" then
+                    if type(realm) == "string" and realm ~= "" then full = full.."-"..realm end
+                    local match, count
+                    count = 0
+                    for i=1,GetNumBattlefieldScores() do
+                        local name, _, _, _, _, _, _, _, _, token = GetBattlefieldScore(i)
+                        if not (issecretvalue and (issecretvalue(name) or issecretvalue(token))) and type(name) == "string" and type(token) == "string" then
+                            if name == full or (not full:find("-",1,true) and name:match("^[^-]+") == full) then
+                                count = count + 1
+                                match = token
+                            end
+                        end
+                    end
+                    if count == 1 and RAID_CLASS_COLORS and RAID_CLASS_COLORS[match] then class = match end
+                end
+            end
             -- Preview classes are never a fallback for live players.
             if showingPreview then class = faction == "Alliance" and "PRIEST" or "ROGUE" end
             if type(class) ~= "string" then class = nil end
