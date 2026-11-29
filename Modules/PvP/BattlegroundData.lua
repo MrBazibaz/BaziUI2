@@ -95,6 +95,22 @@ SlashCmdList.BAZIPVPDEBUG = function()
     inspect("player")
     inspect("target")
     inspect("focus")
+    -- Inspect the legacy Arena UI used by Forever battlegrounds without
+    -- assuming that every arena token represents a flag carrier.
+    for i=1,5 do
+        local f = _G["ArenaEnemyMatchFrame"..i]
+        if f and f.IsShown and f:IsShown() then
+            local unit = f.unit
+            if not readable(unit) or type(unit) ~= "string" then unit = call(f.GetAttribute, f, "unit") end
+            if not readable(unit) or type(unit) ~= "string" then unit = "arena"..i end
+            out("Native carrier frame", i, unit, call(UnitName,unit) or "?", call(UnitFactionGroup,unit) or "?")
+            for _, key in ipairs({"classification","pvpClassification","unitClassification","flagCarrier","isFlagCarrier"}) do
+                local value = f[key]
+                if not readable(value) then out(key,"protected")
+                elseif type(value)=="number" or type(value)=="string" or type(value)=="boolean" then out(key,tostring(value)) end
+            end
+        end
+    end
     local carriers = P.GetFlagCarriers()
     for _, faction in ipairs({"Alliance","Horde"}) do
         local carrier = carriers[faction]
