@@ -222,16 +222,20 @@ function M:Refresh()
             f.carrierGUID = unit and read(UnitGUID,unit) or nil
             f.carrierUnit = unit
             f.name:SetText(unit and read(UnitName,unit) or (not showingPreview and carrier and carrier.name) or faction.." Carrier")
-            local hpMax = unit and read(UnitHealthMax,unit)
-            local hp = unit and read(UnitHealth,unit)
-            local powerMax = unit and read(UnitPowerMax,unit)
-            local power = unit and read(UnitPower,unit)
-            f.health:SetMinMaxValues(0,hpMax or 100)
-            f.health:SetValue(hp or (showingPreview and 80 or 0))
-            f.power:SetMinMaxValues(0,powerMax or 100)
-            f.power:SetValue(power or (showingPreview and 65 or 0))
-            f.health:SetAlpha((showingPreview or (hpMax and hp)) and 1 or .35)
-            f.power:SetAlpha((showingPreview or (powerMax and power)) and 1 or .35)
+            -- Pass protected numbers straight to native widgets, as Party Frames do.
+            if unit then
+                f.health:SetMinMaxValues(0,UnitHealthMax(unit))
+                f.health:SetValue(UnitHealth(unit))
+                f.power:SetMinMaxValues(0,UnitPowerMax(unit))
+                f.power:SetValue(UnitPower(unit))
+            else
+                f.health:SetMinMaxValues(0,100)
+                f.health:SetValue(showingPreview and 80 or 0)
+                f.power:SetMinMaxValues(0,100)
+                f.power:SetValue(showingPreview and 65 or 0)
+            end
+            f.health:SetAlpha((showingPreview or unit) and 1 or .35)
+            f.power:SetAlpha((showingPreview or unit) and 1 or .35)
             local class
             if unit and type(UnitClass) == "function" then
                 local ok, localized, token = pcall(UnitClass,unit)
@@ -245,8 +249,13 @@ function M:Refresh()
                 if not current or not maximum or maximum <= 0 then return "" end
                 return (template:gsub("{percent}",tostring(math.floor(current/maximum*100+.5)).."%%"):gsub("{current}",tostring(current)):gsub("{max}",tostring(maximum)))
             end
-            f.value:SetText(formatValue(own.hpText or "{current} / {max}",hp or (showingPreview and 80),hpMax or (showingPreview and 100)))
-            f.powerText:SetText(formatValue(own.powerText or "{current} / {max}",power or (showingPreview and 65),powerMax or (showingPreview and 100)))
+            if unit then
+                addon.UnitFrames.SetBarText(f.value,unit,own.hpText or "{current} / {max}",true)
+                addon.UnitFrames.SetBarText(f.powerText,unit,own.powerText or "{current} / {max}",false)
+            else
+                f.value:SetText(formatValue(own.hpText or "{current} / {max}",showingPreview and 80,showingPreview and 100))
+                f.powerText:SetText(formatValue(own.powerText or "{current} / {max}",showingPreview and 65,showingPreview and 100))
+            end
             f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
             local powerType = unit and read(UnitPowerType,unit)
             local pc = PowerBarColor and PowerBarColor[powerType or 0]
