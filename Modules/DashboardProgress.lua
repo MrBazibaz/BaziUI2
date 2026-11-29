@@ -49,8 +49,7 @@ local function smartQuests(options)
             local link, icon, special
             if tracker.QuestUseItem then link, icon, special = call(tracker.QuestUseItem, id, index)
             elseif index then link, icon = call(GetQuestLogSpecialItemInfo, index) end
-            -- Usable quest items are independent of local objective areas.
-            if read(link) and type(link) == "string" and read(icon) and icon then
+            if (nearby or special) and read(link) and type(link) == "string" and read(icon) and icon then
                 local itemID = link:match("|Hitem:(%d+)") or link:match("^item:(%d+)")
                 if itemID and not seenItems[itemID] then
                     seenItems[itemID] = true
