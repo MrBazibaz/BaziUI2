@@ -1437,7 +1437,49 @@ local function updateSample(f,index)
 end
 local nativeRaidNames = {"CompactRaidFrameContainer", "CompactRaidFrameManager"}
 local nativeRaidState = {}
+local nativeSelectionState = setmetatable({}, {__mode="k"})
+local function syncNativeSelection(hide)
+    local function suppress(region)
+        if not region or not region.SetAlpha or not region.GetAlpha then return end
+        local state = nativeSelectionState[region]
+        if not state then
+            state = {alpha=region:GetAlpha()}
+            nativeSelectionState[region] = state
+            hooksecurefunc(region,"SetAlpha",function(self,alpha)
+                if state.hidden and not (issecretvalue and issecretvalue(alpha)) and alpha ~= 0 then self:SetAlpha(0) end
+            end)
+        end
+        if not state.hidden then state.alpha=region:GetAlpha() end
+        state.hidden=true
+        region:SetAlpha(0)
+    end
+    if hide then
+        for group=1,8 do
+            for member=1,5 do
+                local name="CompactRaidGroup"..group.."Member"..member
+                local f=_G[name]
+                suppress(_G[name.."SelectionHighlight"])
+                if f then suppress(f.selectionHighlight or f.SelectionHighlight) end
+            end
+        end
+        for i=1,40 do
+            local name="CompactRaidFrame"..i
+            local f=_G[name]
+            suppress(_G[name.."SelectionHighlight"])
+            if f then suppress(f.selectionHighlight or f.SelectionHighlight) end
+        end
+    else
+        for region,state in pairs(nativeSelectionState) do
+            if state.hidden then
+                state.hidden=false
+                region:SetAlpha(state.alpha)
+            end
+        end
+    end
+end
+
 local function syncNativeRaid(hide, combat)
+    syncNativeSelection(hide)
     for _, name in ipairs(nativeRaidNames) do
         local frame = _G[name]
         if frame and (not frame.IsForbidden or not frame:IsForbidden()) then
