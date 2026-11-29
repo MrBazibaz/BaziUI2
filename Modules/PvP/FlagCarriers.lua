@@ -242,7 +242,10 @@ function M:Refresh()
                 if ok then class = token end
             end
             if issecretvalue and issecretvalue(class) then class = nil end
-            local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or (faction == "Alliance" and "PRIEST" or "ROGUE")]
+            -- Preview classes are never a fallback for live players.
+            if showingPreview then class = faction == "Alliance" and "PRIEST" or "ROGUE" end
+            if type(class) ~= "string" then class = nil end
+            local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
             f.name:SetTextColor(c and c.r or 1,c and c.g or 1,c and c.b or 1)
             local own = cfg[faction]
             local function formatValue(template,current,maximum)
