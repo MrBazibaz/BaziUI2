@@ -80,7 +80,7 @@ local function updateExtras(f, unit, own, preview)
         cast:Show()
         return
     end
-    if not unit or not UnitExists(unit) then
+    if not unit then
         cast.startTime,cast.endTime=nil,nil
         cast:Hide() return
     end
@@ -398,7 +398,10 @@ end
 local events = CreateFrame("Frame")
 for _, event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED",
     "PLAYER_DEAD","PLAYER_ALIVE","PLAYER_UNGHOST","ARENA_OPPONENT_UPDATE",
-    "UPDATE_BATTLEFIELD_STATUS","UPDATE_BATTLEFIELD_SCORE"}) do
+    "UPDATE_BATTLEFIELD_STATUS","UPDATE_BATTLEFIELD_SCORE",
+    "UNIT_SPELLCAST_START","UNIT_SPELLCAST_STOP","UNIT_SPELLCAST_DELAYED",
+    "UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_CHANNEL_STOP","UNIT_SPELLCAST_CHANNEL_UPDATE",
+    "UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_FAILED"}) do
     events:RegisterEvent(event)
 end
 local queued
@@ -407,7 +410,18 @@ local function active()
     return preview or movePreview or (cfg and cfg.enabled) or
         (frames.Alliance and frames.Alliance:IsShown()) or (frames.Horde and frames.Horde:IsShown())
 end
-events:SetScript("OnEvent",function(_,event)
+events:SetScript("OnEvent",function(_,event,unit)
+    if event:match("^UNIT_SPELLCAST_") then
+        local cfg = settings()
+        if cfg and cfg.enabled and not preview and not movePreview then
+            for faction,f in pairs(frames) do
+                if f:IsShown() and f.carrierUnit == unit then
+                    updateExtras(f,unit,cfg[faction],false)
+                end
+            end
+        end
+        return
+    end
     if event == "PLAYER_LOGIN" then
         M:Refresh()
         C_Timer.NewTicker(.5,function() if active() then M:Refresh() end end)
