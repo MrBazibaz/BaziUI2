@@ -30,13 +30,19 @@ function M:CopyPartyLayout(faction, index)
     local source = group.members and (group.members[index] or group.members["party"..index])
     source = source or {}
     local own = cfg[faction]
-    for _, key in ipairs({"barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection"}) do
+    for _, key in ipairs({"barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection","showRaidMarker","showLeader"}) do
         local value = source[key]
         if value == nil then value = group[key] end
         if value ~= nil then own[key] = value end
     end
     if source.width then own.barWidth = source.width end
     self:Refresh()
+end
+
+local function read(fn, ...)
+    if type(fn) ~= "function" then return end
+    local ok, value = pcall(fn, ...)
+    if ok and not (issecretvalue and issecretvalue(value)) then return value end
 end
 
 local function create(faction)
@@ -64,6 +70,16 @@ local function create(faction)
     f.flag = f:CreateTexture(nil,"OVERLAY")
     f.flag:SetSize(20,20)
     f.flag:SetPoint("BOTTOM",f.badge,"TOP",0,-4)
+    f.level = f:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    f.level:SetPoint("BOTTOM",f.badge,"BOTTOM",0,0)
+    f.marker = f:CreateTexture(nil,"OVERLAY")
+    f.marker:SetSize(18,18)
+    f.marker:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+    f.marker:SetPoint("TOP",f.health,"TOP",0,12)
+    f.leader = f:CreateTexture(nil,"OVERLAY")
+    f.leader:SetSize(14,14)
+    f.leader:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
+    f.leader:SetPoint("LEFT",f.health,"LEFT",2,0)
     frames[faction] = f
     return f
 end
@@ -109,7 +125,7 @@ function M:Refresh()
             f.power:SetMinMaxValues(0,unit and UnitPowerMax(unit) or 100)
             f.power:SetValue(unit and UnitPower(unit) or 65)
             local class
-            if unit then _,class = UnitClass(unit) end
+            if unit then local localized; localized,class = UnitClass(unit) end
             if issecretvalue and issecretvalue(class) then class = nil end
             local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or "WARRIOR"]
             f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
@@ -117,6 +133,15 @@ function M:Refresh()
             local flag = showingPreview and (faction == "Alliance" and "Horde" or "Alliance") or carrier.flagClassification
             f.flag:SetTexture(flag == "Neutral" and "Interface\\Icons\\INV_BannerPVP_03" or
                 "Interface\\Icons\\INV_BannerPVP_0"..(flag == "Alliance" and "1" or "2"))
+            local own = cfg[faction]
+            local level = showingPreview and 60 or read(UnitLevel,unit)
+            f.level:SetText(level and (level > 0 and tostring(level) or "??") or "")
+            local marker = showingPreview and 8 or read(GetRaidTargetIndex,unit)
+            if marker and own.showRaidMarker ~= false and SetRaidTargetIconTexture then
+                SetRaidTargetIconTexture(f.marker,marker)
+                f.marker:Show()
+            else f.marker:Hide() end
+            f.leader:SetShown(own.showLeader ~= false and (showingPreview or read(UnitIsGroupLeader,unit) == true))
             f:Show()
         else f:Hide() end
     end
