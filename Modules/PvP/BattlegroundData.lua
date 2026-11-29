@@ -134,6 +134,43 @@ SlashCmdList.BAZIPVPDEBUG = function()
             end
         end
     end
+    local report = {}
+    local function log(label, ...)
+        local values = {label}
+        for i=1,select("#",...) do
+            local v=select(i,...)
+            values[#values+1]=not readable(v) and "<secret>" or (type(v)=="string" or type(v)=="number" or type(v)=="boolean") and tostring(v) or type(v)
+        end
+        report[#report+1]=table.concat(values," | ")
+    end
+    for i=1,5 do
+        local unit="arena"..i
+        local native=_G["ArenaEnemyMatchFrame"..i]
+        log(unit,UnitExists(unit),UnitName(unit))
+        if UnitClass then log("Class",UnitClass(unit)) end
+        if native then
+            log("Native",native:IsShown(),native.unit)
+            if native.GetAttribute then log("Native unit",native:GetAttribute("unit")) end
+        end
+    end
+    if GetNumBattlefieldScores and GetBattlefieldScore then
+        local n=GetNumBattlefieldScores()
+        if readable(n) and type(n)=="number" then
+            for i=1,n do log("Score "..i,GetBattlefieldScore(i)) end
+        end
+    end
+    if C_PvP and C_PvP.GetScoreInfo and GetNumBattlefieldScores then
+        local n=GetNumBattlefieldScores()
+        if readable(n) and type(n)=="number" then
+            for i=1,n do
+                local info=call(C_PvP.GetScoreInfo,i)
+                if type(info)=="table" then log("ScoreInfo "..i,info.name,info.className,info.classToken,info.guid,info.faction) end
+            end
+        end
+    end
+    if addon.BugTab and addon.BugTab.AddDiagnostic then
+        addon.BugTab.AddDiagnostic("PvP carrier class and binding diagnostic",table.concat(report,"\n"))
+    end
     local carriers = P.GetFlagCarriers()
     for _, faction in ipairs({"Alliance","Horde"}) do
         local carrier = carriers[faction]
