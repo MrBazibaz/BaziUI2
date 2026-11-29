@@ -4,6 +4,8 @@ local M = {}
 P.FlagCarriers = M
 local frames = {}
 local preview = false
+local movePreview = false
+function M.GetFrame(faction) return frames[faction] end
 
 local function settings()
     local profile = addon.db and addon.db.profile
@@ -70,8 +72,10 @@ local function layout(f, own)
     local w,h,p = own.barWidth or 160, own.hpHeight or 24, own.powerHeight or 9
     local size = own.portraitSize or 48
     f:SetSize(w+8,h+p+9)
-    f:ClearAllPoints()
-    f:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
+    if not (addon.Movers and addon.Movers.IsDragging(f)) then
+        f:ClearAllPoints()
+        f:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
+    end
     f.health:ClearAllPoints()
     f.health:SetPoint("TOPLEFT",4,-4)
     f.health:SetSize(w,h)
@@ -90,14 +94,15 @@ end
 function M:Refresh()
     local cfg = settings()
     if not cfg then return end
+    local showingPreview = preview or movePreview
     local carriers = cfg.enabled and P.GetFlagCarriers() or {}
     for _, faction in ipairs({"Alliance","Horde"}) do
         local f = frames[faction]
         if not f then f = create(faction) end
         layout(f,cfg[faction])
         local carrier = carriers[faction]
-        if preview or carrier then
-            local unit = not preview and carrier.unit
+        if showingPreview or carrier then
+            local unit = not showingPreview and carrier.unit
             f.name:SetText(unit and UnitName(unit) or faction.." Carrier")
             f.health:SetMinMaxValues(0,unit and UnitHealthMax(unit) or 100)
             f.health:SetValue(unit and UnitHealth(unit) or 80)
@@ -109,12 +114,17 @@ function M:Refresh()
             local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or "WARRIOR"]
             f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
             f.power:SetStatusBarColor(.15,.35,.65)
-            local flag = preview and (faction == "Alliance" and "Horde" or "Alliance") or carrier.flagClassification
+            local flag = showingPreview and (faction == "Alliance" and "Horde" or "Alliance") or carrier.flagClassification
             f.flag:SetTexture(flag == "Neutral" and "Interface\\Icons\\INV_BannerPVP_03" or
                 "Interface\\Icons\\INV_BannerPVP_0"..(flag == "Alliance" and "1" or "2"))
             f:Show()
         else f:Hide() end
     end
+end
+
+function M:SetMovePreview(value)
+    movePreview = value == true
+    self:Refresh()
 end
 
 function M:SetPreview(value)
@@ -128,6 +138,6 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent",function()
     C_Timer.NewTicker(.5,function()
         local cfg = settings()
-        if preview or (cfg and cfg.enabled) then M:Refresh() end
+        if preview or movePreview or (cfg and cfg.enabled) then M:Refresh() end
     end)
 end)
