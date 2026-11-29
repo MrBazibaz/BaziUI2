@@ -20,6 +20,23 @@ local function settings()
 end
 M.Settings = settings
 
+function M:CopyPartyLayout(faction, index)
+    local cfg = settings()
+    local group = addon.db.profile.unitframes.groups
+    group = group and group.party
+    if not cfg or not cfg[faction] or not group then return end
+    local source = group.members and (group.members[index] or group.members["party"..index])
+    source = source or {}
+    local own = cfg[faction]
+    for _, key in ipairs({"barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection"}) do
+        local value = source[key]
+        if value == nil then value = group[key] end
+        if value ~= nil then own[key] = value end
+    end
+    if source.width then own.barWidth = source.width end
+    self:Refresh()
+end
+
 local function create(faction)
     local f = CreateFrame("Frame", nil, UIParent)
     f:Hide()
@@ -58,6 +75,9 @@ local function layout(f, own)
     f.health:ClearAllPoints()
     f.health:SetPoint("TOPLEFT",4,-4)
     f.health:SetSize(w,h)
+    local gradient = "Interface\\AddOns\\BaziUI\\Assets\\Bars\\BaziGradient"..(own.gradientDirection == "LEFT" and "Left" or "Right")..".tga"
+    f.health:SetStatusBarTexture(gradient)
+    f.power:SetStatusBarTexture(gradient)
     f.power:ClearAllPoints()
     f.power:SetPoint("TOPLEFT",f.health,"BOTTOMLEFT",0,-1)
     f.power:SetSize(w,p)
