@@ -962,7 +962,15 @@ local function createPetExtras(f)
     cast.label:SetPoint("CENTER")
     cast.label:SetTextColor(1, 0.9, 0.72)
     cast:SetScript("OnUpdate", function(self)
-        if not self:IsShown() or not self.startTime or not self.endTime then return end
+        if not self:IsShown() then return end
+        local startTime, endTime = self.startTime, self.endTime
+        if (issecretvalue and (issecretvalue(startTime) or issecretvalue(endTime)))
+            or (canaccessvalue and (not canaccessvalue(startTime) or not canaccessvalue(endTime))) then
+            self.startTime, self.endTime = nil, nil
+            self:Hide()
+            return
+        end
+        if type(startTime) ~= "number" or type(endTime) ~= "number" then return end
         local duration = self.endTime - self.startTime
         if duration <= 0 then return end
         local now = GetTime() * 1000
@@ -999,7 +1007,15 @@ local function createPartyCast(f)
     cast.label:SetTextColor(1,.9,.72)
     cast:SetFrameLevel(f.barBorder:GetFrameLevel()+1)
     cast:SetScript("OnUpdate",function(self)
-        if not self:IsShown() or not self.startTime or not self.endTime then return end
+        if not self:IsShown() then return end
+        local startTime, endTime = self.startTime, self.endTime
+        if (issecretvalue and (issecretvalue(startTime) or issecretvalue(endTime)))
+            or (canaccessvalue and (not canaccessvalue(startTime) or not canaccessvalue(endTime))) then
+            self.startTime, self.endTime = nil, nil
+            self:Hide()
+            return
+        end
+        if type(startTime) ~= "number" or type(endTime) ~= "number" then return end
         local duration=self.endTime-self.startTime
         if duration<=0 then return end
         local progress=(GetTime()*1000-self.startTime)/duration
@@ -1012,8 +1028,15 @@ end
 local function updatePartyCast(f,preview)
     local cast=f.partyCast
     if not cast then return end
+    local function inaccessible(value)
+        return (issecretvalue and issecretvalue(value)) or (canaccessvalue and not canaccessvalue(value))
+    end
+    local function clearCast()
+        cast.startTime, cast.endTime = nil, nil
+        cast:Hide()
+    end
     local settings=unitSettings(cfg() or {},f.unit)
-    if settings.showPartyCast==false then cast:Hide() return end
+    if settings.showPartyCast==false then clearCast() return end
     if preview then
         cast.startTime=nil
         cast.endTime=nil
@@ -1024,19 +1047,21 @@ local function updatePartyCast(f,preview)
         cast:Show()
         return
     end
-    if not UnitExists(f.unit) then cast:Hide() return end
+    if not UnitExists(f.unit) then clearCast() return end
     local name,_,_,startTime,endTime,_,_,notInterruptible
     local channel=false
     if type(UnitCastingInfo)=="function" then
         name,_,_,startTime,endTime,_,_,notInterruptible=UnitCastingInfo(f.unit)
     end
+    if inaccessible(name) or inaccessible(startTime) or inaccessible(endTime) then clearCast() return end
     if not name and type(UnitChannelInfo)=="function" then
         name,_,_,startTime,endTime,_,notInterruptible=UnitChannelInfo(f.unit)
         channel=true
     end
-    if not name or not startTime or not endTime then
-        cast:Hide()
-        cast.startTime=nil
+    if inaccessible(name) or inaccessible(startTime) or inaccessible(endTime)
+        or not name or type(startTime) ~= "number" or type(endTime) ~= "number"
+        or endTime <= startTime then
+        clearCast()
         return
     end
     cast.startTime=startTime
