@@ -4,6 +4,18 @@ local M = {}
 P.Objectives = M
 local frame
 local preview = false
+local previewIndex = 1
+local scenarios = {
+    {name="Warsong Gulch", rows={{"Alliance flag","Carried"},{"Horde flag","Carried"},{"Flag captures",1},{"Flag returns",2}}},
+    {name="Arathi Basin", rows={{"Alliance resources",780},{"Horde resources",640},{"Bases assaulted",2},{"Bases defended",1}}},
+    {name="Eye of the Storm", rows={{"Alliance resources",820},{"Horde resources",710},{"Flag captures",1},{"Controlled towers",2}}},
+}
+function M:GetPreviewScenario() return scenarios[previewIndex].name end
+function M:NextPreviewScenario()
+    previewIndex = previewIndex % #scenarios + 1
+    self:Refresh()
+    return self:GetPreviewScenario()
+end
 local function read(fn,...)
     if type(fn) ~= "function" then return end
     local ok,v = pcall(fn,...)
@@ -48,10 +60,7 @@ function M:Refresh()
         if value ~= nil then rows[#rows+1] = {label,tostring(value)} end
     end
     if preview then
-        row("Alliance flag","Carried")
-        row("Horde flag","Carried")
-        row("Flag captures",1)
-        row("Flag returns",2)
+        for _, entry in ipairs(scenarios[previewIndex].rows) do row(entry[1],entry[2]) end
     else
         local data = P.GetBattlegroundData()
         for _, entry in ipairs(data and data.objectives or {}) do row(entry.label,entry.value) end
@@ -70,7 +79,7 @@ function M:Refresh()
         end
     end
     if #rows == 0 then frame:Hide(); return end
-    frame.title:SetText(preview and "Warsong Gulch" or context.name)
+    frame.title:SetText(preview and scenarios[previewIndex].name or context.name)
     if not InCombatLockdown() then
         frame:SetWidth(cfg.width)
         if not (addon.Movers and addon.Movers.IsDragging(frame)) then
