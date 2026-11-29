@@ -242,18 +242,33 @@ function M:Refresh()
                 if ok then class = token end
             end
             if issecretvalue and issecretvalue(class) then class = nil end
-            -- Resolve the class from the public battlefield scoreboard when
-            -- the unit token's class is protected. Require an unambiguous name.
-            if unit and not class and GetNumBattlefieldScores and GetBattlefieldScore then
-                local full, realm = UnitName(unit)
-                if not (issecretvalue and (issecretvalue(full) or issecretvalue(realm))) and type(full) == "string" then
-                    if type(realm) == "string" and realm ~= "" then full = full.."-"..realm end
-                    local match, count
-                    count = 0
-                    for i=1,GetNumBattlefieldScores() do
-                        local name, _, _, _, _, _, _, _, _, token = GetBattlefieldScore(i)
-                        if not (issecretvalue and (issecretvalue(name) or issecretvalue(token))) and type(name) == "string" and type(token) == "string" then
-                            if name == full or (not full:find("-",1,true) and name:match("^[^-]+") == full) then
+            -- Forever scoreboard names use a space between character names.
+            -- Match the complete readable name and faction, not a first-name guess.
+            if unit and not class and GetNumBattlefieldScores then
+                local full, surname = UnitName(unit)
+                local function readable(v)
+                    return not (issecretvalue and issecretvalue(v)) and not (canaccessvalue and not canaccessvalue(v))
+                end
+                if readable(full) and readable(surname) and type(full) == "string" then
+                    if type(surname) == "string" and surname ~= "" then full = full.." "..surname end
+                    local match, count = nil, 0
+                    local n = GetNumBattlefieldScores()
+                    local factionID = faction == "Alliance" and 1 or 0
+                    if readable(n) and type(n) == "number" then
+                        for i=1,n do
+                            local name, token, side
+                            if C_PvP and C_PvP.GetScoreInfo then
+                                local ok, info = pcall(C_PvP.GetScoreInfo,i)
+                                if ok and readable(info) and type(info) == "table" then
+                                    name, token, side = info.name, info.classToken, info.faction
+                                end
+                            elseif GetBattlefieldScore then
+                                local scoreName, killingBlows, honorableKills, deaths, honor, scoreSide, race, className, scoreToken = GetBattlefieldScore(i)
+                                name, token, side = scoreName, scoreToken, scoreSide
+                            end
+                            if readable(name) and readable(token) and readable(side)
+                                and type(name) == "string" and type(token) == "string"
+                                and name == full and side == factionID then
                                 count = count + 1
                                 match = token
                             end
