@@ -1292,7 +1292,7 @@ local function CreatePlaceholderPage(name, description)
 end
 
 local hudOptions = {
-    {"durability", "Durability"}, {"vehicle", "Leave Vehicle"}, {"instance", "Instance / Dungeon"}, {"buffs", "Buffs"}, {"debuffs", "Debuffs"},
+    {"durability", "Durability"}, {"vehicle", "Leave Vehicle"}, {"instance", "Queue Status"}, {"buffs", "Buffs"}, {"debuffs", "Debuffs"},
     {"player", "Player Cast"}, {"target", "Target Cast"}, {"breath", "Breath"}, {"fatigue", "Fatigue"},
     {"ammo", "Hunter Ammo"},
 }
@@ -1360,7 +1360,7 @@ local function CreateHUDPage()
                 refreshLabels()
             end)
         elseif isInstance then
-            view.previewText = "Preview instance indicator"
+            view.previewText = "Preview queue status"
             previewToggle = function() instancePreview = addon.HUD.PreviewInstance() end
             host:HookScript("OnHide", function()
                 instancePreview = addon.HUD.PreviewInstance(false)
@@ -1435,6 +1435,7 @@ local function CreateHUDPage()
             local x,y0 = addon.HUD.InstancePosition()
             local rx = numeric("X OFFSET FROM CENTER", "x", -2200, 2200, x, true)
             local ry = numeric("Y OFFSET FROM CENTER", "y", -1400, 1400, y0, true)
+            numeric("SCALE (%)", "scale", 50, 200, 100)
             local reset = addon.Theme:CreateButton(panel, "Reset position", 145, 25)
             reset:SetPoint("TOPLEFT", 26, y)
             reset:SetScript("OnClick", function()
