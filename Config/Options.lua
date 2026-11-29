@@ -1945,6 +1945,13 @@ local function CreateUnitFramesPage()
                 local own = opt[faction]
                 CreateSection(panel,faction:upper(),y)
                 y=y-35
+                local copy = CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
+                copy:SetSize(200,24)
+                copy:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
+                local index = faction == "Alliance" and 2 or 3
+                copy:SetText("Copy Party Member "..index)
+                copy:SetScript("OnClick",function() module:CopyPartyLayout(faction,index) end)
+                y=y-35
                 for _, def in ipairs({{"Horizontal position","x",-1500,1500},{"Vertical position","y",-900,900},{"Bar width","barWidth",80,400},{"Health height","hpHeight",10,60},{"Power height","powerHeight",4,30},{"Badge size","portraitSize",36,90}}) do
                     local field=def[2]
                     CreateTabSlider(panel,def[1],"",def[3],def[4],1,own[field],y,function(v) own[field]=v; module:Refresh() end)
