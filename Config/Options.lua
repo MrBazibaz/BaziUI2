@@ -6574,7 +6574,7 @@ function addon.Options:Create()
 
     local navigationGroups = {
         {"General", {"General", "Profiles", "Quality of Life", "UnitFrames", "Nameplates"}},
-        {"Gameplay", {"ActionBars", "Chat", "Quest", "Dialogue", "Gathering", "HUD", "Inventory"}},
+        {"Gameplay", {"ActionBars", "Chat", "Quest", "Dialogue", "Gathering", "HUD", "Inventory", "PvP"}},
         {"Interface", {"Map", "Minimap", "Tooltip", "Combat", "BugTab"}},
     }
     navigationGroups[#navigationGroups + 1] = {"Progression", {"Dashboard", "Smart Alerts", "Buff Reminders", "Journey", "Alt Manager"}}
@@ -6616,6 +6616,7 @@ function addon.Options:Create()
     index("General", "Headers", "Headers", "header title opacity color text")
     index("General", "Guides and activity", "Fonts", "today session exit statistics first-use guides tutorial tooltips")
     index("Profiles", "Character profiles", nil, "create copy switch default new character save settings")
+    index("PvP", "Objectives", nil, "battleground flag carrier score")
     index("Dashboard", "Smart widgets", nil, "quest professions gathering skills crafting supplies reputation dungeon raid pvp")
     index("Buff Reminders", "Class buff reminders", nil, "lightning shield weapon imbue poison mute chat sound spell")
     index("Smart Alerts", "Smart Alerts", nil, "notifications thresholds durability ammo history")
@@ -6730,6 +6731,36 @@ function addon.Options:Create()
     pageFactories["Quality of Life"] = CreateQoLPage
     pageFactories.Profiles = CreateProfilesPage
     pageFactories.UnitFrames = CreateUnitFramesPage
+    pageFactories.PvP = function()
+        local page = CreateFrame("Frame",nil,contentFrame)
+        page:SetAllPoints(contentFrame)
+        pages.PvP = page
+        local module = addon.PvP.Objectives
+        local cfg = module.Settings()
+        local panel = CreatePanel(page,-8,380)
+        CreateSection(panel,"PVP OBJECTIVES",-12)
+        local function check(label,y,value,change)
+            local b=addon.Theme:CreateCheckbox(panel)
+            b:SetSize(25,25)
+            b:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
+            local l=CreateLabel(panel,label,"GameFontHighlight")
+            l:SetPoint("LEFT",b,"RIGHT",5,0)
+            b:SetChecked(value)
+            b:SetScript("OnClick",function(self) change(self:GetChecked()==true) end)
+            return b
+        end
+        check("Enable Objectives",-50,cfg.enabled,function(v) cfg.enabled=v; module:Refresh() end)
+        local preview=check("Preview",-85,false,function(v) module:SetPreview(v) end)
+        page:HookScript("OnHide",function() preview:SetChecked(false); module:SetPreview(false) end)
+        CreateSlider(panel,"Width","",160,500,1,cfg.width,-130,function(v) cfg.width=v; module:Refresh() end)
+        CreateSlider(panel,"Horizontal position","",-1500,1500,1,cfg.x,-195,function(v) cfg.x=v; module:Refresh() end)
+        CreateSlider(panel,"Vertical position","",-900,900,1,cfg.y,-260,function(v) cfg.y=v; module:Refresh() end)
+        local link=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
+        link:SetSize(220,26)
+        link:SetPoint("TOPLEFT",panel,"TOPLEFT",16,-330)
+        link:SetText("Flag Carrier Settings")
+        link:SetScript("OnClick",function() ShowPage("UnitFrames","Flag Carriers") end)
+    end
     pageFactories.Nameplates = function()
         if addon.NameplatesOptions and addon.NameplatesOptions.CreatePage then
             pages.Nameplates = addon.NameplatesOptions:CreatePage(contentFrame)
