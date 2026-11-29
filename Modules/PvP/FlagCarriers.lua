@@ -45,6 +45,39 @@ local function read(fn, ...)
     if ok and not (issecretvalue and issecretvalue(value)) then return value end
 end
 
+local function updateExtras(f, unit, own, simulated)
+    local count = 0
+    if own.showDebuffs ~= false then
+        for i=1,6 do
+            local aura = unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,"HARMFUL")
+            local texture = simulated and i <= 3 and 136207 or (type(aura) == "table" and aura.icon)
+            if texture and not (issecretvalue and issecretvalue(texture)) then
+                count = count + 1
+                f.debuffs[count]:SetTexture(texture)
+                f.debuffs[count]:Show()
+            end
+        end
+    end
+    for i=count+1,6 do f.debuffs[i]:Hide() end
+    local name, _, _, startMS, endMS
+    if unit and own.showCastbar ~= false then
+        local function cast(fn)
+            if type(fn) ~= "function" then return end
+            local ok,n,t,icon,s,e = pcall(fn,unit)
+            if ok and not (issecretvalue and (issecretvalue(n) or issecretvalue(s) or issecretvalue(e))) then return n,t,icon,s,e end
+        end
+        name, _, _, startMS, endMS = cast(UnitCastingInfo)
+        if not name then name, _, _, startMS, endMS = cast(UnitChannelInfo) end
+    end
+    if simulated and own.showCastbar ~= false then name,startMS,endMS="Preview cast",0,1000 end
+    if name and type(startMS)=="number" and type(endMS)=="number" and endMS>startMS then
+        f.cast:SetMinMaxValues(0,endMS-startMS)
+        f.cast:SetValue(simulated and 650 or math.max(0,math.min(endMS-startMS,GetTime()*1000-startMS)))
+        f.cast.label:SetText(name)
+        f.cast:Show()
+    else f.cast:Hide() end
+end
+
 local function create(faction)
     local f = CreateFrame("Frame", nil, UIParent)
     f:Hide()
@@ -82,6 +115,20 @@ local function create(faction)
     f.leader:SetSize(14,14)
     f.leader:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
     f.leader:SetPoint("LEFT",f.health,"LEFT",2,0)
+    f.cast = CreateFrame("StatusBar",nil,f)
+    f.cast:SetStatusBarTexture("Interface\\AddOns\\BaziUI\\Assets\\Bars\\BaziGradientRight.tga")
+    f.cast:SetStatusBarColor(.72,.49,.18)
+    f.cast.label = f.cast:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    f.cast.label:SetPoint("CENTER")
+    f.cast:Hide()
+    f.debuffs = {}
+    for i=1,6 do
+        local icon = f:CreateTexture(nil,"OVERLAY")
+        icon:SetSize(18,18)
+        icon:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*20,3)
+        icon:Hide()
+        f.debuffs[i] = icon
+    end
     frames[faction] = f
     return f
 end
@@ -103,6 +150,9 @@ local function layout(f, own)
     f.power:ClearAllPoints()
     f.power:SetPoint("TOPLEFT",f.health,"BOTTOMLEFT",0,-1)
     f.power:SetSize(w,p)
+    f.cast:ClearAllPoints()
+    f.cast:SetPoint("TOPLEFT",f,"BOTTOMLEFT",4,-3)
+    f.cast:SetSize(w,14)
     f.badge:SetSize(size,size)
     f.badge:ClearAllPoints()
     local left = own.portraitSide ~= "RIGHT"
@@ -152,6 +202,7 @@ function M:Refresh()
                 f.marker:Show()
             else f.marker:Hide() end
             f.leader:SetShown(own.showLeader ~= false and (showingPreview or read(UnitIsGroupLeader,unit) == true))
+            updateExtras(f,unit,own,showingPreview)
             f:Show()
         else f:Hide() end
     end
