@@ -614,7 +614,7 @@ end)
 -- On-demand diagnostic only; no scanning or hooks during gameplay.
 local gatheringDiagnostic = {}
 SLASH_BAZIGATHERDEBUG1 = "/bazigatherdebug"
-SlashCmdList.BAZIGATHERDEBUG = function(input)
+local function captureGatheringDiagnostic(input)
     if InCombatLockdown() then return end
     local mode = (input or ""):lower():match("^%s*(%S+)")
     if mode == "clear" then gatheringDiagnostic = {}; return end
@@ -642,10 +642,31 @@ SlashCmdList.BAZIGATHERDEBUG = function(input)
             end
         end
         if C_TooltipInfo then dump("worldCursor", safe(C_TooltipInfo.GetWorldCursor), 0) end
+        if GameTooltip then
+            dump("GameTooltip.shown", GameTooltip:IsShown(), 0)
+            for i = 1, GameTooltip:NumLines() do
+                local line = _G["GameTooltipTextLeft" .. i]
+                if line then
+                    dump("visibleLine" .. i, safe(line.GetText, line), 0)
+                    local ok, r, g, b = pcall(line.GetTextColor, line)
+                    if ok then dump("visibleColor" .. i, {r=r,g=g,b=b}, 0) end
+                end
+            end
+        end
         gatheringDiagnostic[#gatheringDiagnostic+1] = table.concat(lines, "\n")
         if #gatheringDiagnostic > 4 then table.remove(gatheringDiagnostic, 1) end
     end
     if BaziUI.BugTab and BaziUI.BugTab.AddDiagnostic then
         BaziUI.BugTab.AddDiagnostic("Gathering diagnostic", table.concat(gatheringDiagnostic, "\n\n"))
+    end
+end
+
+SlashCmdList.BAZIGATHERDEBUG = function(input)
+    local mode = (input or ""):lower():match("^%s*(%S+)")
+    if mode == "hover" then
+        print("BaziUI: Hover over the gathering object now. Capturing in 3 seconds.")
+        C_Timer.After(3, function() captureGatheringDiagnostic("hover") end)
+    else
+        captureGatheringDiagnostic(input)
     end
 end
