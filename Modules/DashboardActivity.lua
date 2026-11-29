@@ -565,14 +565,16 @@ D.Register({id = "raid", label = "Raid", priority = 90, read = function() return
 local function pvpRows()
     local name, kind = call(GetInstanceInfo)
     if not D.Read(kind) or (kind ~= "pvp" and kind ~= "arena") then
-        if battleground and battleground.finishedAt and GetTime() - battleground.finishedAt <= 25 then
+        if battleground and battleground.finishedAt and GetTime() - battleground.finishedAt <= math.max(60, D.WidgetSettings("session").duration or 120) then
             return battleground.summary
         end
         battleground = nil
         return
     end
     if not battleground or battleground.name ~= name then battleground = {name = name, start = GetTime()} end
-    local rows = {{label = "Match duration", value = elapsed(GetTime() - battleground.start)}}
+    local winner = call(GetBattlefieldWinner)
+    if winner ~= nil then battleground.finishedAt = battleground.finishedAt or GetTime() end
+    local rows = {{label = "Match duration", value = elapsed((battleground.finishedAt or GetTime()) - battleground.start)}}
     local function row(label, value)
         if D.Read(value) and type(value) == "number" then rows[#rows + 1] = {label = label, value = tostring(value)} end
     end
@@ -597,9 +599,7 @@ local function pvpRows()
     end
     local summary = rowsResult(rows, true, true, name)
     battleground.summary = summary
-    local winner = call(GetBattlefieldWinner)
-    if winner ~= nil then battleground.finishedAt = battleground.finishedAt or GetTime() end
     return summary
 end
-D.Register({id = "pvp", label = "Battleground", priority = 90, tick = true, read = pvpRows,
+D.Register({id = "pvp", label = "Battleground", priority = 90, tick = function() return battleground ~= nil or select(2, call(GetInstanceInfo)) == "pvp" or select(2, call(GetInstanceInfo)) == "arena" end, tickInterval = 1, read = pvpRows,
     events = {"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "UPDATE_BATTLEFIELD_SCORE", "PVP_MATCH_COMPLETE"}})
