@@ -266,11 +266,52 @@ local function difficultyFromLines(lines, profession, category)
     end
 end
 
--- Thresholds are explicit per object; unknown objects retain neutral color.
--- Initial calibration entry: Earthroot, pending boundary verification in Forever.
+-- Provisional Classic thresholds; native tooltip always takes priority.
 local gatheringThresholds = {
-    herb = {["earthroot"] = {15, 40, 80, 115}},
-    ore = {},
+    herb = {
+        ["peacebloom"] = {1, 25, 50, 100},
+        ["silverleaf"] = {1, 25, 50, 100},
+        ["earthroot"] = {15, 40, 65, 115},
+        ["mageroyal"] = {50, 75, 100, 150},
+        ["briarthorn"] = {70, 95, 120, 170},
+        ["stranglekelp"] = {85, 110, 135, 185},
+        ["bruiseweed"] = {100, 125, 150, 200},
+        ["wild steelbloom"] = {115, 140, 165, 215},
+        ["grave moss"] = {120, 145, 170, 220},
+        ["kingsblood"] = {125, 150, 175, 225},
+        ["liferoot"] = {150, 175, 200, 250},
+        ["fadeleaf"] = {160, 185, 210, 260},
+        ["goldthorn"] = {170, 195, 220, 270},
+        ["khadgar's whisker"] = {185, 210, 235, 285},
+        ["wintersbite"] = {195, 220, 245, 295},
+        ["firebloom"] = {205, 230, 255, 305},
+        ["purple lotus"] = {210, 235, 260, 310},
+        ["arthas' tears"] = {220, 245, 270, 320},
+        ["sungrass"] = {230, 255, 280, 330},
+        ["blindweed"] = {235, 260, 285, 335},
+        ["ghost mushroom"] = {245, 270, 295, 345},
+        ["gromsblood"] = {250, 275, 300, 350},
+        ["golden sansam"] = {260, 285, 310, 360},
+        ["dreamfoil"] = {270, 295, 320, 370},
+        ["mountain silversage"] = {280, 305, 330, 380},
+        ["plaguebloom"] = {285, 310, 335, 385},
+        ["icecap"] = {290, 315, 340, 390},
+        ["black lotus"] = {300, 325, 350, 400},
+    },
+    ore = {
+        ["copper vein"] = {1, 25, 50, 100},
+        ["tin vein"] = {65, 90, 115, 165},
+        ["silver vein"] = {75, 100, 125, 175},
+        ["iron deposit"] = {125, 150, 175, 225},
+        ["gold vein"] = {155, 180, 205, 255},
+        ["mithril deposit"] = {175, 200, 225, 275},
+        ["truesilver deposit"] = {230, 255, 280, 330},
+        ["small thorium vein"] = {245, 270, 295, 345},
+        ["rich thorium vein"] = {275, 300, 325, 375},
+        ["dark iron deposit"] = {230, 255, 280, 330},
+        ["incendicite mineral vein"] = {65, 90, 115, 165},
+        ["lesser bloodstone deposit"] = {75, 100, 125, 175},
+    },
 }
 local difficultyColors = {
     {r=1,g=0.1,b=0.1}, {r=1,g=0.5,b=0},
