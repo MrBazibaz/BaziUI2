@@ -168,6 +168,28 @@ SlashCmdList.BAZIPVPDEBUG = function()
             end
         end
     end
+    -- Report the actual secure state and the native button attributes.
+    -- Do not modify either button in combat.
+    log("Combat",InCombatLockdown())
+    for _, faction in ipairs({"Alliance","Horde"}) do
+        local visual = P.FlagCarriers and P.FlagCarriers.GetFrame(faction)
+        local button = visual and visual.targetButton
+        if button then
+            log("Bazi target "..faction,button:IsShown(),button:IsMouseEnabled(),
+                button:GetAttribute("unit"),button:GetAttribute("type1"),button:GetAttribute("state-carrier"))
+            log("Driver "..faction,button.baziCarrierCondition)
+            if button.baziCarrierCondition and SecureCmdOptionParse then
+                local ok, state = pcall(SecureCmdOptionParse,button.baziCarrierCondition)
+                if ok then log("Parsed "..faction,state) end
+            end
+        end
+    end
+    for i=1,5 do
+        local native = _G["ArenaEnemyMatchFrame"..i]
+        if native and native:IsShown() then
+            log("Native action "..i,native:GetAttribute("unit"),native:GetAttribute("type"),native:GetAttribute("type1"))
+        end
+    end
     if addon.BugTab and addon.BugTab.AddDiagnostic then
         addon.BugTab.AddDiagnostic("PvP carrier class and binding diagnostic",table.concat(report,"\n"))
     end
