@@ -724,14 +724,18 @@ local function updateHealthColor(f)
         {0.94, cr, cg, cb}, {1, cr, cg, cb},
     }
     if C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum and Enum.LuaCurveType and CreateColor and UnitHealthPercent then
-        if not f.healthCurve or f.healthCurveClass ~= class then
+        -- Cache only the readable RGB values, never the protected class token.
+        -- Include the resolved color so pet reaction and class changes rebuild the curve.
+        local colorKey = string.format("%.6f:%.6f:%.6f", cr, cg, cb)
+        if not f.healthCurve or f.healthCurveColorKey ~= colorKey then
             local curve = C_CurveUtil.CreateColorCurve()
             curve:SetType(Enum.LuaCurveType.Linear)
             for _, stop in ipairs(points) do
                 curve:AddPoint(stop[1], CreateColor(stop[2], stop[3], stop[4]))
             end
             f.healthCurve = curve
-            f.healthCurveClass = class
+            f.healthCurveColorKey = colorKey
+            f.healthCurveClass = nil
         end
         local color = UnitHealthPercent(f.unit, false, f.healthCurve)
         f.health:GetStatusBarTexture():SetVertexColor(color:GetRGB())
