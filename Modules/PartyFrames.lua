@@ -1072,18 +1072,24 @@ end
 
 -- Forward declaration: create() registers callbacks before the role helper is defined.
 local updatePartyRolePortrait
-local function create(key, spec)
-    if frames[key] or (InCombatLockdown and InCombatLockdown()) then return end
-    local f = CreateFrame("Button", "BaziUI_PartyExact_" .. key, UIParent, "SecureUnitButtonTemplate")
+local function create(key, spec, externalSettings)
+    local external = externalSettings ~= nil
+    if (not external and frames[key]) or (InCombatLockdown and InCombatLockdown()) then return end
+    local template
+    if not external then template = "SecureUnitButtonTemplate" end
+    local f = CreateFrame("Button", "BaziUI_PartyExact_" .. key, UIParent, template)
+    if not external then
     f:SetAttribute("unit", spec.unit)
     f:RegisterForClicks("AnyUp")
     f:SetAttribute("type1", "target")
     f:SetAttribute("type2", "togglemenu")
+    end
     f:SetSize(224, 48)
-    applyPosition(f, cfg() or {}, key)
+    if not external then applyPosition(f, cfg() or {}, key) end
     f:SetFrameStrata("MEDIUM")
     f.unit = spec.unit
-    f.portraitSide = (unitSettings(cfg() or {},key).portraitSide) or ((key=="party1" or key=="party2") and "LEFT" or "RIGHT")
+    f.portraitSide = ((externalSettings or unitSettings(cfg() or {},key)).portraitSide) or ((key=="party1" or key=="party2") and "LEFT" or "RIGHT")
+    local side = f.portraitSide
     local bg = f:CreateTexture(nil, "BACKGROUND")
     bg:SetPoint("TOPLEFT", f, "TOPLEFT", side=="LEFT" and 49 or 4, -4)
     bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", side=="LEFT" and -4 or -49, 4)
@@ -1253,6 +1259,7 @@ local function create(key, spec)
             f[iconName]:SetParent(indicatorLayer)
         end
     end
+    if not external then
     f:RegisterEvent("UNIT_FLAGS")
     f:RegisterEvent("GROUP_ROSTER_UPDATE")
     f:RegisterEvent("RAID_TARGET_UPDATE")
@@ -1294,11 +1301,18 @@ local function create(key, spec)
             if self.partyCast then updatePartyCast(self,false) end
         end
     end)
+    end
     if key == "pet" then
         createPetExtras(f)
         updatePetExtras(f)
     end
     createPartyCast(f)
+    if external then
+        f:EnableMouse(false)
+        f:Hide()
+        layout(f, externalSettings)
+        return f
+    end
     frames[key] = f
     local mover = CreateFrame("Button", nil, UIParent, "BackdropTemplate")
     mover:SetSize(224, 48)
@@ -1331,6 +1345,13 @@ local function create(key, spec)
     update(f)
 end
 
+
+function M:CreateExternalVisual(key, own)
+    return create(key, {unit=nil}, own)
+end
+function M:LayoutExternalVisual(frame, own)
+    layout(frame, own)
+end
 
 local samples={
     {name="Ironshield",class="WARRIOR",hp=92,power=45,icon="Ability_Warrior_DefensiveStance"},
