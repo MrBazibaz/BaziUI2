@@ -1839,7 +1839,7 @@ local function CreateUnitFramesPage()
     local tabBar = CreateFrame("Frame", nil, page)
     tabBar:SetPoint("TOPLEFT", main, "TOPRIGHT", 25, 0)
     tabBar:SetFrameStrata("FULLSCREEN_DIALOG")
-    tabBar:SetSize(108, 261)
+    tabBar:SetSize(108, 290)
     local BuildTab
     local function RefreshTabs()
         copyHeader:SetShown(activeTab ~= "General")
@@ -1860,7 +1860,7 @@ local function CreateUnitFramesPage()
         for name, panel in pairs(tabPanels) do panel:SetShown(name == activeTab) end
         if syncControls[activeTab] then syncControls[activeTab]() end
     end
-    for i, name in ipairs({"General", "Player", "Target", "Focus", "Pet", "Target of Target", "Boss", "Party", "Raid"}) do
+    for i, name in ipairs({"General", "Player", "Target", "Focus", "Pet", "Target of Target", "Boss", "Party", "Raid", "Flag Carriers"}) do
         local button = CreateFrame("Button", nil, tabBar)
         button:SetSize(108, 29)
         button:SetPoint("TOPLEFT", tabBar, "TOPLEFT", 0, -(i-1)*29)
@@ -1923,7 +1923,37 @@ local function CreateUnitFramesPage()
             self:SetVerticalScroll(math.max(0, math.min(limit, self:GetVerticalScroll() - delta*36)))
         end)
         tabPanels[name] = viewport
-        if name == "General" then
+        if name == "Flag Carriers" then
+            local module = addon.PvP.FlagCarriers
+            local opt = module.Settings()
+            CreateSection(panel, "FLAG CARRIERS", -12)
+            local function check(label, y, value, change)
+                local b = addon.Theme:CreateCheckbox(panel)
+                b:SetSize(25,25)
+                b:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
+                local l = CreateLabel(panel,label,"GameFontHighlight")
+                l:SetPoint("LEFT",b,"RIGHT",5,0)
+                b:SetChecked(value)
+                b:SetScript("OnClick",function(self) change(self:GetChecked()==true) end)
+                return b
+            end
+            check("Enable Flag Carriers (experimental)",-50,opt.enabled,function(v) opt.enabled=v; module:Refresh() end)
+            local previewCheck = check("Preview",-85,false,function(v) module:SetPreview(v) end)
+            viewport:HookScript("OnHide",function() previewCheck:SetChecked(false); module:SetPreview(false) end)
+            local y = -130
+            for _, faction in ipairs({"Alliance","Horde"}) do
+                local own = opt[faction]
+                CreateSection(panel,faction:upper(),y)
+                y=y-35
+                for _, def in ipairs({{"Horizontal position","x",-1500,1500},{"Vertical position","y",-900,900},{"Bar width","barWidth",80,400},{"Health height","hpHeight",10,60},{"Power height","powerHeight",4,30},{"Badge size","portraitSize",36,90}}) do
+                    local field=def[2]
+                    CreateTabSlider(panel,def[1],"",def[3],def[4],1,own[field],y,function(v) own[field]=v; module:Refresh() end)
+                    y=y-65
+                end
+            end
+            panel:SetHeight(-y+30)
+            return
+        elseif name == "General" then
             CreateSection(panel, "VISIBLE UNIT FRAMES", -12)
             CreateDivider(panel, -45)
             for i, item in ipairs({{"Player","player"},{"Target","target"},{"Focus","focus"},{"Pet","pet"},{"Target of Target","targettarget"}}) do
@@ -6586,7 +6616,7 @@ function addon.Options:Create()
     index("Alt Manager", "Alt Manager", nil, "account inventory bank gold professions")
     index("ActionBars", "Experience", "experience", "exp xp rested quest reputation status bar opacity transparency")
     for _, bar in ipairs(addon.ActionBars.bars) do index("ActionBars", bar.title, bar.key) end
-    for _, name in ipairs({"Player", "Target", "Focus", "Pet", "Target of Target", "Boss", "Party", "Raid"}) do
+    for _, name in ipairs({"Player", "Target", "Focus", "Pet", "Target of Target", "Boss", "Party", "Raid", "Flag Carriers"}) do
         index("UnitFrames", name)
     end
     for _, name in ipairs({"Friendly", "Friendly Pet", "NPC", "Enemy"}) do index("Nameplates", name) end
