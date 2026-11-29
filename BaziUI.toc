@@ -29,6 +29,7 @@ Modules\MinimapButtons.lua
 Modules\MinimapDebug.lua
 Modules\QoLSounds.lua
 Modules\QoLAutomation.lua
+Modules\QoLBattlegrounds.lua
 Modules\WindowResize.lua
 Modules\PvP\BattlegroundData.lua
 Modules\PvP\FlagCarriers.lua
