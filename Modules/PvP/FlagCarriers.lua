@@ -210,7 +210,13 @@ local function create(faction)
     -- without insecure changes to the button's unit attribute.
     local target = CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate,SecureHandlerStateTemplate")
     target:RegisterForClicks("AnyUp","AnyDown")
+    target:SetAttribute("type","target")
     target:SetAttribute("type1","target")
+    target:SetAttribute("useparent-unit",false)
+    target:SetScript("PostClick",function(self, mouseButton, down)
+        safeDiagnostic(faction,"Target click",mouseButton,down,
+            self:GetAttribute("unit"),self:GetAttribute("type1"),read(UnitName,"target"))
+    end)
     target:SetAttribute("_onstate-carrier", [[
         if newstate and newstate ~= "none" then
             self:SetAttribute("unit", newstate)
@@ -270,8 +276,9 @@ local function syncTargetButton(f, faction, own, enabled)
         button:ClearAllPoints()
         button:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
         button:SetSize(f:GetWidth()*f:GetScale(),f:GetHeight()*f:GetScale())
-        button:SetFrameStrata(f:GetFrameStrata())
-        button:SetFrameLevel(f:GetFrameLevel()+20)
+        -- Keep the independent secure hit surface above the visual frame.
+        button:SetFrameStrata("HIGH")
+        button:SetFrameLevel(f:GetFrameLevel()+50)
         button:EnableMouse(true)
     end
 end
