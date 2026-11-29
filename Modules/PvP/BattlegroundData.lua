@@ -72,7 +72,9 @@ function P.GetFlagCarriers()
     if context.name == "Warsong Gulch" then
         for i = 1, 5 do
             local unit = "arena" .. i
-            if call(UnitExists, unit) and call(UnitIsPlayer, unit) then
+            -- UnitIsPlayer can be protected during combat or death.
+            -- WSG arena tokens have been observed to expose flag carriers.
+            if call(UnitExists, unit) and call(UnitIsPlayer, unit) ~= false then
                 local faction = call(UnitFactionGroup, unit)
                 if (faction == "Alliance" or faction == "Horde") and not carriers[faction] then
                     carriers[faction] = {unit = unit, faction = faction,
