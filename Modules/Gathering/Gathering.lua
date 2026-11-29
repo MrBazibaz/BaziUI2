@@ -632,6 +632,15 @@ local function captureGatheringDiagnostic(input)
     end
     if mode ~= "show" then
         lines[#lines+1] = "Capture: " .. (mode or "unknown")
+        for _, entry in ipairs({{182,"Herbalism"},{186,"Mining"},{393,"Skinning"}}) do
+            local info = C_TradeSkillUI and safe(C_TradeSkillUI.GetProfessionInfoBySkillLineID, entry[1])
+            if not ns.IsSecret(info) and type(info) == "table" then
+                dump(entry[2] .. ".skillLevel", info.skillLevel, 0)
+                dump(entry[2] .. ".skillModifier", info.skillModifier, 0)
+            else
+                dump(entry[2] .. ".professionInfo", info, 0)
+            end
+        end
         local unit = ns.ResolveTarget()
         dump("resolvedUnit", unit, 0)
         for _, token in ipairs({"softinteract", "mouseover"}) do
