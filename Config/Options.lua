@@ -1842,7 +1842,7 @@ local function CreateUnitFramesPage()
     tabBar:SetSize(108, 290)
     local BuildTab
     local function RefreshTabs()
-        copyHeader:SetShown(activeTab ~= "General")
+        copyHeader:SetShown(activeTab ~= "General" and activeTab ~= "Flag Carriers")
         for _,dropdown in ipairs(copyDropdowns) do dropdown:Hide() end
         for name, controls in pairs(copyControls) do controls:SetShown(name == activeTab) end
         for name, button in pairs(tabButtons) do
@@ -1860,7 +1860,7 @@ local function CreateUnitFramesPage()
         for name, panel in pairs(tabPanels) do panel:SetShown(name == activeTab) end
         if syncControls[activeTab] then syncControls[activeTab]() end
     end
-    for i, name in ipairs({"General", "Player", "Target", "Focus", "Pet", "Target of Target", "Boss", "Party", "Raid"}) do
+    for i, name in ipairs({"General", "Player", "Target", "Focus", "Pet", "Target of Target", "Boss", "Party", "Raid", "Flag Carriers"}) do
         local button = CreateFrame("Button", nil, tabBar)
         button:SetSize(108, 29)
         button:SetPoint("TOPLEFT", tabBar, "TOPLEFT", 0, -(i-1)*29)
@@ -1923,6 +1923,68 @@ local function CreateUnitFramesPage()
             self:SetVerticalScroll(math.max(0, math.min(limit, self:GetVerticalScroll() - delta*36)))
         end)
         tabPanels[name] = viewport
+        if name == "Flag Carriers" then
+            local module = addon.PvP.FlagCarriers
+            local opt = module.Settings()
+            CreateSection(panel, "FLAG CARRIERS", -12)
+            local function check(label, y, value, change)
+                local b = addon.Theme:CreateCheckbox(panel)
+                b:SetSize(25,25)
+                b:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
+                local l = CreateLabel(panel,label,"GameFontHighlight")
+                l:SetPoint("LEFT",b,"RIGHT",5,0)
+                b:SetChecked(value)
+                b:SetScript("OnClick",function(self) change(self:GetChecked()==true) end)
+                return b
+            end
+            check("Enable Flag Carriers (experimental)",-50,opt.enabled,function(v) opt.enabled=v; module:Refresh() end)
+            local previewCheck = check("Preview",-85,false,function(v) module:SetPreview(v) end)
+            viewport:HookScript("OnHide",function() previewCheck:SetChecked(false); module:SetPreview(false) end)
+            local y = -130
+            for _, faction in ipairs({"Alliance","Horde"}) do
+                local own = opt[faction]
+                CreateSection(panel,faction:upper(),y)
+                y=y-35
+                local copy = CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
+                copy:SetSize(200,24)
+                copy:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
+                local index = faction == "Alliance" and 2 or 3
+                copy:SetText("Copy Party Member "..index)
+                copy:SetScript("OnClick",function() module:CopyPartyLayout(faction,index) end)
+                y=y-35
+                for _, def in ipairs({{"Horizontal position","x",-1500,1500},{"Vertical position","y",-900,900},{"Bar width","barWidth",80,400},{"Health height","hpHeight",10,60},{"Power height","powerHeight",4,30},{"Badge size","portraitSize",36,90}}) do
+                    local field=def[2]
+                    CreateSlider(panel,def[1],"",def[3],def[4],1,own[field],y,function(v) own[field]=v; module:Refresh() end)
+                    y=y-65
+                end
+                check("Show aura countdown numbers",y,own.showAuraTimers ~= false,function(v) own.showAuraTimers=v; module:Refresh() end)
+                y=y-40
+                for _, group in ipairs({
+                    {"Buffs","showBuffs","buff",18,25},
+                    {"Debuffs","showDebuffs","debuff",18,3},
+                    {"Castbar","showCastbar","cast",14,-3},
+                }) do
+                    CreateSection(panel,group[1],y)
+                    y=y-35
+                    local field=group[2]
+                    check("Show "..group[1],y,own[field] ~= false,function(v) own[field]=v; module:Refresh() end)
+                    y=y-40
+                    local prefix=group[3]
+                    for _, def in ipairs({
+                        {prefix=="cast" and "Height" or "Icon size",prefix=="cast" and "Height" or "Size",8,64,group[4]},
+                        {"Horizontal offset","X",-300,300,0},
+                        {"Vertical offset","Y",-300,300,prefix=="cast" and 0 or group[5]},
+                    }) do
+                        local key=prefix..def[2]
+                        CreateSlider(panel,def[1],"",def[3],def[4],1,own[key] or def[5],y,function(v) own[key]=v; module:Refresh() end)
+                        y=y-65
+                    end
+                end
+            end
+            panel:SetHeight(-y+30)
+
+            return
+        end
         if name == "General" then
             CreateSection(panel, "VISIBLE UNIT FRAMES", -12)
             CreateDivider(panel, -45)
@@ -6537,7 +6599,7 @@ function addon.Options:Create()
 
     local navigationGroups = {
         {"General", {"General", "Profiles", "Quality of Life", "UnitFrames", "Nameplates"}},
-        {"Gameplay", {"ActionBars", "Chat", "Quest", "Dialogue", "Gathering", "HUD", "Inventory", "PvP"}},
+        {"Gameplay", {"ActionBars", "Chat", "Quest", "Dialogue", "Gathering", "HUD", "Inventory"}},
         {"Interface", {"Map", "Minimap", "Tooltip", "Combat", "BugTab"}},
     }
     navigationGroups[#navigationGroups + 1] = {"Progression", {"Dashboard", "Smart Alerts", "Buff Reminders", "Journey", "Alt Manager"}}
@@ -6579,8 +6641,7 @@ function addon.Options:Create()
     index("General", "Headers", "Headers", "header title opacity color text")
     index("General", "Guides and activity", "Fonts", "today session exit statistics first-use guides tutorial tooltips")
     index("Profiles", "Character profiles", nil, "create copy switch default new character save settings")
-    index("PvP", "Objectives", "Objectives", "battleground score")
-    index("PvP", "Flag Carriers", "Flag Carriers", "flag carrier faction alliance horde")
+    index("UnitFrames", "Flag Carriers", "Flag Carriers", "flag carrier faction alliance horde")
     index("Dashboard", "Smart widgets", nil, "quest professions gathering skills crafting supplies reputation dungeon raid pvp")
     index("Buff Reminders", "Class buff reminders", nil, "lightning shield weapon imbue poison mute chat sound spell")
     index("Smart Alerts", "Smart Alerts", nil, "notifications thresholds durability ammo history")
@@ -6695,143 +6756,6 @@ function addon.Options:Create()
     pageFactories["Quality of Life"] = CreateQoLPage
     pageFactories.Profiles = CreateProfilesPage
     pageFactories.UnitFrames = CreateUnitFramesPage
-    pageFactories.PvP = function()
-        local page = CreateFrame("Frame",nil,contentFrame)
-        page:SetAllPoints(contentFrame)
-        pages.PvP = page
-        local main = CreatePanel(page,-8,400)
-        main:ClearAllPoints()
-        main:SetPoint("TOPLEFT",page,"TOPLEFT",12,-8)
-        main:SetPoint("TOPRIGHT",page,"TOPRIGHT",-12,-8)
-        main:SetPoint("BOTTOM",page,"BOTTOM",0,0)
-        local tabs, buttons = {}, {}
-        local bar = CreateFrame("Frame",nil,page)
-        bar:SetPoint("TOPLEFT",main,"TOPRIGHT",25,0)
-        bar:SetSize(108,58)
-        bar:SetFrameStrata("FULLSCREEN_DIALOG")
-        local function build(name)
-            local viewport = CreateFrame("ScrollFrame",nil,main)
-            viewport:Hide()
-            viewport:SetPoint("TOPLEFT",main,"TOPLEFT",10,-12)
-            viewport:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-10,10)
-            viewport:EnableMouseWheel(true)
-            local panel = CreateFrame("Frame",nil,viewport)
-            panel:SetSize(math.max(1,viewport:GetWidth()),380)
-            viewport:SetScrollChild(panel)
-            viewport:SetScript("OnSizeChanged",function(self) panel:SetWidth(math.max(1,self:GetWidth())) end)
-            viewport:SetScript("OnMouseWheel",function(self,delta)
-                self:SetVerticalScroll(math.max(0,math.min(math.max(0,panel:GetHeight()-self:GetHeight()),self:GetVerticalScroll()-delta*36)))
-            end)
-            tabs[name] = viewport
-            if name == "Flag Carriers" then
-            local module = addon.PvP.FlagCarriers
-            local opt = module.Settings()
-            CreateSection(panel, "FLAG CARRIERS", -12)
-            local function check(label, y, value, change)
-                local b = addon.Theme:CreateCheckbox(panel)
-                b:SetSize(25,25)
-                b:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
-                local l = CreateLabel(panel,label,"GameFontHighlight")
-                l:SetPoint("LEFT",b,"RIGHT",5,0)
-                b:SetChecked(value)
-                b:SetScript("OnClick",function(self) change(self:GetChecked()==true) end)
-                return b
-            end
-            check("Enable Flag Carriers (experimental)",-50,opt.enabled,function(v) opt.enabled=v; module:Refresh() end)
-            local previewCheck = check("Preview",-85,false,function(v) module:SetPreview(v) end)
-            viewport:HookScript("OnHide",function() previewCheck:SetChecked(false); module:SetPreview(false) end)
-            local y = -130
-            for _, faction in ipairs({"Alliance","Horde"}) do
-                local own = opt[faction]
-                CreateSection(panel,faction:upper(),y)
-                y=y-35
-                local copy = CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
-                copy:SetSize(200,24)
-                copy:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
-                local index = faction == "Alliance" and 2 or 3
-                copy:SetText("Copy Party Member "..index)
-                copy:SetScript("OnClick",function() module:CopyPartyLayout(faction,index) end)
-                y=y-35
-                for _, def in ipairs({{"Horizontal position","x",-1500,1500},{"Vertical position","y",-900,900},{"Bar width","barWidth",80,400},{"Health height","hpHeight",10,60},{"Power height","powerHeight",4,30},{"Badge size","portraitSize",36,90}}) do
-                    local field=def[2]
-                    CreateSlider(panel,def[1],"",def[3],def[4],1,own[field],y,function(v) own[field]=v; module:Refresh() end)
-                    y=y-65
-                end
-                check("Show aura countdown numbers",y,own.showAuraTimers ~= false,function(v) own.showAuraTimers=v; module:Refresh() end)
-                y=y-40
-                for _, group in ipairs({
-                    {"Buffs","showBuffs","buff",18,25},
-                    {"Debuffs","showDebuffs","debuff",18,3},
-                    {"Castbar","showCastbar","cast",14,-3},
-                }) do
-                    CreateSection(panel,group[1],y)
-                    y=y-35
-                    local field=group[2]
-                    check("Show "..group[1],y,own[field] ~= false,function(v) own[field]=v; module:Refresh() end)
-                    y=y-40
-                    local prefix=group[3]
-                    for _, def in ipairs({
-                        {prefix=="cast" and "Height" or "Icon size",prefix=="cast" and "Height" or "Size",8,64,group[4]},
-                        {"Horizontal offset","X",-300,300,0},
-                        {"Vertical offset","Y",-300,300,prefix=="cast" and 0 or group[5]},
-                    }) do
-                        local key=prefix..def[2]
-                        CreateSlider(panel,def[1],"",def[3],def[4],1,own[key] or def[5],y,function(v) own[key]=v; module:Refresh() end)
-                        y=y-65
-                    end
-                end
-            end
-            panel:SetHeight(-y+30)
-            else
-        local module = addon.PvP.Objectives
-        local cfg = module.Settings()
-        CreateSection(panel,"PVP OBJECTIVES",-12)
-        local function check(label,y,value,change)
-            local b=addon.Theme:CreateCheckbox(panel)
-            b:SetSize(25,25)
-            b:SetPoint("TOPLEFT",panel,"TOPLEFT",16,y)
-            local l=CreateLabel(panel,label,"GameFontHighlight")
-            l:SetPoint("LEFT",b,"RIGHT",5,0)
-            b:SetChecked(value)
-            b:SetScript("OnClick",function(self) change(self:GetChecked()==true) end)
-            return b
-        end
-        check("Enable Objectives",-50,cfg.enabled,function(v) cfg.enabled=v; module:Refresh() end)
-        local preview=check("Preview",-85,false,function(v) module:SetPreview(v) end)
-        local scenario = CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
-        scenario:SetSize(220,24)
-        scenario:SetPoint("TOPLEFT",panel,"TOPLEFT",16,-330)
-        scenario:SetText(module:GetPreviewScenario())
-        scenario:SetScript("OnClick",function(self)
-            self:SetText(module:NextPreviewScenario())
-            preview:SetChecked(true)
-            module:SetPreview(true)
-        end)
-        viewport:HookScript("OnHide",function() preview:SetChecked(false); module:SetPreview(false) end)
-        CreateSlider(panel,"Width","",160,500,1,cfg.width,-130,function(v) cfg.width=v; module:Refresh() end)
-        CreateSlider(panel,"Horizontal position","",-1500,1500,1,cfg.x,-195,function(v) cfg.x=v; module:Refresh() end)
-        CreateSlider(panel,"Vertical position","",-900,900,1,cfg.y,-260,function(v) cfg.y=v; module:Refresh() end)
-            end
-        end
-        function page:SelectSubpage(name)
-            if not buttons[name] then return end
-            if not tabs[name] then build(name) end
-            for key, viewport in pairs(tabs) do viewport:SetShown(key == name) end
-            for key, button in pairs(buttons) do addon.Theme:StyleSettingsTab(button,key == name) end
-        end
-        for i,name in ipairs({"Objectives","Flag Carriers"}) do
-            local button = CreateFrame("Button",nil,bar)
-            button:SetSize(108,29)
-            button:SetPoint("TOPLEFT",bar,"TOPLEFT",0,-(i-1)*29)
-            button.fill = button:CreateTexture(nil,"BACKGROUND")
-            button.fill:SetAllPoints()
-            button.label = CreateLabel(button,name,"GameFontNormal")
-            button.label:SetPoint("CENTER")
-            buttons[name] = button
-            button:SetScript("OnClick",function() page:SelectSubpage(name) end)
-        end
-        page:SelectSubpage("Objectives")
-    end
     pageFactories.Nameplates = function()
         if addon.NameplatesOptions and addon.NameplatesOptions.CreatePage then
             pages.Nameplates = addon.NameplatesOptions:CreatePage(contentFrame)
