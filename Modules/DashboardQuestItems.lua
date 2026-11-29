@@ -37,7 +37,7 @@ end
 
 local function sync()
     if InCombatLockdown() then return end
-    if not items or not window:IsVisible() then
+    if not items or #items == 0 or not window:IsVisible() then
         hideHolder()
         driver:Hide()
         return
@@ -71,6 +71,7 @@ local function sync()
     local strata = window:GetFrameStrata()
     if holder:GetFrameStrata() ~= strata then holder:SetFrameStrata(strata) end
     if holder:GetScale() ~= scale then holder:SetScale(scale) end
+    holder:SetFrameLevel(window:GetFrameLevel() + 10)
     local anchor, _, _, oldX, oldY = holder:GetPoint(1)
     if anchor ~= point or oldX ~= x or oldY ~= y then
         holder:ClearAllPoints()
