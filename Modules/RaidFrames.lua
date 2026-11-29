@@ -1453,6 +1453,25 @@ local function syncNativeRaid(hide, combat)
                 if not state.hidden then state.alpha = frame:GetAlpha() end
                 state.hidden = true
                 frame:SetAlpha(0)
+                -- Hidden native raid frames can still intercept clicks through
+                -- their children. Preserve and restore each unit button's input.
+                if not combat and name == "CompactRaidFrameContainer" then
+                    state.childMouse = state.childMouse or {}
+                    local function disableUnitButtons(parent, depth)
+                        if depth > 5 then return end
+                        for _, child in ipairs({parent:GetChildren()}) do
+                            if child.GetAttribute and child.IsMouseEnabled and child.EnableMouse then
+                                local ok, unit = pcall(child.GetAttribute, child, "unit")
+                                if ok and not (issecretvalue and issecretvalue(unit)) and type(unit) == "string" then
+                                    if state.childMouse[child] == nil then state.childMouse[child] = child:IsMouseEnabled() end
+                                    child:EnableMouse(false)
+                                end
+                            end
+                            if child.GetChildren then disableUnitButtons(child, depth + 1) end
+                        end
+                    end
+                    disableUnitButtons(frame, 0)
+                end
                 if not combat and state.mouse == nil then
                     state.mouse = frame:IsMouseEnabled()
                     frame:EnableMouse(false)
@@ -1460,6 +1479,10 @@ local function syncNativeRaid(hide, combat)
             else
                 if state.hidden then frame:SetAlpha(state.alpha or 1) end
                 state.hidden, state.alpha = nil, nil
+                if not combat and state.childMouse then
+                    for child, enabled in pairs(state.childMouse) do child:EnableMouse(enabled) end
+                    state.childMouse = nil
+                end
                 if not combat and state.mouse ~= nil then
                     frame:EnableMouse(state.mouse)
                     state.mouse = nil
