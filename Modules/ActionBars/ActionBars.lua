@@ -461,6 +461,57 @@ local function applyLayout(frame, settings, enabled, def)
     end
 end
 
+-- Temporary read-only trace of native multicast geometry and layout calls.
+local totemTrace, totemLast, totemTicker = {}, nil, nil
+local function traceTotem(frame, reason, stack)
+    local function value(v)
+        if (issecretvalue and issecretvalue(v)) or (canaccessvalue and not canaccessvalue(v)) then return "<secret>" end
+        if type(v) == "number" then return string.format("%.2f",v) end
+        if type(v) == "table" or type(v) == "userdata" then
+            return v.GetName and (v:GetName() or "<unnamed>") or "<object>"
+        end
+        return tostring(v)
+    end
+    local function geometry(obj)
+        local x,y = obj:GetCenter()
+        local p, relative, rp, dx, dy = obj:GetPoint(1)
+        return table.concat({value(x),value(y),value(obj:GetEffectiveScale()),value(obj:GetParent()),
+            value(p),value(relative),value(rp),value(dx),value(dy)}," / ")
+    end
+    local db = M:Settings()
+    if not db.enabled then return end
+    local settings = db.bars.totem
+    local parts = {"saved="..value(settings.x)..","..value(settings.y).." scale="..value(settings.scale),
+        "combat="..value(locked()),"bar="..geometry(frame)}
+    for _, button in ipairs(getButtons({prefix="MultiCastActionButton",count=12},frame)) do
+        parts[#parts+1] = value(button)..":"..geometry(button)
+    end
+    local signature = table.concat(parts," | ")
+    if signature == totemLast then return end
+    totemLast = signature
+    totemTrace[#totemTrace+1] = string.format("%.2f %s %s",GetTime(),reason,signature)
+        .. (stack and ("\n"..stack) or "")
+    if #totemTrace > 12 then table.remove(totemTrace,1) end
+    if addon.BugTab and addon.BugTab.AddDiagnostic then
+        addon.BugTab.AddDiagnostic("Totem Bar position diagnostics",table.concat(totemTrace,"\n"))
+    end
+end
+local function installTotemTrace(frame)
+    if totemTicker then return end
+    local function trace(reason, withStack)
+        pcall(function() traceTotem(frame,reason,withStack and debugstack and debugstack(3,8,0)) end)
+    end
+    for _, method in ipairs({"SetPoint","SetPointBase","ClearAllPoints","ClearAllPointsBase",
+        "SetAllPoints","SetAllPointsBase","SetParent","SetScale","SetScaleBase","SetSize","SetWidth","SetHeight"}) do
+        if type(frame[method]) == "function" then
+            local name = method
+            hooksecurefunc(frame,name,function() trace(name,true) end)
+        end
+    end
+    totemTicker = C_Timer.NewTicker(.2,function() trace("geometry sample",false) end)
+    trace("initial",false)
+end
+
 local function watchPetLayout(frame, def)
     local state = frameStates[frame]
     if state.watchingPetLayout then return end
@@ -481,6 +532,7 @@ local function watchPetLayout(frame, def)
     hooksecurefunc(frame, "ClearAllPoints", queue)
     hooksecurefunc(frame, "SetAllPoints", queue)
     if def.key == "totem" then
+        installTotemTrace(frame)
         for _, method in ipairs({"SetPointBase", "ClearAllPointsBase", "SetScaleBase", "SetScale", "SetAllPointsBase"}) do
             if type(frame[method]) == "function" then hooksecurefunc(frame, method, queue) end
         end
