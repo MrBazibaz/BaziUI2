@@ -95,8 +95,17 @@ SlashCmdList.BAZIPVPDEBUG = function()
     inspect("player")
     inspect("target")
     inspect("focus")
-    for _, key in ipairs({"ArenaEnemyFrames","CompactArenaFrame","WorldStateAlwaysUpFrame","UIWidgetTopCenterContainerFrame"}) do
+    local carriers = P.GetFlagCarriers()
+    for _, faction in ipairs({"Alliance","Horde"}) do
+        local carrier = carriers[faction]
+        out("Verified carrier",faction,carrier and carrier.unit or "none",carrier and carrier.name or "?")
+    end
+    -- Diagnostics only: these containers may also host unrelated arena or
+    -- battleground objectives. Never suppress a whole container by name.
+    for _, key in ipairs({"ArenaEnemyFrames","CompactArenaFrame","WorldStateAlwaysUpFrame","UIWidgetTopCenterContainerFrame","BattlegroundEnemies","ArenaEnemyFrame1","CompactArenaFrameMember1"}) do
         local f = _G[key]
-        if f and f.IsShown then out(key, f:IsShown()) end
+        if f and f.IsShown then
+            out(key, f:IsShown(), "protected", f.IsProtected and f:IsProtected() or false)
+        end
     end
 end
