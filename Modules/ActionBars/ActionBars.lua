@@ -465,6 +465,11 @@ local function watchPetLayout(frame, def)
     hooksecurefunc(frame, "SetPoint", queue)
     hooksecurefunc(frame, "ClearAllPoints", queue)
     hooksecurefunc(frame, "SetAllPoints", queue)
+    if def.key == "totem" then
+        for _, method in ipairs({"SetPointBase", "ClearAllPointsBase", "SetScaleBase", "SetScale", "SetAllPointsBase"}) do
+            if type(frame[method]) == "function" then hooksecurefunc(frame, method, queue) end
+        end
+    end
 end
 
 local function fontString(state, region, wanted, size, fontKey, preserveFlags)
