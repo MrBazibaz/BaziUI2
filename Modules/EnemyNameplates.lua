@@ -345,7 +345,7 @@ local function updateRangeTicker()
                 if not unit or unit == firstUnit then return end
                 firstUnit = firstUnit or unit
                 rangeCursor = unit
-                if not f.dead then updateRange(f) end
+                if not f.dead and not f.hiddenPet then updateRange(f) end
             end
         end)
     elseif rangeTicker then
@@ -1044,7 +1044,7 @@ function M:Remove(unit)
         local alpha = f.native:GetAlpha()
         if readable(alpha) and alpha == 0 then f.native:SetAlpha(f.nativeAlpha) end
     end
-    f.unit, f.native, f.nativeAlpha, f.db, f.dead = nil, nil, nil, nil, nil
+    f.unit, f.native, f.nativeAlpha, f.db, f.dead, f.hiddenPet = nil, nil, nil, nil, nil, nil
     updateRangeTicker()
 end
 
@@ -1078,8 +1078,12 @@ function M:Update(unit, plate)
     f.unit, f.native, f.db = unit, native, db
     f.dead = dead
     units[unit] = f
-    if f.dead then
+    local player = UnitIsPlayer(unit)
+    local controlled = UnitPlayerControlled and UnitPlayerControlled(unit)
+    f.hiddenPet = readable(player) and player == false and readable(controlled) and controlled == true
+    if f.dead or f.hiddenPet then
         f.cast:Hide()
+        if f.auras then f.auras:SetEnabled(false); f.auras:Hide(); f.auraUnit = nil end
     else
         layout(f)
         updateIdentity(f)
@@ -1118,7 +1122,7 @@ function M:Update(unit, plate)
             end
         end)
     end
-    f:SetShown(not f.dead)
+    f:SetShown(not f.dead and not f.hiddenPet)
 end
 
 function M:Initialize()
@@ -1137,7 +1141,7 @@ function M:Initialize()
     events:SetScript("OnEvent", function(_, event, unit, power)
         if event == "UNIT_POWER_UPDATE" and (unit ~= "player" or power ~= "COMBO_POINTS") then return end
         if event == "UPDATE_SHAPESHIFT_FORM" or event == "COMBO_TARGET_CHANGED" or event == "UNIT_POWER_UPDATE" or event == "PLAYER_TARGET_CHANGED" then
-            for _, f in pairs(units) do if not f.dead and f.db.enemyCombo then updateCombo(f) end end
+            for _, f in pairs(units) do if not f.dead and not f.hiddenPet and f.db.enemyCombo then updateCombo(f) end end
             if event ~= "PLAYER_TARGET_CHANGED" then return end
         end
         local update = updateMarkers
@@ -1147,7 +1151,7 @@ function M:Initialize()
                 C_Timer.After(0, function()
                     questQueued = nil
                     for _, f in pairs(units) do
-                        if not f.dead then updateQuest(f) end
+                        if not f.dead and not f.hiddenPet then updateQuest(f) end
                     end
                 end)
             end
@@ -1161,6 +1165,6 @@ function M:Initialize()
             wipe(spellNames)
             return
         end
-        for _, f in pairs(units) do if not f.dead then update(f) end end
+        for _, f in pairs(units) do if not f.dead and not f.hiddenPet then update(f) end end
     end)
 end
