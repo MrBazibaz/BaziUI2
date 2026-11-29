@@ -1508,7 +1508,17 @@ function M:Refresh()
                 UnregisterStateDriver(f, "visibility")
                 f.moversVisibility = nil
             end
-            f:SetShown(arranging or settings.enabled and (exists or preview))
+            local driver = arranging and "[combat] hide; show"
+                or settings.enabled and ("[@" .. key .. ",exists,group:raid] show; " .. (settings.showSolo and "[group] hide; show" or "hide"))
+                or "hide"
+            if RegisterStateDriver then
+                if f.baziRaidDriver ~= driver or not f.baziRaidDriver then
+                    RegisterStateDriver(f, "visibility", driver)
+                    f.baziRaidDriver = driver
+                end
+            else
+                f:SetShown(arranging or settings.enabled and (exists or preview))
+            end
             f:SetScale(1.15 * (settings.scale or 1))
         end
     end
