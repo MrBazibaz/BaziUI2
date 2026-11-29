@@ -1292,7 +1292,7 @@ local function CreatePlaceholderPage(name, description)
 end
 
 local hudOptions = {
-    {"durability", "Durability"}, {"vehicle", "Leave Vehicle"}, {"buffs", "Buffs"}, {"debuffs", "Debuffs"},
+    {"durability", "Durability"}, {"vehicle", "Leave Vehicle"}, {"instance", "Instance / Dungeon"}, {"buffs", "Buffs"}, {"debuffs", "Debuffs"},
     {"player", "Player Cast"}, {"target", "Target Cast"}, {"breath", "Breath"}, {"fatigue", "Fatigue"},
     {"ammo", "Hunter Ammo"},
 }
@@ -1303,11 +1303,11 @@ local function CreateHUDPage()
     pages.HUD = page
     local menu = CreatePanel(page, -8, 105)
     local views, tabs = {}, {}
-    local auraPreview, castPreview, durabilityPreview, vehiclePreview
+    local auraPreview, castPreview, durabilityPreview, vehiclePreview, instancePreview
     local function refreshLabels()
         for key, view in pairs(views) do
             if view.preview then
-                local state = key == "durability" and durabilityPreview or key == "vehicle" and vehiclePreview or view.auras and auraPreview
+                local state = key == "durability" and durabilityPreview or key == "vehicle" and vehiclePreview or key == "instance" and instancePreview or view.auras and auraPreview
                     or view.cast and castPreview
                 local text = view.ammoPreview and ("Preview: " .. view.ammoPreview)
                     or state and "Stop preview" or view.previewText
@@ -1323,13 +1323,14 @@ local function CreateHUDPage()
         local content = addon.Inventory.Scroll(host, -5, 7)
         local panel = CreatePanel(content, 0, 350)
         CreateSection(panel, titleText, -14)
-        local cfg = addon.HUD.Settings(key)
+        local isInstance = key == "instance"
+        local cfg = isInstance and addon.HUD.InstanceSettings() or addon.HUD.Settings(key)
         local isAura = key == "buffs" or key == "debuffs"
         local isAmmo = key == "ammo"
-        local isCast = index > 4 and not isAmmo
+        local isCast = key == "player" or key == "target" or key == "breath" or key == "fatigue"
         local view = {frame = host, auras = isAura, cast = isCast}
         views[key] = view
-        local apply = isAmmo and addon.HUDAmmo.Refresh or isAura and addon.HUDAuras.Refresh
+        local apply = isInstance and addon.HUD.RefreshInstance or isAmmo and addon.HUDAmmo.Refresh or isAura and addon.HUDAuras.Refresh
             or isCast and addon.CastBars.Refresh or addon.HUD.RefreshNative
 
         local function toggle(label, field, x, y)
@@ -1358,6 +1359,13 @@ local function CreateHUDPage()
                 vehiclePreview = addon.HUD.PreviewVehicle(false)
                 refreshLabels()
             end)
+        elseif isInstance then
+            view.previewText = "Preview instance indicator"
+            previewToggle = function() instancePreview = addon.HUD.PreviewInstance() end
+            host:HookScript("OnHide", function()
+                instancePreview = addon.HUD.PreviewInstance(false)
+                refreshLabels()
+            end)
         elseif isAura then
             view.previewText = "Preview buffs and debuffs"
             previewToggle = function() auraPreview = addon.HUDAuras.TogglePreview() end
@@ -1378,6 +1386,10 @@ local function CreateHUDPage()
             end
             local slider = CreateSlider(panel, label, "", min, max, 1, cfg[setting()] or default, y,
                 function(value)
+                    if isInstance then
+                        local x,y = addon.HUD.InstancePosition()
+                        cfg.x, cfg.y = cfg.x or x, cfg.y or y
+                    end
                     cfg[setting()] = value
                     if field == "fontSize" then addon.Typography.ModuleChanged(isAura and "HUD:Aura" or "HUD:Bar", "size") end
                     apply()
@@ -1419,6 +1431,18 @@ local function CreateHUDPage()
                 refreshX()
                 refreshY()
             end)
+        elseif isInstance then
+            local x,y0 = addon.HUD.InstancePosition()
+            local rx = numeric("X OFFSET FROM CENTER", "x", -2200, 2200, x, true)
+            local ry = numeric("Y OFFSET FROM CENTER", "y", -1400, 1400, y0, true)
+            local reset = addon.Theme:CreateButton(panel, "Reset position", 145, 25)
+            reset:SetPoint("TOPLEFT", 26, y)
+            reset:SetScript("OnClick", function()
+                cfg.x, cfg.y = nil, nil
+                apply()
+                rx(); ry()
+            end)
+            y = y - 34
         else
             numeric("X OFFSET FROM CENTER", "x", -2200, 2200, 0, true)
             numeric("Y OFFSET FROM CENTER", "y", -1400, 1400, 0, true)
