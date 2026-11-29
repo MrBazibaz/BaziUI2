@@ -459,7 +459,9 @@ local npcTitles = {}
 local npcScanTooltip
 local function NPCSubtitle(unit)
     local guid = UnitGUID and UnitGUID(unit)
-    if not guid then return nil end
+    -- Forever can return a protected GUID even for a visible nameplate.
+    if (issecretvalue and issecretvalue(guid)) or (canaccessvalue and not canaccessvalue(guid)) then return nil end
+    if type(guid) ~= "string" or guid == "" then return nil end
     -- Try the unit's tooltip data directly when its nameplate appears.
     -- This does not depend on mouseover and does not touch Blizzard plates.
     if not npcTitles[guid] and C_TooltipInfo and C_TooltipInfo.GetUnit then
