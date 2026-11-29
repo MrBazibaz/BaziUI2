@@ -318,10 +318,19 @@ local difficultyColors = {
     {r=1,g=1,b=0}, {r=64/255,g=192/255,b=64/255},
     {r=0.5,g=0.5,b=0.5},
 }
-local function predictedDifficulty(category, name)
-    if ns.IsSecret(name) or type(name) ~= "string" then return end
-    local thresholds = gatheringThresholds[category]
-    local limits = thresholds and thresholds[name:lower()]
+local function predictedDifficulty(category, name, unit)
+    local limits
+    if category == "skin" then
+        local level = safe(UnitLevel, unit)
+        if ns.IsSecret(level) or type(level) ~= "number" or level < 1 then return end
+        -- Provisional Classic skinning formula; verify color transitions in Forever.
+        local required = level <= 10 and 1 or (level <= 20 and (level - 10) * 10 or level * 5)
+        limits = {required, required + 25, required + 50, required + 100}
+    else
+        if ns.IsSecret(name) or type(name) ~= "string" then return end
+        local thresholds = gatheringThresholds[category]
+        limits = thresholds and thresholds[name:lower()]
+    end
     if not limits then return end
     local _, skill = G:GetGatheringSkill(category)
     if not skill then return end
@@ -348,7 +357,7 @@ local function readDifficulty(unit, category, name)
     if name and not ns.IsSecret(title) and title == name then
         color = difficultyFromLines(lines, profession, category)
     end
-    return color or predictedDifficulty(category, name) or neutralNameColor
+    return color or predictedDifficulty(category, name, unit) or neutralNameColor
 end
 
 local function unitPosition(unit)
