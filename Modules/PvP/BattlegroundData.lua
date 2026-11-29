@@ -67,3 +67,36 @@ function P.GetFlagCarriers()
     inspect("focus")
     return carriers
 end
+
+-- Read-only diagnostic for Forever's battleground unit exposure.
+SLASH_BAZIPVPDEBUG1 = "/bazipvpdebug"
+SlashCmdList.BAZIPVPDEBUG = function()
+    local function out(...)
+        print("Bazi PvP:", ...)
+    end
+    local context = P.GetContext()
+    out("Map", context and context.name or "outside PvP")
+    out("UnitPvpClassification", type(UnitPvpClassification))
+    local enum = Enum and Enum.PvPUnitClassification
+    if enum then
+        for key, value in pairs(enum) do out(key, value) end
+    end
+    local function inspect(unit)
+        if not call(UnitExists, unit) then return end
+        local name = call(UnitName, unit)
+        local faction = call(UnitFactionGroup, unit)
+        local classification = call(UnitPvpClassification, unit)
+        if classification ~= nil or unit:match("^arena") then
+            out(unit, name or "?", faction or "?", classification or "?")
+        end
+    end
+    for i=1,40 do inspect("raid"..i) end
+    for i=1,5 do inspect("arena"..i) end
+    inspect("player")
+    inspect("target")
+    inspect("focus")
+    for _, key in ipairs({"ArenaEnemyFrames","CompactArenaFrame","WorldStateAlwaysUpFrame","UIWidgetTopCenterContainerFrame"}) do
+        local f = _G[key]
+        if f and f.IsShown then out(key, f:IsShown()) end
+    end
+end
