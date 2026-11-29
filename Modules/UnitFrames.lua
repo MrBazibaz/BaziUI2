@@ -129,7 +129,16 @@ local function ensureAuraLibrary()
     auraAvailable = true
     return true
 end
-local function styleAuraText(text, opt, field, fallback)
+-- Aura regions can become forbidden in PvP even outside combat.
+local function auraRegionAccessible(region)
+    if not region then return false end
+    if region.IsForbidden then
+        local ok, forbidden = pcall(region.IsForbidden, region)
+        if not ok or (issecretvalue and issecretvalue(forbidden)) or forbidden then return false end
+    end
+    return true
+end
+local function applyAuraTextStyle(text, opt, field, fallback)
     local size = math.max(0, math.min(24, tonumber(opt[field]) or fallback))
     if size == 0 then text:SetAlpha(0); return end
     text:SetAlpha(1)
@@ -137,9 +146,14 @@ local function styleAuraText(text, opt, field, fallback)
     text:SetFont(font, size, "OUTLINE")
     text:SetTextColor(1, 0.94, 0.72, 1)
 end
+local function styleAuraText(text, opt, field, fallback)
+    if not auraRegionAccessible(text) then return end
+    -- The native aura container may revoke access between refreshes.
+    pcall(applyAuraTextStyle, text, opt, field, fallback)
+end
 -- Format Blizzard's already-rendered duration text, not protected aura data.
 -- If the client returns an inaccessible value, leave the native text visible.
-local function updateSplitDuration(texts, opt)
+local function applySplitDuration(texts, opt)
     local source = texts.duration
     if texts.kind == "buffs" then
         source:SetAlpha(0)
@@ -176,6 +190,11 @@ local function updateSplitDuration(texts, opt)
         texts.number:ClearAllPoints()
         texts.number:SetPoint("CENTER", texts.button, "CENTER", 0, 4)
     end
+end
+local function updateSplitDuration(texts, opt)
+    if not auraRegionAccessible(texts.button) or not auraRegionAccessible(texts.duration)
+        or not auraRegionAccessible(texts.number) or not auraRegionAccessible(texts.unit) then return end
+    pcall(applySplitDuration, texts, opt)
 end
 local function addAuraBorder(parent)
     -- Thin inset frame, using the built-in nine-slice tooltip border.
