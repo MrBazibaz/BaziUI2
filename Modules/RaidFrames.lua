@@ -1106,6 +1106,24 @@ local function create(key, spec)
     local border = CreateFrame("Frame", nil, f, "BackdropTemplate")
     border:SetAllPoints(bg)
     f.barBorder = border
+    local selection = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    selection:SetAllPoints(border)
+    selection:SetFrameLevel(border:GetFrameLevel()+3)
+    selection:EnableMouse(false)
+    selection:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1.5})
+    selection:SetBackdropBorderColor(1,.85,.35,1)
+    selection:Hide()
+    f.baziTargetHighlight = selection
+    local function refreshSelection()
+        local ok, selected = pcall(UnitIsUnit, f.unit, "target")
+        if not ok or (issecretvalue and issecretvalue(selected)) then
+            selection:Hide()
+            return
+        end
+        selection:SetShown(selected == true)
+    end
+    f.RefreshTargetHighlight = refreshSelection
+    f:HookScript("OnShow", refreshSelection)
     BaziUI.Theme:AddDropShadow("UnitFrames", f, border)
     border:SetFrameLevel(f:GetFrameLevel() + 5)
     border:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", edgeSize=12})
@@ -1292,6 +1310,9 @@ local function create(key, spec)
         if self:IsShown() then updateHealthColor(self) end
     end)
     f:SetScript("OnEvent", function(self, event, unit)
+        if event == "PLAYER_TARGET_CHANGED" or event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
+            self.RefreshTargetHighlight()
+        end
         if event == "UNIT_HEAL_PREDICTION" then
             if unit == self.unit then addon.UnitFrames.RefreshIncomingHealing(self, unitSettings(cfg() or {}, self.unit)) end
             return
