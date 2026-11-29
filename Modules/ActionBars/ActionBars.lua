@@ -391,6 +391,21 @@ local function applyLayout(frame, settings, enabled, def)
     local setPoint = nativeAnchor and frame.SetPointBase or frame.SetPoint
     local clearPoints = nativeAnchor and frame.ClearAllPointsBase or frame.ClearAllPoints
     local setScale = nativeAnchor and frame.SetScaleBase or frame.SetScale
+    -- The legacy multicast bar participates in Blizzard's automatic frame
+    -- positioning. Opt it out before combat rather than fighting protected
+    -- anchor changes after they happen. Restore the original flag on disable.
+    if frame == _G.MultiCastActionBarFrame then
+        if enabled then
+            if not state.totemPositionManaged then
+                state.totemPositionManaged = true
+                state.originalIgnorePositionManager = frame.ignoreFramePositionManager
+            end
+            frame.ignoreFramePositionManager = true
+        elseif state.totemPositionManaged then
+            frame.ignoreFramePositionManager = state.originalIgnorePositionManager
+            state.totemPositionManaged, state.originalIgnorePositionManager = nil, nil
+        end
+    end
     setVisible(frame, state, settings.visible)
     -- The pet bar's container can span several rows of empty world space.
     -- Its individual secure buttons keep their own mouse input.
