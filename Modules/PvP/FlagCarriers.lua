@@ -1,0 +1,113 @@
+local addon = BaziUI
+local P = addon.PvP
+local M = {}
+P.FlagCarriers = M
+local frames = {}
+local preview = false
+
+local function settings()
+    local profile = addon.db and addon.db.profile
+    if not profile then return end
+    profile.pvp = profile.pvp or {}
+    profile.pvp.flagCarriers = profile.pvp.flagCarriers or {enabled = false}
+    local cfg = profile.pvp.flagCarriers
+    for _, faction in ipairs({"Alliance", "Horde"}) do
+        cfg[faction] = cfg[faction] or {x = faction == "Alliance" and -120 or 120, y = 200,
+            barWidth = 160, hpHeight = 24, powerHeight = 9, portraitSize = 48,
+            portraitSide = faction == "Alliance" and "LEFT" or "RIGHT"}
+    end
+    return cfg
+end
+M.Settings = settings
+
+local function create(faction)
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:Hide()
+    f:EnableMouse(false)
+    local border = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    border:SetAllPoints()
+    border:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", edgeSize=12})
+    border:SetBackdropBorderColor(.90,.72,.42,1)
+    border:SetFrameLevel(f:GetFrameLevel()+5)
+    f.border = border
+    for _, key in ipairs({"health","power"}) do
+        local bar = CreateFrame("StatusBar", nil, f)
+        bar:SetStatusBarTexture("Interface\\AddOns\\BaziUI\\Assets\\Bars\\BaziGradientRight.tga")
+        local bg = bar:CreateTexture(nil,"BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(.085,.065,.045,1)
+        f[key] = bar
+    end
+    f.name = f.health:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    f.name:SetPoint("CENTER")
+    f.badge = f:CreateTexture(nil,"OVERLAY")
+    f.badge:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. faction)
+    f.flag = f:CreateTexture(nil,"OVERLAY")
+    f.flag:SetSize(20,20)
+    f.flag:SetPoint("BOTTOM",f.badge,"TOP",0,-4)
+    frames[faction] = f
+    return f
+end
+
+local function layout(f, own)
+    local w,h,p = own.barWidth or 160, own.hpHeight or 24, own.powerHeight or 9
+    local size = own.portraitSize or 48
+    f:SetSize(w+8,h+p+9)
+    f:ClearAllPoints()
+    f:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
+    f.health:ClearAllPoints()
+    f.health:SetPoint("TOPLEFT",4,-4)
+    f.health:SetSize(w,h)
+    f.power:ClearAllPoints()
+    f.power:SetPoint("TOPLEFT",f.health,"BOTTOMLEFT",0,-1)
+    f.power:SetSize(w,p)
+    f.badge:SetSize(size,size)
+    f.badge:ClearAllPoints()
+    local left = own.portraitSide ~= "RIGHT"
+    f.badge:SetPoint(left and "RIGHT" or "LEFT",f,left and "LEFT" or "RIGHT",left and 5 or -5,0)
+end
+
+function M:Refresh()
+    local cfg = settings()
+    if not cfg then return end
+    local carriers = cfg.enabled and P.GetFlagCarriers() or {}
+    for _, faction in ipairs({"Alliance","Horde"}) do
+        local f = frames[faction]
+        if not f then f = create(faction) end
+        layout(f,cfg[faction])
+        local carrier = carriers[faction]
+        if preview or carrier then
+            local unit = not preview and carrier.unit
+            f.name:SetText(unit and UnitName(unit) or faction.." Carrier")
+            f.health:SetMinMaxValues(0,unit and UnitHealthMax(unit) or 100)
+            f.health:SetValue(unit and UnitHealth(unit) or 80)
+            f.power:SetMinMaxValues(0,unit and UnitPowerMax(unit) or 100)
+            f.power:SetValue(unit and UnitPower(unit) or 65)
+            local class
+            if unit then _,class = UnitClass(unit) end
+            if issecretvalue and issecretvalue(class) then class = nil end
+            local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or "WARRIOR"]
+            f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
+            f.power:SetStatusBarColor(.15,.35,.65)
+            local flag = preview and (faction == "Alliance" and "Horde" or "Alliance") or carrier.flagClassification
+            f.flag:SetTexture(flag == "Neutral" and "Interface\\Icons\\INV_BannerPVP_03" or
+                "Interface\\Icons\\INV_BannerPVP_0"..(flag == "Alliance" and "1" or "2"))
+            f:Show()
+        else f:Hide() end
+    end
+end
+
+function M:SetPreview(value)
+    preview = value == true
+    self:Refresh()
+end
+
+-- Opt-in foundation: no native suppression or secure targeting until verified.
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_LOGIN")
+events:SetScript("OnEvent",function()
+    C_Timer.NewTicker(.5,function()
+        local cfg = settings()
+        if preview or (cfg and cfg.enabled) then M:Refresh() end
+    end)
+end)
