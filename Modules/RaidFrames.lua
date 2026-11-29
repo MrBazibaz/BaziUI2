@@ -1410,9 +1410,47 @@ local function updateSample(f,index)
     end
     -- No miniature role overlay: Show Role controls the portrait itself.
 end
+local nativeRaidNames = {"CompactRaidFrameContainer", "CompactRaidFrameManager"}
+local nativeRaidState = {}
+local function syncNativeRaid(hide, combat)
+    for _, name in ipairs(nativeRaidNames) do
+        local frame = _G[name]
+        if frame and (not frame.IsForbidden or not frame:IsForbidden()) then
+            local state = nativeRaidState[frame]
+            if not state then
+                state = {}
+                nativeRaidState[frame] = state
+                frame:HookScript("OnShow", function(self)
+                    if state.hidden then self:SetAlpha(0) end
+                end)
+            end
+            if hide then
+                if not state.hidden then state.alpha = frame:GetAlpha() end
+                state.hidden = true
+                frame:SetAlpha(0)
+                if not combat and state.mouse == nil then
+                    state.mouse = frame:IsMouseEnabled()
+                    frame:EnableMouse(false)
+                end
+            else
+                if state.hidden then frame:SetAlpha(state.alpha or 1) end
+                state.hidden, state.alpha = nil, nil
+                if not combat and state.mouse ~= nil then
+                    frame:EnableMouse(state.mouse)
+                    state.mouse = nil
+                end
+            end
+        end
+    end
+end
+
+
 function M:Refresh()
     local settings=cfg()
-    if not settings or (InCombatLockdown and InCombatLockdown()) then return end
+    if not settings then return end
+    local combat = InCombatLockdown and InCombatLockdown()
+    syncNativeRaid(settings.enabled and IsInRaid(), combat)
+    if combat then return end
     local arranging = addon.Movers and addon.Movers.IsActive()
     for i=1,40 do
         local key="raid"..i
