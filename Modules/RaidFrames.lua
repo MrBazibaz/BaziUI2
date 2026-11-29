@@ -803,7 +803,7 @@ local function update(f)
     SetPortraitTexture(f.portrait, f.unit, true)
     f.portrait:SetTexCoord(own.flipPortrait and 1 or 0, own.flipPortrait and 0 or 1, 0, 1)
     f.model:Hide()
-    f.portrait:Show()
+    f.portrait:Hide()
     if f.level then BaziUI.SetUnitDifficulty(f.level, f.unit) end
     updateHealthColor(f)
     local kind = UnitPowerType(f.unit)
@@ -1355,18 +1355,9 @@ local function showRaidRolePortrait(f,role)
     return true
 end
 updateRaidRolePortrait = function(f)
-    if not f or not UnitExists(f.unit) then return end
-    local own=unitSettings(cfg() or {},f.unit)
-    if own.showRole==false or own.rolePortrait==false then
-        if f.roleArt then f.roleArt:Hide() end
-        f.portrait:Show()
-        return
-    end
-    local role=type(UnitGroupRolesAssigned)=="function" and UnitGroupRolesAssigned(f.unit)
-    if issecretvalue and issecretvalue(role) then return end
-    if not showRaidRolePortrait(f,role) then
-        if f.roleArt then f.roleArt:Hide() end
-        f.portrait:Show()
+    if not f then return end
+    for _, key in ipairs({"portrait","portraitBack","rim","model","roleArt","levelDisc","level","classIcon","pvpIcon","leaderIcon","roleIcon","happinessIcon"}) do
+        if f[key] then f[key]:Hide() end
     end
 end
 local function updateSample(f,index)
