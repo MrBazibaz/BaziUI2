@@ -188,6 +188,18 @@ local function create(faction)
         f.debuffs[i] = makeAura(i,3)
         f.buffs[i] = makeAura(i,25)
     end
+    -- Separate protected button: never anchor it to the live display.
+    -- It is available only outside combat; the secure state driver hides
+    -- it on combat entry without insecure attribute changes.
+    local target = CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate,SecureHandlerStateTemplate")
+    target:RegisterForClicks("AnyUp","AnyDown")
+    target:SetAttribute("type","target")
+    target:SetAttribute("_onstate-combat","if newstate == 'combat' then self:Hide() end")
+    target:Hide()
+    if RegisterStateDriver then
+        RegisterStateDriver(target,"combat","[combat] combat; peace")
+        f.targetButton = target
+    end
     frames[faction] = f
     return f
 end
@@ -278,7 +290,27 @@ function M:Refresh()
             f.leader:SetShown(own.showLeader ~= false and (showingPreview or read(UnitIsGroupLeader,unit) == true))
             updateExtras(f,unit,own,showingPreview)
             f:Show()
+            if f.targetButton and not InCombatLockdown() then
+                local button = f.targetButton
+                local guid = unit and read(UnitGUID,unit)
+                if guid and not showingPreview and not (addon.Movers and addon.Movers.IsActive()) then
+                    button:ClearAllPoints()
+                    button:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
+                    button:SetSize(f:GetWidth(),f:GetHeight())
+                    button:SetFrameStrata(f:GetFrameStrata())
+                    button:SetFrameLevel(f:GetFrameLevel()+20)
+                    button:SetAttribute("unit",unit)
+                    button:Show()
+                else
+                    button:Hide()
+                    button:SetAttribute("unit",nil)
+                end
+            end
         else
+            if f.targetButton and not InCombatLockdown() then
+                f.targetButton:Hide()
+                f.targetButton:SetAttribute("unit",nil)
+            end
             f.carrierGUID, f.carrierUnit = nil, nil
             f:Hide()
         end
@@ -303,6 +335,6 @@ events:SetScript("OnEvent",function()
     M:Refresh()
     C_Timer.NewTicker(.5,function()
         local cfg = settings()
-        if preview or movePreview or (cfg and cfg.enabled) then M:Refresh() end
+        if preview or movePreview or (cfg and cfg.enabled) or (frames.Alliance and frames.Alliance:IsShown()) or (frames.Horde and frames.Horde:IsShown()) then M:Refresh() end
     end)
 end)
