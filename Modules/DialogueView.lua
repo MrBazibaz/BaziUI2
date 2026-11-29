@@ -188,6 +188,34 @@ local function refreshControls(view, page)
     ready(controls.report, api ~= nil)
 end
 
+-- Spoken exposes its native gossip mute button through VoiceOver. Keep
+-- its own visibility and click handler as the source of truth.
+local gossipMuteNative, gossipMuteAlpha, gossipMuteMouse
+local function syncGossipMute()
+    local api = _G.VoiceOver
+    local source = api and api.DialogPlayButton and api.DialogPlayButton.muteButton
+    local control = main and main.gossipMute
+    local active = control and main:IsShown() and current and current.native
+        and source and source:IsShown() and not (source.IsForbidden and source:IsForbidden())
+    if gossipMuteNative and (not active or gossipMuteNative ~= source) then
+        gossipMuteNative:SetAlpha(gossipMuteAlpha)
+        gossipMuteNative:EnableMouse(gossipMuteMouse)
+        gossipMuteNative = nil
+    end
+    if not control then return end
+    if active then
+        if not gossipMuteNative then
+            gossipMuteNative, gossipMuteAlpha, gossipMuteMouse = source, source:GetAlpha(), source:IsMouseEnabled()
+        end
+        if source:GetAlpha() ~= 0 then source:SetAlpha(0) end
+        if source:IsMouseEnabled() then source:EnableMouse(false) end
+        control.slash:SetShown(source.muted == true)
+        control:Show()
+    else
+        control:Hide()
+    end
+end
+
 local function makeMain()
     if main then return main end
     local view = shell(555, 515, "FULLSCREEN_DIALOG")
@@ -198,6 +226,32 @@ local function makeMain()
     controlIcon(view.close, "Cross")
     view.close:SetPoint("TOPRIGHT", -13, -7)
     view.controls = playerControls(view, function() return current end)
+    local mute = button(view, "", 28, 28, function()
+        if gossipMuteNative and gossipMuteNative:IsShown() then
+            gossipMuteNative:Click()
+            syncGossipMute()
+        end
+    end)
+    mute:SetPoint("RIGHT", view.controls.first, "LEFT", -7, 0)
+    mute.icon = mute:CreateTexture(nil, "OVERLAY")
+    mute.icon:SetSize(15, 15)
+    mute.icon:SetPoint("CENTER")
+    mute.icon:SetTexture("Interface\\COMMON\\VOICECHAT-SPEAKER")
+    mute.icon:SetVertexColor(1, 0.83, 0.56)
+    mute.slash = mute:CreateTexture(nil, "OVERLAY", nil, 2)
+    mute.slash:SetColorTexture(1, 0.35, 0.28, 1)
+    mute.slash:SetSize(19, 2)
+    mute.slash:SetPoint("CENTER")
+    mute.slash:SetRotation(math.pi / 4)
+    mute:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(gossipMuteNative and gossipMuteNative.muted and "Unmute this NPC's gossip" or "Mute this NPC's gossip")
+        GameTooltip:Show()
+    end)
+    mute:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    mute:Hide()
+    view.gossipMute = mute
+    view:HookScript("OnHide", syncGossipMute)
     view.portrait = view:CreateTexture(nil, "ARTWORK")
     view.portrait:SetSize(54, 54)
     view.portrait:SetPoint("TOPLEFT", 24, -53)
@@ -737,6 +791,7 @@ function dialogue.Refresh()
         if main then main:Hide() end
     end
     if reader then style(reader, cfg) end
+    syncGossipMute()
 end
 
 local function npcTransition()
@@ -933,6 +988,7 @@ events:SetScript("OnUpdate", function(_, delta)
     elapsed = (elapsed or 0) + delta
     if elapsed < 0.06 then return end
     elapsed = 0
+    syncGossipMute()
     local playing
     if current and current.native and not shown(current.native) then dialogue.Refresh() end
     if main and main:IsShown() and current then
