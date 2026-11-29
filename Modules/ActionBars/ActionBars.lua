@@ -456,9 +456,9 @@ local function watchPetLayout(frame, def)
         C_Timer.After(0, function()
             state.petLayoutQueued = nil
             local db = M:Settings()
-            if not db.enabled or not db.bars.pet.visible then return end
+            if not db.enabled or not db.bars[def.key].visible then return end
             if locked() then pendingLayout = true; return end
-            applyLayout(frame, db.bars.pet, true, def)
+            applyLayout(frame, db.bars[def.key], true, def)
         end)
     end
     frame:HookScript("OnShow", queue)
@@ -1197,7 +1197,7 @@ function M:Apply()
             else
                 enableNativeBar(def, settings)
                 applyLayout(frame, settings, true, def)
-                if def.key == "pet" then watchPetLayout(frame, def) end
+                if (def.key == "pet" or def.key == "totem") then watchPetLayout(frame, def) end
                 if def.key == "pet" or def.key == "stance" or def.key == "possess" then
                     self:SuppressEditSelection(frame, function() return self:Settings().enabled end)
                 end
