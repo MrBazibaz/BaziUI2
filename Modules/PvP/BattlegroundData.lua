@@ -74,7 +74,11 @@ function P.GetFlagCarriers()
             local unit = "arena" .. i
             -- UnitIsPlayer can be protected during combat or death.
             -- WSG arena tokens have been observed to expose flag carriers.
-            if call(UnitExists, unit) and call(UnitIsPlayer, unit) ~= false then
+            local native = _G["ArenaEnemyMatchFrame"..i]
+            local nativeShown = native and call(native.IsShown, native) == true
+            -- Forever may withhold UnitExists while the native match frame
+            -- still exposes the carrier's identity.
+            if nativeShown or (call(UnitExists, unit) and call(UnitIsPlayer, unit) ~= false) then
                 local faction = call(UnitFactionGroup, unit)
                 if (faction == "Alliance" or faction == "Horde") and not carriers[faction] then
                     carriers[faction] = {unit = unit, faction = faction,
