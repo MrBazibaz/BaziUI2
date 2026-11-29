@@ -850,7 +850,7 @@ function inventory.RefreshBags(rebuildMerchantLayout, prepareHidden)
                 button:SetAttribute("item2", itemSlot)
                 button:SetAttribute("bagItem", itemSlot)
                 local combatItem = itemSlot and (item.class == 0 or item.class == 2) and item.itemID and mode == "bags" and not merchant
-                button:SetAttribute("combatItem", combatItem and ("item:" .. item.itemID) or nil)
+                button:SetAttribute("combatItem", combatItem and (item.class == 2 and itemSlot or ("item:" .. item.itemID)) or nil)
                 button:SetAlpha(dim and 0.32 or 1)
                 button:ClearAllPoints()
                 button:SetSize(size, size)
