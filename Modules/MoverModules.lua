@@ -284,6 +284,7 @@ refreshInstance = function()
             if atlas then art:SetAtlas(atlas) else art:SetTexture(source:GetTexture()); art:SetTexCoord(source:GetTexCoord()) end
         else
             art:SetTexture("Interface\\LFGFrame\\LFG-Eye")
+            art:SetTexCoord(0, 0.125, 0, 0.25)
         end
     end
     if instancePreview then
