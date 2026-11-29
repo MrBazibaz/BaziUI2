@@ -14,9 +14,13 @@ local function settings()
     profile.pvp.flagCarriers = profile.pvp.flagCarriers or {enabled = false}
     local cfg = profile.pvp.flagCarriers
     for _, faction in ipairs({"Alliance", "Horde"}) do
-        cfg[faction] = cfg[faction] or {x = faction == "Alliance" and -120 or 120, y = 200,
+        local defaults = {x = faction == "Alliance" and -120 or 120, y = 200,
             barWidth = 160, hpHeight = 24, powerHeight = 9, portraitSize = 48,
             portraitSide = faction == "Alliance" and "LEFT" or "RIGHT"}
+        if type(cfg[faction]) ~= "table" then cfg[faction] = {} end
+        for key,value in pairs(defaults) do
+            if cfg[faction][key] == nil then cfg[faction][key] = value end
+        end
     end
     return cfg
 end
@@ -225,7 +229,7 @@ local function layout(f, own)
     local w,h,p = own.barWidth or 160, own.hpHeight or 24, own.powerHeight or 9
     local size = own.portraitSize or 48
     f:SetSize(w+8,h+p+9)
-    if not (addon.Movers and addon.Movers.IsDragging(f)) then
+    if not (addon.Movers and addon.Movers.IsDragging and addon.Movers.IsDragging(f)) then
         f:ClearAllPoints()
         f:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
     end
@@ -298,7 +302,10 @@ function M:Refresh()
             f.health:SetAlpha((showingPreview or (hpMax and hp)) and 1 or .35)
             f.power:SetAlpha((showingPreview or (powerMax and power)) and 1 or .35)
             local class
-            if unit then local localized; localized,class = UnitClass(unit) end
+            if unit and type(UnitClass) == "function" then
+                local ok, localized, token = pcall(UnitClass,unit)
+                if ok then class = token end
+            end
             if issecretvalue and issecretvalue(class) then class = nil end
             local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or "WARRIOR"]
             f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
@@ -322,7 +329,7 @@ function M:Refresh()
             if f.targetButton and not InCombatLockdown() then
                 local button = f.targetButton
                 local guid = unit and read(UnitGUID,unit)
-                if guid and not showingPreview and not movePreview and not (addon.Movers and addon.Movers.IsActive and addon.Movers.IsActive()) then
+                if guid and unit ~= "target" and unit ~= "focus" and not showingPreview and not movePreview and not (addon.Movers and addon.Movers.IsActive and addon.Movers.IsActive()) then
                     button:ClearAllPoints()
                     button:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
                     button:SetSize(f:GetWidth(),f:GetHeight())
