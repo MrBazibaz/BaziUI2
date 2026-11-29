@@ -1957,28 +1957,27 @@ local function CreateUnitFramesPage()
                     CreateSlider(panel,def[1],"",def[3],def[4],1,own[field],y,function(v) own[field]=v; module:Refresh() end)
                     y=y-65
                 end
-                check("Show aura countdown numbers",y,own.showAuraTimers ~= false,function(v) own.showAuraTimers=v; module:Refresh() end)
+                CreateSection(panel,"CASTBAR",y)
+                y=y-35
+                check("Show Castbar",y,own.showCastbar ~= false and own.showPartyCast ~= false,function(v)
+                    own.showCastbar=v; own.showPartyCast=v; module:Refresh()
+                end)
                 y=y-40
-                for _, group in ipairs({
-                    {"Buffs","showBuffs","buff",18,25},
-                    {"Debuffs","showDebuffs","debuff",18,3},
-                    {"Castbar","showCastbar","cast",14,-3},
+                for _, def in ipairs({
+                    {"Castbar width","partyCastWidth",40,400,own.barWidth or 160},
+                    {"Castbar height","castHeight",4,64,own.partyCastHeight or 13},
+                    {"Castbar X","castX",-300,300,own.partyCastX or 0},
+                    {"Castbar Y","castY",-300,300,own.partyCastY or 0},
+                    {"Castbar gap","partyCastGap",0,50,5},
+                    {"Cast text X","partyCastTextX",-300,300,0},
+                    {"Cast text Y","partyCastTextY",-300,300,0},
+                    {"Cast text size","partyCastFontSize",0,24,10},
                 }) do
-                    CreateSection(panel,group[1],y)
-                    y=y-35
-                    local field=group[2]
-                    check("Show "..group[1],y,own[field] ~= false,function(v) own[field]=v; module:Refresh() end)
-                    y=y-40
-                    local prefix=group[3]
-                    for _, def in ipairs({
-                        {prefix=="cast" and "Height" or "Icon size",prefix=="cast" and "Height" or "Size",8,64,group[4]},
-                        {"Horizontal offset","X",-300,300,0},
-                        {"Vertical offset","Y",-300,300,prefix=="cast" and 0 or group[5]},
-                    }) do
-                        local key=prefix..def[2]
-                        CreateSlider(panel,def[1],"",def[3],def[4],1,own[key] or def[5],y,function(v) own[key]=v; module:Refresh() end)
-                        y=y-65
-                    end
+                    local key=def[2]
+                    CreateSlider(panel,def[1],"",def[3],def[4],1,own[key] or def[5],y,function(v)
+                        own[key]=v; module:Refresh()
+                    end)
+                    y=y-65
                 end
             end
             panel:SetHeight(-y+30)
