@@ -6757,6 +6757,8 @@ function addon.Options:Create()
                     CreateSlider(panel,def[1],"",def[3],def[4],1,own[field],y,function(v) own[field]=v; module:Refresh() end)
                     y=y-65
                 end
+                check("Show aura countdown numbers",y,own.showAuraTimers ~= false,function(v) own.showAuraTimers=v; module:Refresh() end)
+                y=y-40
                 for _, group in ipairs({
                     {"Buffs","showBuffs","buff",18,25},
                     {"Debuffs","showDebuffs","debuff",18,3},
