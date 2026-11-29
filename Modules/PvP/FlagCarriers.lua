@@ -59,8 +59,16 @@ local function updateExtras(f, unit, own, simulated)
                     local duration = simulated and 30 or aura and aura.duration
                     local expires = simulated and f.previewExpires or aura and aura.expirationTime
                     if not (issecretvalue and (issecretvalue(duration) or issecretvalue(expires))) and type(duration)=="number" and type(expires)=="number" and duration>0 and expires>GetTime() then
-                        icon.cooldown:SetCooldown(expires-duration,duration)
-                    else icon.cooldown:Clear() end
+                        if icon.expires ~= expires or icon.duration ~= duration then
+                            icon.cooldown:SetCooldown(expires-duration,duration)
+                        end
+                        icon.expires, icon.duration = expires, duration
+                    else
+                        icon.cooldown:Clear()
+                        icon.expires, icon.duration = nil, nil
+                        icon.timer:SetText("")
+                    end
+                    icon.showTimer = own.showAuraTimers ~= false
                     icon:Show()
                 end
             end
@@ -154,6 +162,25 @@ local function create(faction)
         icon.texture:SetAllPoints()
         icon.cooldown = CreateFrame("Cooldown",nil,icon,"CooldownFrameTemplate")
         icon.cooldown:SetAllPoints()
+        if icon.cooldown.SetHideCountdownNumbers then icon.cooldown:SetHideCountdownNumbers(true) end
+        local overlay = CreateFrame("Frame",nil,icon)
+        overlay:SetAllPoints()
+        overlay:SetFrameLevel(icon.cooldown:GetFrameLevel()+1)
+        icon.timer = overlay:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+        icon.timer:SetPoint("CENTER")
+        icon:SetScript("OnUpdate",function(self,elapsed)
+            self.elapsed = (self.elapsed or 0)+elapsed
+            if self.elapsed < .1 then return end
+            self.elapsed = 0
+            local remaining = self.expires and self.expires-GetTime() or 0
+            if not self.showTimer or remaining <= 0 then self.timer:SetText("")
+            elseif remaining >= 60 then self.timer:SetText(math.ceil(remaining/60).."m")
+            else self.timer:SetText(tostring(math.ceil(remaining))) end
+        end)
+        icon:SetScript("OnHide",function(self)
+            self.expires,self.duration=nil,nil
+            self.timer:SetText("")
+        end)
         icon:Hide()
         return icon
     end
