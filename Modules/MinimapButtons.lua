@@ -177,8 +177,20 @@ local function isAddonButton(child)
         or name:find("^QueueStatus") or name:find("^AddonCompartment")
         or name:find("^Quest") or name:find("^HandyNotes")
         or name:find("^Gather") or name:find("^HereBeDragons") then return false end
-    return name:find("^LibDBIcon") or name:find("MinimapButton")
-        or name:find("MiniMapButton") or name:find("MinimapIcon")
+    local lower = name:lower()
+    if lower:find("^libdbicon") or lower:find("minimapbutton", 1, true)
+        or lower:find("minimapicon", 1, true) or lower:find("minimap", 1, true) and lower:find("launcher", 1, true) then
+        return true
+    end
+    -- Some addons use names such as MyAddonMinimap or MinimapMyAddon.
+    -- Require addon-style icon and border artwork for these ambiguous names.
+    if lower:find("minimap", 1, true) and not lower:find("^minimap")
+        and not lower:find("pin", 1, true) then
+        local icon = child.icon or child.Icon or child.IconTexture
+        local border = child.border or child.Border or child.Overlay
+        return icon and border and true or false
+    end
+    return false
 end
 local function refreshAddonButtons()
     local cfg = db()
@@ -199,6 +211,7 @@ local function refreshAddonButtons()
     scan(_G.MinimapBackdrop)
     scan(cluster)
     scan(cluster and cluster.MinimapContainer)
+    scan(holder)
     local icons = LibStub and LibStub("LibDBIcon-1.0", true)
     if icons and icons.GetButtonList and icons.GetMinimapButton then
         for _, name in ipairs(icons:GetButtonList()) do
@@ -210,8 +223,9 @@ local function refreshAddonButtons()
     for child in pairs(managed) do
         if not (child.IsForbidden and child:IsForbidden()) then
             if not inCombat then
-                if child:GetParent() ~= holder then child:SetParent(holder) end
-                setLayer(child, holder:GetFrameStrata(), holder:GetFrameLevel() + 1)
+                if not (child.IsProtected and child:IsProtected()) then
+                    setLayer(child, holder:GetFrameStrata(), holder:GetFrameLevel() + 1)
+                end
             end
             if not (inCombat and child.IsProtected and child:IsProtected()) then
                 child:SetAlpha((not cfg.hideAddonButtons or hover) and 1 or 0)
