@@ -26,20 +26,33 @@ local function settings()
 end
 M.Settings = settings
 
+local function clone(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for k,v in pairs(value) do copy[k] = clone(v) end
+    return copy
+end
+
 function M:CopyPartyLayout(faction, index)
     local cfg = settings()
     local group = addon.db.profile.unitframes and addon.db.profile.unitframes.groups
     group = group and group.party
     if not cfg or not cfg[faction] or not group then return end
     local source = group.members and (group.members[index] or group.members["party"..index])
-    source = source or {}
+    if not source then return end
     local own = cfg[faction]
-    for _, key in ipairs({"barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection","showRaidMarker","showLeader"}) do
-        local value = source[key]
-        if value == nil then value = group[key] end
-        if value ~= nil then own[key] = value end
+    local excluded = {x=true,y=true,point=true,relativePoint=true,unit=true,enabled=true,members=true,frames=true}
+    local appearance = {}
+    for k,v in pairs(group) do
+        if not excluded[k] then appearance[k] = clone(v) end
     end
-    if source.width then own.barWidth = source.width end
+    for k,v in pairs(source) do
+        if not excluded[k] then appearance[k] = clone(v) end
+    end
+    -- Keep an independent full appearance snapshot for the shared party renderer.
+    own.partyAppearance = appearance
+    for k,v in pairs(appearance) do own[k] = clone(v) end
+    if appearance.width then own.barWidth = appearance.width end
     self:Refresh()
 end
 
