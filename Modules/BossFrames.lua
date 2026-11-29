@@ -193,7 +193,12 @@ local function ensureAuraLibrary()
     auraAvailable = true
     return true
 end
-local function styleAuraText(text, opt, field, fallback)
+local function auraTextAccessible(text)
+    if not text then return false end
+    local ok, forbidden = pcall(function() return text.IsForbidden and text:IsForbidden() end)
+    return ok and not forbidden
+end
+local function applyAuraTextStyle(text, opt, field, fallback)
     local size = math.max(0, math.min(24, tonumber(opt[field]) or fallback))
     if size == 0 then text:SetAlpha(0); return end
     text:SetAlpha(1)
@@ -201,9 +206,12 @@ local function styleAuraText(text, opt, field, fallback)
     text:SetFont(font, size, "OUTLINE")
     text:SetTextColor(1, 0.94, 0.72, 1)
 end
+local function styleAuraText(text, opt, field, fallback)
+    if auraTextAccessible(text) then pcall(applyAuraTextStyle, text, opt, field, fallback) end
+end
 -- Format Blizzard's already-rendered duration text, not protected aura data.
 -- If the client returns an inaccessible value, leave the native text visible.
-local function updateSplitDuration(texts, opt)
+local function applySplitDuration(texts, opt)
     local source = texts.duration
     if texts.kind == "buffs" then
         source:SetAlpha(0)
@@ -240,6 +248,11 @@ local function updateSplitDuration(texts, opt)
         texts.number:ClearAllPoints()
         texts.number:SetPoint("CENTER", texts.button, "CENTER", 0, 4)
     end
+end
+local function updateSplitDuration(texts, opt)
+    if not auraTextAccessible(texts.button) or not auraTextAccessible(texts.duration)
+        or not auraTextAccessible(texts.number) or not auraTextAccessible(texts.unit) then return end
+    pcall(applySplitDuration, texts, opt)
 end
 local function addAuraBorder(parent)
     -- Thin inset frame, using the built-in nine-slice tooltip border.
