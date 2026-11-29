@@ -46,6 +46,19 @@ local function read(fn, ...)
 end
 
 local function updateExtras(f, unit, own, simulated)
+    local buffs = 0
+    if own.showBuffs ~= false then
+        for i=1,6 do
+            local aura = unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,"HELPFUL")
+            local texture = simulated and i <= 2 and 135940 or (type(aura) == "table" and aura.icon)
+            if texture and not (issecretvalue and issecretvalue(texture)) then
+                buffs = buffs + 1
+                f.buffs[buffs]:SetTexture(texture)
+                f.buffs[buffs]:Show()
+            end
+        end
+    end
+    for i=buffs+1,6 do f.buffs[i]:Hide() end
     local count = 0
     if own.showDebuffs ~= false then
         for i=1,6 do
@@ -73,6 +86,8 @@ local function updateExtras(f, unit, own, simulated)
     if name and type(startMS)=="number" and type(endMS)=="number" and endMS>startMS then
         f.cast:SetMinMaxValues(0,endMS-startMS)
         f.cast:SetValue(simulated and 650 or math.max(0,math.min(endMS-startMS,GetTime()*1000-startMS)))
+        f.cast.startMS = not simulated and startMS or nil
+        f.cast.endMS = endMS
         f.cast.label:SetText(name)
         f.cast:Show()
     else f.cast:Hide() end
@@ -120,14 +135,26 @@ local function create(faction)
     f.cast:SetStatusBarColor(.72,.49,.18)
     f.cast.label = f.cast:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
     f.cast.label:SetPoint("CENTER")
+    f.cast:SetScript("OnUpdate",function(self)
+        if self.startMS then
+            local duration = self.endMS-self.startMS
+            self:SetValue(math.max(0,math.min(duration,GetTime()*1000-self.startMS)))
+        end
+    end)
     f.cast:Hide()
     f.debuffs = {}
+    f.buffs = {}
     for i=1,6 do
         local icon = f:CreateTexture(nil,"OVERLAY")
         icon:SetSize(18,18)
         icon:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*20,3)
         icon:Hide()
         f.debuffs[i] = icon
+        local buff = f:CreateTexture(nil,"OVERLAY")
+        buff:SetSize(18,18)
+        buff:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*20,25)
+        buff:Hide()
+        f.buffs[i] = buff
     end
     frames[faction] = f
     return f
