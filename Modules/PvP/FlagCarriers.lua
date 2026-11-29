@@ -124,32 +124,42 @@ local function updateExtras(f, unit, own, preview)
     if type(UnitCastingInfo)=="function" then
         name,_,_,startTime,endTime,_,_,notInterruptible=UnitCastingInfo(unit)
     end
-    -- On Forever, casting API results can be secret while addon execution is
-    -- tainted. Never branch on secret strings, numbers or booleans.
     local function secret(value)
-        return type(issecretvalue)=="function" and issecretvalue(value)
+        return (issecretvalue and issecretvalue(value)) or (canaccessvalue and not canaccessvalue(value))
     end
-    if f.carrierFaction then
-        safeDiagnostic(f.carrierFaction,"Cast API",unit,name,startTime,endTime)
-    end
-    if secret(name) or secret(startTime) or secret(endTime) then
-        cast:Hide()
-        cast.startTime=nil
-        cast.endTime=nil
-        return
-    end
-    if not name and type(UnitChannelInfo)=="function" then
+    safeDiagnostic(f.carrierFaction,"Cast API",unit,name,startTime,endTime)
+    if not secret(name) and not name and type(UnitChannelInfo)=="function" then
         name,_,_,startTime,endTime,_,notInterruptible=UnitChannelInfo(unit)
         channel=true
     end
-    if secret(name) or secret(startTime) or secret(endTime) then
+    safeDiagnostic(f.carrierFaction,"Cast resolved",unit,channel,name,startTime,endTime)
+    if not secret(name) and not name then
+        cast.startTime,cast.endTime=nil,nil
         cast:Hide()
-        cast.startTime=nil
-        cast.endTime=nil
         return
     end
-    if f.carrierFaction then
-        safeDiagnostic(f.carrierFaction,"Cast resolved",unit,channel,name,startTime,endTime)
+    local durationFn = channel and UnitChannelDuration or UnitCastingDuration
+    local directions = Enum and Enum.StatusBarTimerDirection
+    local interpolation = Enum and Enum.StatusBarInterpolation
+    if durationFn and cast.SetTimerDuration and directions and interpolation then
+        local ok, err = pcall(function()
+            local duration = durationFn(unit)
+            if not secret(duration) and not duration then return false end
+            cast.startTime,cast.endTime=nil,nil
+            cast:SetTimerDuration(duration,interpolation.Immediate,
+                channel and directions.RemainingTime or directions.ElapsedTime)
+            cast.label:SetText(name)
+            cast:SetStatusBarColor(.72,.43,.20)
+            cast:Show()
+            return true
+        end)
+        safeDiagnostic(f.carrierFaction,"Native cast timer",unit,ok,err)
+        if ok and err == true then return end
+    end
+    if secret(name) or secret(startTime) or secret(endTime) then
+        cast.startTime,cast.endTime=nil,nil
+        cast:Hide()
+        return
     end
     if not name or type(startTime)~="number" or type(endTime)~="number" or endTime<=startTime or endTime<=GetTime()*1000 then
         cast:Hide()
