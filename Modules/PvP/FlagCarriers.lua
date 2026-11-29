@@ -213,6 +213,12 @@ local function create(faction)
     target:SetAttribute("type","target")
     target:SetAttribute("type1","target")
     target:SetAttribute("useparent-unit",false)
+    target:HookScript("OnEnter",function(self)
+        safeDiagnostic(faction,"Target hover",self:GetAttribute("unit"))
+    end)
+    target:HookScript("OnMouseDown",function(self, mouseButton)
+        safeDiagnostic(faction,"Target mouse down",mouseButton,self:GetAttribute("unit"))
+    end)
     target:SetScript("PostClick",function(self, mouseButton, down)
         safeDiagnostic(faction,"Target click",mouseButton,down,
             self:GetAttribute("unit"),self:GetAttribute("type1"),read(UnitName,"target"))
@@ -274,8 +280,16 @@ local function syncTargetButton(f, faction, own, enabled)
     end
     if driver then
         button:ClearAllPoints()
-        button:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
-        button:SetSize(f:GetWidth()*f:GetScale(),f:GetHeight()*f:GetScale())
+        -- Use actual screen geometry, including the visual's scale and portrait.
+        local scale = f:GetEffectiveScale()/UIParent:GetEffectiveScale()
+        local x,y = f:GetCenter()
+        if x and y then
+            button:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x*scale,y*scale)
+            button:SetSize(f:GetWidth()*scale,f:GetHeight()*scale)
+            local left,right,top,bottom = f:GetHitRectInsets()
+            button:SetHitRectInsets(left*scale,right*scale,top*scale,bottom*scale)
+        end
+        f:EnableMouse(false)
         -- Keep the independent secure hit surface above the visual frame.
         button:SetFrameStrata("HIGH")
         button:SetFrameLevel(f:GetFrameLevel()+50)
