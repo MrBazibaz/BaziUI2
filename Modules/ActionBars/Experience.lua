@@ -191,6 +191,64 @@ nativeLoader:SetScript("OnEvent", function(self, event, name)
     end
 end)
 
+-- Compact read-only status tracking report for BugTab.
+SLASH_BAZIXPDEBUG1 = "/bazixpdebug"
+SlashCmdList.BAZIXPDEBUG = function()
+    local lines = {}
+    local function describe(value)
+        if issecretvalue and issecretvalue(value) then return "<secret>" end
+        if type(value) == "table" or type(value) == "userdata" then
+            local ok, name = pcall(function() return value:GetName() or value:GetDebugName() end)
+            if ok and not (issecretvalue and issecretvalue(name)) and type(name) == "string" then return name end
+            return tostring(type(value))
+        end
+        return tostring(value)
+    end
+    local function add(label, value) lines[#lines+1] = label..": "..describe(value) end
+    local function method(label, obj, key)
+        if not obj or type(obj[key]) ~= "function" then return end
+        local ok, value = pcall(obj[key], obj)
+        if ok then add(label, value) else add(label, "unavailable") end
+    end
+    local types = StatusTrackingBarInfo and StatusTrackingBarInfo.BarsEnum
+    for key,value in pairs(types or {}) do add("BarsEnum."..key,value) end
+    for _, name in ipairs({"MainStatusTrackingBarContainer","SecondaryStatusTrackingBarContainer"}) do
+        local holder = _G[name]
+        if holder then
+            add("Container",holder)
+            method("Alpha",holder,"GetAlpha")
+            method("Visible",holder,"IsVisible")
+            local ok, shown = pcall(function() return holder:GetShownBar() end)
+            if ok and shown and not (issecretvalue and issecretvalue(shown)) then
+                add("Shown bar",shown)
+                add("isExpBar",shown.isExpBar)
+                method("BarType",shown,"GetBarType")
+                method("Alpha",shown,"GetAlpha")
+                method("Visible",shown,"IsVisible")
+                add("Matches cached XP",types and holder.bars and shown == holder.bars[types.Experience])
+                if shown.StatusBar then
+                    method("StatusBar alpha",shown.StatusBar,"GetAlpha")
+                    method("StatusBar visible",shown.StatusBar,"IsVisible")
+                end
+            end
+            for key, child in pairs(holder.bars or {}) do
+                add("Cached bar "..describe(key),child)
+            end
+            for i, child in ipairs({holder:GetChildren()}) do
+                add("Child "..i,child)
+                add("isExpBar",child.isExpBar)
+                method("BarType",child,"GetBarType")
+                method("Alpha",child,"GetAlpha")
+                method("Visible",child,"IsVisible")
+            end
+        end
+    end
+    if BaziUI.BugTab and BaziUI.BugTab.AddDiagnostic then
+        BaziUI.BugTab.AddDiagnostic("Status tracking bar diagnostic",table.concat(lines,"\n"))
+        if BaziUI.Options and BaziUI.Options.OpenBugTab then BaziUI.Options:OpenBugTab() end
+    end
+end
+
 local function updateTooltip()
     local xp, total, rested = bar.currentXP, bar.totalXP, bar.restedXP
     GameTooltip:SetOwner(bar, "ANCHOR_TOP")
