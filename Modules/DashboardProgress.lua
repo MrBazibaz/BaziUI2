@@ -11,10 +11,20 @@ local function insideQuestArea(id)
     return call(C_Minimap and C_Minimap.IsInsideQuestBlob, id) == true
 end
 
+local itemNearby = {}
+local function nearQuestItem(id)
+    local q = C_QuestLog
+    if not q or not q.GetDistanceSqToQuest then return false end
+    local ok, squared, sameContinent = pcall(q.GetDistanceSqToQuest, id)
+    return ok and read(squared) and read(sameContinent) and sameContinent == true
+        and type(squared) == "number" and squared > 0 and squared <= 100 * 100
+end
+
 local function questAreaChanged()
     if nextCompletion and GetTime() >= nextCompletion then return true end
     for id in pairs(questSnapshot or {}) do
         if insideQuestArea(id) ~= (insideAreas[id] == true) then return true end
+        if D.Settings().showQuestItems and nearQuestItem(id) ~= (itemNearby[id] == true) then return true end
     end
     return false
 end
@@ -42,14 +52,17 @@ local function smartQuests(options)
     local items, seenItems = {}, {}
     nextCompletion = nil
     wipe(insideAreas)
+    wipe(itemNearby)
     for id, entry in pairs(questSnapshot) do
         local nearby = insideQuestArea(id)
         if cfg.showQuestItems then
+            local close = nearQuestItem(id)
+            itemNearby[id] = close
             local index = entry.index or call(q.GetLogIndexForQuestID, id)
             local link, icon, special
             if tracker.QuestUseItem then link, icon, special = call(tracker.QuestUseItem, id, index)
             elseif index then link, icon = call(GetQuestLogSpecialItemInfo, index) end
-            if (nearby or special) and read(link) and type(link) == "string" and read(icon) and icon then
+            if (nearby or close) and read(link) and type(link) == "string" and read(icon) and icon then
                 local itemID = link:match("|Hitem:(%d+)") or link:match("^item:(%d+)")
                 if itemID and not seenItems[itemID] then
                     seenItems[itemID] = true
