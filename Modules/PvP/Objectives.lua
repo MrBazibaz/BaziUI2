@@ -4,6 +4,7 @@ local M = {}
 P.Objectives = M
 local frame
 local preview = false
+local movePreview = false
 local previewIndex = 1
 local scenarios = {
     {name="Warsong Gulch", rows={{"Alliance flag","Carried"},{"Horde flag","Carried"},{"Flag captures",1},{"Flag returns",2}}},
@@ -53,6 +54,7 @@ function M:Refresh()
         return
     end
     if not frame then create() end
+    local preview = preview or movePreview
     local context = P.GetContext()
     if not preview and (not cfg.enabled or not context or context.kind ~= "pvp") then frame:Hide(); return end
     local rows = {}
@@ -107,11 +109,15 @@ function M:SetPreview(value)
     preview = value == true
     self:Refresh()
 end
+function M:SetMovePreview(value)
+    movePreview = value == true
+    self:Refresh()
+end
 local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent",function()
     C_Timer.NewTicker(1,function()
         local cfg=M.Settings()
-        if preview or (cfg and cfg.enabled) or (frame and frame:IsShown()) then M:Refresh() end
+        if preview or movePreview or (cfg and cfg.enabled) or (frame and frame:IsShown()) then M:Refresh() end
     end)
 end)
