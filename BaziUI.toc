@@ -30,6 +30,7 @@ Modules\MinimapDebug.lua
 Modules\QoLSounds.lua
 Modules\QoLAutomation.lua
 Modules\WindowResize.lua
+Modules\PvP\BattlegroundData.lua
 Modules\UnitFrames.lua
 Modules\GroupFrames.lua
 Modules\PartyFrames.lua
