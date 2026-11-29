@@ -62,28 +62,76 @@ local function read(fn, ...)
     if ok and not (issecretvalue and issecretvalue(value)) then return value end
 end
 
-local function updateExtras(f, unit, own, simulated)
-    local name, _, _, startMS, endMS
-    local channel = false
-    if unit and own.showCastbar ~= false then
-        local function cast(fn)
-            if type(fn) ~= "function" then return end
-            local ok,n,t,icon,s,e = pcall(fn,unit)
-            if ok and not (issecretvalue and (issecretvalue(n) or issecretvalue(s) or issecretvalue(e))) then return n,t,icon,s,e end
-        end
-        name, _, _, startMS, endMS = cast(UnitCastingInfo)
-        if not name then name, _, _, startMS, endMS = cast(UnitChannelInfo); channel = name ~= nil end
+-- Match Party Frames cast behavior for the dynamically resolved carrier unit.
+local function updateExtras(f, unit, own, preview)
+    local cast=f.partyCast
+    if not cast then return end
+    if own.showCastbar==false or own.showPartyCast==false then
+        cast.startTime,cast.endTime=nil,nil
+        cast:Hide() return
     end
-    if simulated and own.showCastbar ~= false then name,startMS,endMS="Preview cast",0,1000 end
-    if name and type(startMS)=="number" and type(endMS)=="number" and endMS>startMS then
-        f.cast:SetMinMaxValues(0,1)
-        f.cast:SetValue(simulated and .65 or math.max(0,math.min(1,(channel and endMS-GetTime()*1000 or GetTime()*1000-startMS)/(endMS-startMS))))
-        f.cast.channel = channel
-        f.cast.startTime = not simulated and startMS or nil
-        f.cast.endTime = endMS
-        f.cast.label:SetText(name)
-        f.cast:Show()
-    else f.cast:Hide() end
+    if preview then
+        cast.startTime=nil
+        cast.endTime=nil
+        cast:SetMinMaxValues(0,1)
+        cast:SetValue(.65)
+        cast.label:SetText("Casting Preview")
+        cast:SetStatusBarColor(.72,.43,.20)
+        cast:Show()
+        return
+    end
+    if not unit or not UnitExists(unit) then
+        cast.startTime,cast.endTime=nil,nil
+        cast:Hide() return
+    end
+    local name,_,_,startTime,endTime,_,_,notInterruptible
+    local channel=false
+    if type(UnitCastingInfo)=="function" then
+        name,_,_,startTime,endTime,_,_,notInterruptible=UnitCastingInfo(unit)
+    end
+    -- On Forever, casting API results can be secret while addon execution is
+    -- tainted. Never branch on secret strings, numbers or booleans.
+    local function secret(value)
+        return type(issecretvalue)=="function" and issecretvalue(value)
+    end
+    if secret(name) or secret(startTime) or secret(endTime) then
+        cast:Hide()
+        cast.startTime=nil
+        cast.endTime=nil
+        return
+    end
+    if not name and type(UnitChannelInfo)=="function" then
+        name,_,_,startTime,endTime,_,notInterruptible=UnitChannelInfo(unit)
+        channel=true
+    end
+    if secret(name) or secret(startTime) or secret(endTime) then
+        cast:Hide()
+        cast.startTime=nil
+        cast.endTime=nil
+        return
+    end
+    if not name or type(startTime)~="number" or type(endTime)~="number" or endTime<=startTime or endTime<=GetTime()*1000 then
+        cast:Hide()
+        cast.startTime=nil
+        cast.endTime=nil
+        return
+    end
+    cast.startTime=startTime
+    cast.endTime=endTime
+    cast.channel=channel
+    cast.label:SetText(name)
+    -- A secret interruptibility flag cannot be used in a Lua condition.
+    -- Use the normal cast color rather than risking a blocked action.
+    if secret(notInterruptible) then
+        cast:SetStatusBarColor(.72,.43,.20)
+    else
+        cast:SetStatusBarColor(notInterruptible and .5 or .72,
+            notInterruptible and .5 or .43,notInterruptible and .5 or .20)
+    end
+    cast:SetMinMaxValues(0,1)
+    local progress=(GetTime()*1000-startTime)/(endTime-startTime)
+    cast:SetValue(math.max(0,math.min(1,channel and 1-progress or progress)))
+    cast:Show()
 end
 
 local function create(faction)
@@ -123,7 +171,11 @@ local function create(faction)
 end
 
 local function layout(f, own)
-    addon.PartyFrames:LayoutExternalVisual(f,own)
+    local appearance = clone(own)
+    appearance.partyCastHeight = own.castHeight or own.partyCastHeight
+    appearance.partyCastX = own.castX or own.partyCastX
+    appearance.partyCastY = own.castY or own.partyCastY
+    addon.PartyFrames:LayoutExternalVisual(f,appearance)
     f:SetScale(1.15*(own.scale or 1))
     if not (addon.Movers and addon.Movers.IsDragging and addon.Movers.IsDragging(f)) then
         f:ClearAllPoints()
@@ -144,7 +196,7 @@ function M:Refresh()
         if not InCombatLockdown() then
             local own = cfg[faction]
             local parts = {}
-            for _, key in ipairs({"x","y","barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection","castHeight","castX","castY","buffSize","buffX","buffY","debuffSize","debuffX","debuffY"}) do
+            for _, key in ipairs({"x","y","barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection","castHeight","castX","castY"}) do
                 parts[#parts+1] = tostring(own[key])
             end
             local function append(t)
@@ -235,6 +287,8 @@ function M:Refresh()
                 f.targetButton:SetAttribute("unit",nil)
             end
             f.carrierGUID, f.carrierUnit = nil, nil
+            f.cast.startTime, f.cast.endTime = nil, nil
+            f.cast:Hide()
             f:Hide()
         end
         end
