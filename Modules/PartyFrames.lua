@@ -1473,10 +1473,10 @@ end
 
 local function partyVisibility(frame, unit, enabled, arranging, showSolo)
     if not RegisterStateDriver then
-        frame:SetShown(arranging or enabled and (UnitExists(unit) or showSolo and not IsInGroup()))
+        frame:SetShown(arranging or enabled and not IsInRaid() and (UnitExists(unit) or showSolo and not IsInGroup()))
         return
     end
-    local live = "[@" .. unit .. ",exists,group:party] show; "
+    local live = "[group:raid] hide; [@" .. unit .. ",exists,group:party] show; "
     local driver = arranging and (enabled and live or "") .. "[combat] hide; show"
         or enabled and live .. (showSolo and "[combat] hide; [group] hide; show" or "hide")
         or "hide"
