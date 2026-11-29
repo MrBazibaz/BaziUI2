@@ -130,8 +130,9 @@ local function create(faction)
     local own = settings()[faction]
     local f = party:CreateExternalVisual("FlagCarrier"..faction, own)
     if not f then return end
-    f.portrait:SetTexture("Interface\\TargetingFrame\\UI-PVP-"..faction)
-    f.portrait:SetTexCoord(0,1,0,1)
+    -- The faction crest uses a full icon texture, not the offset PvP indicator sheet.
+    f.portrait:SetTexture("Interface\\Icons\\INV_BannerPVP_0"..(faction=="Alliance" and "1" or "2"))
+    f.portrait:SetTexCoord(.08,.92,.08,.92)
     f.portrait:Show()
     f.roleArt:Hide()
     f.model:Hide()
@@ -285,12 +286,12 @@ function M:Refresh()
             local own = cfg[faction]
             local level = showingPreview and 60 or read(UnitLevel,unit)
             f.level:SetText(level and (level > 0 and tostring(level) or "??") or "")
-            local marker = showingPreview and 8 or read(GetRaidTargetIndex,unit)
+            local marker = not showingPreview and unit and read(GetRaidTargetIndex,unit)
             if marker and own.showRaidMarker ~= false and SetRaidTargetIconTexture then
                 SetRaidTargetIconTexture(f.marker,marker)
                 f.marker:Show()
             else f.marker:Hide() end
-            f.leader:SetShown(own.showLeader ~= false and (showingPreview or read(UnitIsGroupLeader,unit) == true))
+            f.leader:SetShown(own.showLeader ~= false and (not showingPreview and unit and read(UnitIsGroupLeader,unit) == true))
             updateExtras(f,unit,own,showingPreview)
             f:Show()
             if f.targetButton and not InCombatLockdown() then
