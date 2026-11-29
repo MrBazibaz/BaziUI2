@@ -13,8 +13,12 @@ function M.Settings()
     local profile = addon.db and addon.db.profile
     if not profile then return end
     profile.pvp = profile.pvp or {}
-    profile.pvp.objectives = profile.pvp.objectives or {enabled=false,x=0,y=300,width=250}
-    return profile.pvp.objectives
+    profile.pvp.objectives = profile.pvp.objectives or {}
+    local cfg = profile.pvp.objectives
+    for key, value in pairs({enabled=false,x=0,y=300,width=250}) do
+        if cfg[key] == nil then cfg[key] = value end
+    end
+    return cfg
 end
 function M.GetFrame() return frame end
 local function create()
@@ -32,7 +36,10 @@ local function create()
 end
 function M:Refresh()
     local cfg = self.Settings()
-    if not cfg then return end
+    if not cfg then
+        if frame then frame:Hide() end
+        return
+    end
     if not frame then create() end
     local context = P.GetContext()
     if not preview and (not cfg.enabled or not context or context.kind ~= "pvp") then frame:Hide(); return end
@@ -42,7 +49,7 @@ function M:Refresh()
     end
     if preview then
         row("Alliance flag","Carried")
-        row("Horde flag","At base")
+        row("Horde flag","Carried")
         row("Flag captures",1)
         row("Flag returns",2)
     else
@@ -96,6 +103,6 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent",function()
     C_Timer.NewTicker(1,function()
         local cfg=M.Settings()
-        if preview or (cfg and cfg.enabled) then M:Refresh() end
+        if preview or (cfg and cfg.enabled) or (frame and frame:IsShown()) then M:Refresh() end
     end)
 end)
