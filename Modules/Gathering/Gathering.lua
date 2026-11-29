@@ -233,6 +233,18 @@ local function resolveCorpse()
     if plate then return "mouseover", plate, color end
 end
 
+local professionSkillIDs = {herb = 182, ore = 186, skin = 393}
+function G:GetGatheringSkill(category)
+    local id = professionSkillIDs[category]
+    if not id or not C_SkillInfo then return end
+    local info = safe(C_SkillInfo.GetSkillLineInfoByID, id)
+    if ns.IsSecret(info) or type(info) ~= "table" then return end
+    local rank, modifier, temporary = info.rank, info.modifier, info.tempPoints
+    if ns.IsSecret(rank) or ns.IsSecret(modifier) or ns.IsSecret(temporary) then return end
+    if type(rank) ~= "number" or rank <= 0 then return end
+    return rank, rank + (tonumber(modifier) or 0) + (tonumber(temporary) or 0)
+end
+
 local neutralNameColor = {r = 0.94, g = 0.93, b = 0.88}
 local fallbackProfessionNames = {ore = "Mining", herb = "Herbalism", skin = "Skinning"}
 local function difficultyFromLines(lines, profession, category)
