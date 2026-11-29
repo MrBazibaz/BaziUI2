@@ -24,7 +24,7 @@ M.Settings = settings
 
 function M:CopyPartyLayout(faction, index)
     local cfg = settings()
-    local group = addon.db.profile.unitframes.groups
+    local group = addon.db.profile.unitframes and addon.db.profile.unitframes.groups
     group = group and group.party
     if not cfg or not cfg[faction] or not group then return end
     local source = group.members and (group.members[index] or group.members["party"..index])
@@ -115,21 +115,29 @@ function M:Refresh()
     for _, faction in ipairs({"Alliance","Horde"}) do
         local f = frames[faction]
         if not f then f = create(faction) end
-        layout(f,cfg[faction])
+        if not InCombatLockdown() then layout(f,cfg[faction]) end
         local carrier = carriers[faction]
         if showingPreview or carrier then
             local unit = not showingPreview and carrier.unit
-            f.name:SetText(unit and UnitName(unit) or faction.." Carrier")
-            f.health:SetMinMaxValues(0,unit and UnitHealthMax(unit) or 100)
-            f.health:SetValue(unit and UnitHealth(unit) or 80)
-            f.power:SetMinMaxValues(0,unit and UnitPowerMax(unit) or 100)
-            f.power:SetValue(unit and UnitPower(unit) or 65)
+            f.name:SetText(unit and read(UnitName,unit) or faction.." Carrier")
+            local hpMax = unit and read(UnitHealthMax,unit)
+            local hp = unit and read(UnitHealth,unit)
+            local powerMax = unit and read(UnitPowerMax,unit)
+            local power = unit and read(UnitPower,unit)
+            f.health:SetMinMaxValues(0,hpMax or 100)
+            f.health:SetValue(hp or (showingPreview and 80 or 0))
+            f.power:SetMinMaxValues(0,powerMax or 100)
+            f.power:SetValue(power or (showingPreview and 65 or 0))
+            f.health:SetAlpha((showingPreview or (hpMax and hp)) and 1 or .35)
+            f.power:SetAlpha((showingPreview or (powerMax and power)) and 1 or .35)
             local class
             if unit then local localized; localized,class = UnitClass(unit) end
             if issecretvalue and issecretvalue(class) then class = nil end
             local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or "WARRIOR"]
             f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
-            f.power:SetStatusBarColor(.15,.35,.65)
+            local powerType = unit and read(UnitPowerType,unit)
+            local pc = PowerBarColor and PowerBarColor[powerType or 0]
+            f.power:SetStatusBarColor(pc and pc.r or .15,pc and pc.g or .35,pc and pc.b or .65)
             local flag = showingPreview and (faction == "Alliance" and "Horde" or "Alliance") or carrier.flagClassification
             f.flag:SetTexture(flag == "Neutral" and "Interface\\Icons\\INV_BannerPVP_03" or
                 "Interface\\Icons\\INV_BannerPVP_0"..(flag == "Alliance" and "1" or "2"))
