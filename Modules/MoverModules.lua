@@ -206,14 +206,14 @@ local originalPoints = setmetatable({}, {__mode = "k"})
 local instanceWatched = setmetatable({}, {__mode = "k"})
 local function instanceFrame()
     local cluster = _G.MinimapCluster
-    local difficulty = cluster and cluster.InstanceDifficulty
-    return difficulty or _G.MiniMapInstanceDifficulty
+    return _G.QueueStatusButton or (cluster and cluster.QueueStatusButton)
 end
 local function instanceSettings()
     local profile = A.db.profile
     profile.instanceIndicator = profile.instanceIndicator or {}
     local cfg = profile.instanceIndicator
     if cfg.enabled == nil then cfg.enabled = cfg.x ~= nil end
+    cfg.scale = cfg.scale or 100
     return cfg
 end
 local function instancePosition()
@@ -253,33 +253,45 @@ refreshInstance = function()
         frame:HookScript("OnHide", queueInstance)
     end
     local x,y = instancePosition()
-    if frame and cfg.enabled and cfg.x ~= nil and cfg.y ~= nil then
+    if frame and cfg.enabled then
         if not originalPoints[frame] then
             local points = {}
             for i=1,frame:GetNumPoints() do points[i] = {frame:GetPoint(i)} end
             originalPoints[frame] = points
+            points.scale = frame:GetScale()
         end
+        frame:SetScale(originalPoints[frame].scale * cfg.scale / 100)
         placeInstance(frame,x,y)
     elseif frame and originalPoints[frame] then
         instancePlacing = true
         frame:ClearAllPoints()
         for _, point in ipairs(originalPoints[frame]) do frame:SetPoint(unpack(point,1,5)) end
+        frame:SetScale(originalPoints[frame].scale)
         originalPoints[frame] = nil
         instancePlacing = false
     end
     local show = manualPreview or (M.IsActive() and cfg.enabled and not visible(frame))
-    if show and not instancePreview then
+    if show and frame and not instancePreview then
         instancePreview = CreateFrame("Frame", nil, UIParent)
-        instancePreview:SetSize(32,32)
+        instancePreview:SetSize(frame:GetSize())
         instancePreview:SetFrameStrata("HIGH")
         instancePreview:EnableMouse(false)
         local art = instancePreview:CreateTexture(nil,"ARTWORK")
         art:SetAllPoints()
-        art:SetTexture("Interface\\Icons\\Achievement_Dungeon_ClassicDungeonMaster")
+        local source = frame.Eye or frame.Icon or (frame.GetNormalTexture and frame:GetNormalTexture())
+        if source and source.GetTexture then
+            local atlas = source.GetAtlas and source:GetAtlas()
+            if atlas then art:SetAtlas(atlas) else art:SetTexture(source:GetTexture()); art:SetTexCoord(source:GetTexCoord()) end
+        else
+            art:SetTexture("Interface\\LFGFrame\\LFG-Eye")
+        end
     end
     if instancePreview then
         instancePreview:SetShown(not not show)
-        if show then placeInstance(instancePreview,x,y) end
+        if show then
+            instancePreview:SetScale((frame and (originalPoints[frame] and originalPoints[frame].scale or frame:GetScale()) or 1) * cfg.scale / 100)
+            placeInstance(instancePreview,x,y)
+        end
     end
 end
 A.HUD.InstanceSettings = instanceSettings
@@ -293,9 +305,9 @@ function A.HUD.PreviewInstance(show)
     return show
 end
 M.RegisterLayout(refreshInstance)
-spec("Instance / Dungeon", function()
+spec("Queue Status", function()
     if instanceSettings().enabled then return visible(instanceFrame()) or visible(instancePreview) end
-end, instanceSettings, refreshInstance, nil, {optionsPage = "HUD", position = instancePosition})
+end, instanceSettings, refreshInstance, {{"scale", "Scale %", 50, 200, 100}}, {optionsPage = "HUD", position = instancePosition})
 local instanceEvents = CreateFrame("Frame")
 for _, event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","ZONE_CHANGED_NEW_AREA","PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED","ADDON_LOADED"}) do
     instanceEvents:RegisterEvent(event)
