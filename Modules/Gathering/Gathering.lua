@@ -651,6 +651,16 @@ local function captureGatheringDiagnostic(input)
             end
         end
         if C_SkillInfo then
+            local n = safe(C_SkillInfo.GetNumSkillLines)
+            dump("C_SkillInfo.count", n, 0)
+            for _, id in ipairs({182,186,393}) do
+                dump("C_SkillInfo.byID." .. id, safe(C_SkillInfo.GetSkillLineInfoByID, id), 0)
+            end
+            if not ns.IsSecret(n) and type(n) == "number" then
+                for i = 1, math.min(n, 200) do
+                    dump("C_SkillInfo.line." .. i, safe(C_SkillInfo.GetSkillLineInfo, i), 0)
+                end
+            end
             for _, method in ipairs({"GetSkillLineInfo", "GetSkillLineInfoByID", "GetNumSkillLines"}) do
                 dump("C_SkillInfo." .. method, type(C_SkillInfo[method]), 0)
             end
