@@ -3635,6 +3635,28 @@ local function CreateQoLPage()
             if key == "trainAll" then addon.QoLAutomation.RefreshTrainer() end
         end)
     end
+    local bg = CreatePanel(page,-12,420)
+    bg:Hide()
+    local module = addon.QoLBattlegrounds
+    local cfg = module.Settings()
+    CreateSection(bg,"BATTLEGROUNDS",-14)
+    CreateDivider(bg,-48)
+    local function bgCheck(title,y,value,change)
+        local check=addon.Theme:CreateCheckbox(bg)
+        check:SetSize(25,25)
+        check:SetPoint("TOPLEFT",bg,"TOPLEFT",18,y)
+        CreateLabel(bg,title,"GameFontHighlight"):SetPoint("LEFT",check,"RIGHT",6,0)
+        check:SetChecked(value)
+        check:SetScript("OnClick",function(self) change(self:GetChecked()==true) end)
+        return check
+    end
+    bgCheck("Enable Victory Timer",-65,cfg.enabled,function(v) cfg.enabled=v; module:Refresh() end)
+    local previewCheck=bgCheck("Preview",-100,false,function(v) module:SetPreview(v) end)
+    bg:HookScript("OnHide",function() previewCheck:SetChecked(false); module:SetPreview(false) end)
+    for i,def in ipairs({{"Font size","fontSize",8,30},{"Horizontal offset","x",-300,300},{"Vertical offset","y",-300,300}}) do
+        local key=def[2]
+        CreateSlider(bg,def[1],"",def[3],def[4],1,cfg[key],-145-(i-1)*65,function(v) cfg[key]=v; module:Refresh() end)
+    end
     -- Same right-side tabs used by Minimap and Tooltip.
     local resize = addon.WindowResize
     local resizePanel = CreatePanel(page, -12, 420)
@@ -3649,7 +3671,7 @@ local function CreateQoLPage()
     help:SetTextColor(0.89, 0.73, 0.52)
     local tabBar = CreateFrame("Frame", nil, page)
     tabBar:SetPoint("TOPLEFT", resizePanel, "TOPRIGHT", 25, 0)
-    tabBar:SetSize(108, 116)
+    tabBar:SetSize(108, 145)
     tabBar:SetFrameStrata("FULLSCREEN_DIALOG")
     local tabs = {}
     local active = "General"
@@ -3659,6 +3681,7 @@ local function CreateQoLPage()
         resizePanel:SetShown(name == "Resize Options")
         soundsPanel:SetShown(name == "Sounds")
         automation:SetShown(name == "Automation")
+        bg:SetShown(name == "Battlegrounds")
         for key, button in pairs(tabs) do
             local selected = key == name
             addon.Theme:StyleSettingsTab(button, selected)
@@ -3667,7 +3690,7 @@ local function CreateQoLPage()
             for _, edge in ipairs(button.edges) do edge:SetColorTexture(selected and 0.83 or 0.54, selected and 0.63 or 0.37, selected and 0.30 or 0.20, 0.95) end
         end
     end
-    for i, name in ipairs({"General", "Resize Options", "Sounds", "Automation"}) do
+    for i, name in ipairs({"General", "Resize Options", "Sounds", "Automation", "Battlegrounds"}) do
         local tab = CreateFrame("Button", nil, tabBar)
         tab:SetSize(108, 29)
         tab:SetPoint("TOPLEFT", tabBar, "TOPLEFT", 0, -(i-1)*29)
