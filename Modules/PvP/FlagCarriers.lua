@@ -131,7 +131,7 @@ local function create(faction)
     local f = party:CreateExternalVisual("FlagCarrier"..faction, own)
     if not f then return end
     -- The faction crest uses a full icon texture, not the offset PvP indicator sheet.
-    f.portrait:SetTexture("Interface\\Icons\\INV_BannerPVP_0"..(faction=="Alliance" and "1" or "2"))
+    f.portrait:SetTexture("Interface\\Icons\\INV_BannerPVP_0"..(faction=="Alliance" and "2" or "1"))
     f.portrait:SetTexCoord(.08,.92,.08,.92)
     f.portrait:Show()
     f.roleArt:Hide()
