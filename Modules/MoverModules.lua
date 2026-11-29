@@ -200,6 +200,85 @@ end, profile("minimap"), applyMinimap, nil, {x = "mailX", y = "mailY", scaled = 
     return cfg.mailX or 40, cfg.mailY or 8
 end})
 
+-- Keep the native instance indicator's visibility and tooltip intact.
+local instancePreview, instanceQueued, instancePlacing
+local instanceWatched = setmetatable({}, {__mode = "k"})
+local function instanceFrame()
+    local cluster = _G.MinimapCluster
+    local difficulty = cluster and cluster.InstanceDifficulty
+    return difficulty or _G.MiniMapInstanceDifficulty
+end
+local function instanceSettings()
+    local profile = A.db.profile
+    profile.instanceIndicator = profile.instanceIndicator or {}
+    return profile.instanceIndicator
+end
+local function instancePosition()
+    local cfg = instanceSettings()
+    if cfg.x ~= nil and cfg.y ~= nil then return cfg.x, cfg.y end
+    local frame = instanceFrame()
+    if M.CanMeasure(frame) then
+        local x, y = frame:GetCenter()
+        local ratio = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        if x and y then return x*ratio-UIParent:GetWidth()/2, y*ratio-UIParent:GetHeight()/2 end
+    end
+    return UIParent:GetWidth()/2-180, UIParent:GetHeight()/2-90
+end
+local function placeInstance(frame, x, y)
+    if not frame or M.IsDragging(frame) then return end
+    local ratio = UIParent:GetEffectiveScale()/frame:GetEffectiveScale()
+    local p, parent, side, ox, oy = frame:GetPoint(1)
+    if p == "CENTER" and parent == UIParent and side == "CENTER" and ox == x*ratio and oy == y*ratio and frame:GetNumPoints() == 1 then return end
+    instancePlacing = true
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", UIParent, "CENTER", x*ratio, y*ratio)
+    instancePlacing = false
+end
+local refreshInstance
+local function queueInstance()
+    if instanceQueued or instancePlacing then return end
+    instanceQueued = true
+    C_Timer.After(0, function() instanceQueued = false; refreshInstance() end)
+end
+refreshInstance = function()
+    if not A.db or InCombatLockdown() then return end
+    local frame, cfg = instanceFrame(), instanceSettings()
+    if frame and not instanceWatched[frame] then
+        instanceWatched[frame] = true
+        hooksecurefunc(frame, "SetPoint", queueInstance)
+        frame:HookScript("OnShow", queueInstance)
+        frame:HookScript("OnHide", queueInstance)
+    end
+    local x,y = instancePosition()
+    if frame and cfg.x ~= nil and cfg.y ~= nil then placeInstance(frame,x,y) end
+    local show = M.IsActive() and not visible(frame)
+    if show and not instancePreview then
+        instancePreview = CreateFrame("Frame", nil, UIParent)
+        instancePreview:SetSize(32,32)
+        instancePreview:SetFrameStrata("HIGH")
+        instancePreview:EnableMouse(false)
+        local art = instancePreview:CreateTexture(nil,"ARTWORK")
+        art:SetAllPoints()
+        art:SetTexture("Interface\\Icons\\Achievement_Dungeon_ClassicDungeonMaster")
+    end
+    if instancePreview then
+        instancePreview:SetShown(not not show)
+        if show then placeInstance(instancePreview,x,y) end
+    end
+end
+M.RegisterLayout(refreshInstance)
+spec("Instance / Dungeon", function() return visible(instanceFrame()) or visible(instancePreview) end,
+    instanceSettings, refreshInstance, nil, {optionsPage = "Minimap", position = instancePosition})
+local instanceEvents = CreateFrame("Frame")
+for _, event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","ZONE_CHANGED_NEW_AREA","PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED","ADDON_LOADED"}) do
+    instanceEvents:RegisterEvent(event)
+end
+instanceEvents:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_REGEN_DISABLED" then
+        if instancePreview then instancePreview:Hide() end
+    else queueInstance() end
+end)
+
 local function worldConfig() A.db.profile.worldMap = A.db.profile.worldMap or {}; return A.db.profile.worldMap end
 local function worldPosition()
     local stored = worldConfig().position
