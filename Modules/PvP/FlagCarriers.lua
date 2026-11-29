@@ -332,7 +332,30 @@ function M:Refresh()
                 f.value:SetText(formatValue(own.hpText or "{current} / {max}",showingPreview and 80,showingPreview and 100))
                 f.powerText:SetText(formatValue(own.powerText or "{current} / {max}",showingPreview and 65,showingPreview and 100))
             end
-            f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
+            local cr,cg,cb = .4,.37,.29
+            if c then cr,cg,cb = addon.Theme:MutedClassColor(class) end
+            if unit and C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum and Enum.LuaCurveType and CreateColor and UnitHealthPercent then
+                local key = string.format("%.6f:%.6f:%.6f",cr,cg,cb)
+                if not f.carrierHealthCurve or f.carrierHealthColorKey ~= key then
+                    local curve = C_CurveUtil.CreateColorCurve()
+                    curve:SetType(Enum.LuaCurveType.Linear)
+                    for _,point in ipairs({
+                        {0,.49,.035,.035}, {.21,unpack(addon.Theme.colors.healthCritical)},
+                        {.46,.49,.215,.078}, {.72,unpack(addon.Theme.colors.healthWarning)},
+                        {.94,cr,cg,cb}, {1,cr,cg,cb}
+                    }) do
+                        curve:AddPoint(point[1],CreateColor(point[2],point[3],point[4]))
+                    end
+                    f.carrierHealthCurve, f.carrierHealthColorKey = curve,key
+                end
+                local ok = pcall(function()
+                    local color = UnitHealthPercent(unit,false,f.carrierHealthCurve)
+                    f.health:GetStatusBarTexture():SetVertexColor(color:GetRGB())
+                end)
+                if not ok then f.health:SetStatusBarColor(cr,cg,cb) end
+            else
+                f.health:SetStatusBarColor(cr,cg,cb)
+            end
             local powerType = unit and read(UnitPowerType,unit)
             local pc = PowerBarColor and PowerBarColor[powerType or 0]
             f.power:SetStatusBarColor(pc and pc.r or .15,pc and pc.g or .35,pc and pc.b or .65)
