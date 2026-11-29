@@ -26,7 +26,7 @@ function M.Settings()
     local profile = addon.db and addon.db.profile
     if not profile then return end
     profile.pvp = profile.pvp or {}
-    profile.pvp.objectives = profile.pvp.objectives or {}
+    if type(profile.pvp.objectives) ~= "table" then profile.pvp.objectives = {} end
     local cfg = profile.pvp.objectives
     for key, value in pairs({enabled=false,x=0,y=300,width=250}) do
         if cfg[key] == nil then cfg[key] = value end
@@ -54,18 +54,26 @@ function M:Refresh()
         return
     end
     if not frame then create() end
-    local preview = preview or movePreview
-    local context = P.GetContext()
-    if not preview and (not cfg.enabled or not context or context.kind ~= "pvp") then frame:Hide(); return end
+    local showingPreview = preview or movePreview
+    local context = not showingPreview and P.GetContext()
+    if not showingPreview and (not cfg.enabled or not context or context.kind ~= "pvp") then frame:Hide(); return end
     local rows = {}
     local function row(label,value)
-        if value ~= nil then rows[#rows+1] = {label,tostring(value)} end
+        if issecretvalue and (issecretvalue(label) or issecretvalue(value)) then return end
+        if type(label) == "string" and (type(value) == "string" or type(value) == "number") then
+            rows[#rows+1] = {label,tostring(value)}
+        end
     end
-    if preview then
+    if showingPreview then
         for _, entry in ipairs(scenarios[previewIndex].rows) do row(entry[1],entry[2]) end
     else
         local data = P.GetBattlegroundData()
-        for _, entry in ipairs(data and data.objectives or {}) do row(entry.label,entry.value) end
+        local objectives = data and data.objectives
+        if type(objectives) == "table" then
+            for _, entry in ipairs(objectives) do
+                if type(entry) == "table" then row(entry.label,entry.value) end
+            end
+        end
         local carriers = P.GetFlagCarriers()
         for _, faction in ipairs({"Alliance","Horde"}) do
             local carrier = carriers[faction]
@@ -73,7 +81,7 @@ function M:Refresh()
         end
         local guid = read(UnitGUID,"player")
         local score = guid and read(C_PvP and C_PvP.GetScoreInfoByPlayerGuid,guid)
-        if type(score) == "table" then
+        if type(score) == "table" and type(score.stats) == "table" then
             for _, stat in ipairs(score.stats or {}) do
                 local label,value = stat.name,stat.pvpStatValue
                 if not (issecretvalue and (issecretvalue(label) or issecretvalue(value))) and type(label)=="string" and type(value)=="number" then row(label,value) end
@@ -81,10 +89,10 @@ function M:Refresh()
         end
     end
     if #rows == 0 then frame:Hide(); return end
-    frame.title:SetText(preview and scenarios[previewIndex].name or context.name)
+    frame.title:SetText(showingPreview and scenarios[previewIndex].name or context.name)
     if not InCombatLockdown() then
         frame:SetWidth(cfg.width)
-        if not (addon.Movers and addon.Movers.IsDragging(frame)) then
+        if not (addon.Movers and addon.Movers.IsDragging and addon.Movers.IsDragging(frame)) then
             frame:ClearAllPoints()
             frame:SetPoint("CENTER",UIParent,"CENTER",cfg.x,cfg.y)
         end
