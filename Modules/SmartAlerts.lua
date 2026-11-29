@@ -291,6 +291,16 @@ local poisonEnchants = {
 }
 local gatheringTrackers = {{2580, "Find Minerals"}, {2383, "Find Herbs"}}
 local lastGatheringTracker
+local trackingReadyAt = GetTime() + 5
+local trackingSeenActive = false
+local trackingLogin = CreateFrame("Frame")
+trackingLogin:RegisterEvent("PLAYER_ENTERING_WORLD")
+trackingLogin:SetScript("OnEvent", function(_, _, initialLogin, reload)
+    if initialLogin or reload then
+        trackingReadyAt = GetTime() + 5
+        trackingSeenActive = false
+    end
+end)
 
 local function gatheringTracking()
     local api = C_Minimap
@@ -657,11 +667,14 @@ local function classReminders(token, gear)
         local spell, label = entry[1], entry[2]
         local tracker = trackers[spell]
         if tracker then
-            if tracker.active then lastGatheringTracker, trackingActive = spell, true end
+            if tracker.active then
+                lastGatheringTracker, trackingActive = spell, true
+                trackingSeenActive = true
+            end
             if not selected or spell == lastGatheringTracker then selected = spell end
         end
     end
-    if selected and not trackingActive then
+    if selected and not trackingActive and (trackingSeenActive or GetTime() >= trackingReadyAt) then
         local name = trackers[selected].name or (selected == 2580 and "Find Minerals" or "Find Herbs")
         notices[#notices + 1] = {id = "gatheringTracking", key = spellKey(selected), label = name, rule = "selfBuff",
             title = name .. " is off", detail = "Turn this tracking back on from your action bar or the minimap tracking menu.",
