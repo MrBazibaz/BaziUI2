@@ -1112,7 +1112,15 @@ local function create(key, spec)
     selection:EnableMouse(false)
     -- Illuminate the existing textured border instead of drawing a square outline.
     selection:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12})
-    selection:SetBackdropBorderColor(1,.88,.48,1)
+    selection:SetBackdropBorderColor(1,.95,.65,1)
+    -- Soft outer halo, following the same rounded tooltip border.
+    local glow = CreateFrame("Frame", nil, selection, "BackdropTemplate")
+    glow:SetPoint("TOPLEFT", selection, "TOPLEFT", -3, 3)
+    glow:SetPoint("BOTTOMRIGHT", selection, "BOTTOMRIGHT", 3, -3)
+    glow:SetFrameLevel(selection:GetFrameLevel())
+    glow:EnableMouse(false)
+    glow:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12})
+    glow:SetBackdropBorderColor(1,.78,.20,.85)
     selection:Hide()
     f.baziTargetHighlight = selection
     local function refreshSelection()
