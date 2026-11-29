@@ -63,44 +63,6 @@ local function read(fn, ...)
 end
 
 local function updateExtras(f, unit, own, simulated)
-    local function updateRow(icons, filter, enabled, sampleCount, sampleIcon)
-        local count = 0
-        if enabled then
-            for i=1,6 do
-                local aura = not simulated and unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,filter)
-                if not simulated and not aura then break end
-                local texture = simulated and i <= sampleCount and sampleIcon or (type(aura) == "table" and aura.icon)
-                if not (issecretvalue and issecretvalue(texture)) and texture then
-                    count = count + 1
-                    local icon = icons[count]
-                    if icon.lastTexture ~= texture then
-                        icon.texture:SetTexture(texture)
-                        icon.lastTexture = texture
-                    end
-                    local duration = simulated and 30 or aura and aura.duration
-                    local expires = simulated and f.previewExpires or aura and aura.expirationTime
-                    if not (issecretvalue and (issecretvalue(duration) or issecretvalue(expires))) and type(duration)=="number" and type(expires)=="number" and duration>0 and expires>GetTime() then
-                        if icon.expires ~= expires or icon.duration ~= duration then
-                            icon.cooldown:SetCooldown(expires-duration,duration)
-                        end
-                        icon.expires, icon.duration = expires, duration
-                    else
-                        icon.cooldown:Clear()
-                        icon.expires, icon.duration = nil, nil
-                        icon.timer:SetText("")
-                    end
-                    icon.showTimer = own.showAuraTimers ~= false
-                    icon:Show()
-                end
-            end
-        end
-        for i=count+1,6 do icons[i]:Hide() end
-    end
-    if simulated then
-        if not f.previewExpires or f.previewExpires<=GetTime() then f.previewExpires=GetTime()+30 end
-    else f.previewExpires=nil end
-    updateRow(f.buffs,"HELPFUL",own.showBuffs ~= false,2,135940)
-    updateRow(f.debuffs,"HARMFUL",own.showDebuffs ~= false,3,136207)
     local name, _, _, startMS, endMS
     local channel = false
     if unit and own.showCastbar ~= false then
@@ -144,42 +106,6 @@ local function create(faction)
     for _,field in ipairs({"pvpIcon","leaderIcon","raidIcon","roleIcon","classIcon","happinessIcon"}) do
         if f[field] then f[field]:Hide() end
     end
-    f.debuffs = {}
-    f.buffs = {}
-    local function makeAura(i,y)
-        local icon = CreateFrame("Frame",nil,f)
-        icon:SetSize(18,18)
-        icon:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*20,y)
-        icon.texture = icon:CreateTexture(nil,"ARTWORK")
-        icon.texture:SetAllPoints()
-        icon.cooldown = CreateFrame("Cooldown",nil,icon,"CooldownFrameTemplate")
-        icon.cooldown:SetAllPoints()
-        if icon.cooldown.SetHideCountdownNumbers then icon.cooldown:SetHideCountdownNumbers(true) end
-        local overlay = CreateFrame("Frame",nil,icon)
-        overlay:SetAllPoints()
-        overlay:SetFrameLevel(icon.cooldown:GetFrameLevel()+1)
-        icon.timer = overlay:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
-        icon.timer:SetPoint("CENTER")
-        icon:SetScript("OnUpdate",function(self,elapsed)
-            self.elapsed = (self.elapsed or 0)+elapsed
-            if self.elapsed < .1 then return end
-            self.elapsed = 0
-            local remaining = self.expires and self.expires-GetTime() or 0
-            if not self.showTimer or remaining <= 0 then self.timer:SetText("")
-            elseif remaining >= 60 then self.timer:SetText(math.ceil(remaining/60).."m")
-            else self.timer:SetText(tostring(math.ceil(remaining))) end
-        end)
-        icon:SetScript("OnHide",function(self)
-            self.expires,self.duration=nil,nil
-            self.timer:SetText("")
-        end)
-        icon:Hide()
-        return icon
-    end
-    for i=1,6 do
-        f.debuffs[i] = makeAura(i,3)
-        f.buffs[i] = makeAura(i,25)
-    end
     -- Separate protected button: never anchor it to the live display.
     -- It is available only outside combat; the secure state driver hides
     -- it on combat entry without insecure attribute changes.
@@ -203,14 +129,7 @@ local function layout(f, own)
         f:ClearAllPoints()
         f:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
     end
-    for _, row in ipairs({{"buffs","buff",-24},{"debuffs","debuff",-46}}) do
-        local size = own[row[2].."Size"] or 18
-        for i, icon in ipairs(f[row[1]]) do
-            icon:SetSize(size,size)
-            icon:ClearAllPoints()
-            icon:SetPoint("TOPLEFT",f.power,"BOTTOMLEFT",(i-1)*(size+2)+(own[row[2].."X"] or 0),own[row[2].."Y"] or row[3])
-        end
-    end
+
 end
 
 function M:Refresh()
