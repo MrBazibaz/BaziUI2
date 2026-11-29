@@ -685,7 +685,32 @@ local function refreshCombatBagCounts()
     local db = inventory.Settings()
     for _, button in ipairs(cells) do
         local item = button.item
-        if button:IsShown() and item and not item.empty and item.class == 0 then
+        if button:IsShown() and item and item.class == 2 and not item.tab then
+            local live = container.GetContainerItemInfo(item.bag, item.slot)
+            if live and readable(live) and readable(live.itemID) and readable(live.hyperlink)
+                and readable(live.iconFileID) and readable(live.quality) then
+                item.itemID, item.hyperlink = live.itemID, live.hyperlink
+                item.iconFileID, item.quality = live.iconFileID, live.quality
+                item.name = live.hyperlink and live.hyperlink:match("|h%[(.-)%]|h") or ""
+                item.empty = false
+                button.icon:SetAlpha(1)
+                button.icon:SetVertexColor(1, 1, 1, 1)
+                button.icon:SetDesaturated(false)
+                if db.hideIcons then button.icon:SetColorTexture(0.14, 0.08, 0.04)
+                else button.icon:SetTexture(live.iconFileID) end
+                button.text:SetText(db.hideIcons and item.name or "")
+                button.level:SetText("")
+                button.questGlow:SetAlpha(0)
+                button.questStarter:SetAlpha(0)
+            elseif not live then
+                item.empty = true
+                button.icon:SetAlpha(0)
+                button.text:SetText("")
+                button.level:SetText("")
+                button.questGlow:SetAlpha(0)
+                button.questStarter:SetAlpha(0)
+            end
+        elseif button:IsShown() and item and not item.empty and item.class == 0 then
             local current = currentBagItem(item)
             local count = current and current.stackCount
             local hasCount = readable(count) and type(count) == "number"
