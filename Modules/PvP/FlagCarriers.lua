@@ -5,6 +5,15 @@ P.FlagCarriers = M
 local frames = {}
 local preview = false
 local movePreview = false
+local lastScoreRequest = -math.huge
+local function requestScores()
+    if type(RequestBattlefieldScoreData) ~= "function" then return end
+    local now = GetTime()
+    if now - lastScoreRequest < 5 then return end
+    lastScoreRequest = now
+    pcall(RequestBattlefieldScoreData)
+end
+
 function M.GetFrame(faction) return frames[faction] end
 
 local function settings()
@@ -205,6 +214,8 @@ local function syncTargetButton(f, faction, own, enabled)
         end
         driver = table.concat(clauses,"; ").."; none"
     end
+    -- Keep the resolved condition available for read-only BugTab diagnostics.
+    button.baziCarrierCondition = driver
     if button.carrierDriver ~= driver then
         if button.carrierDriver then UnregisterStateDriver(button,"carrier") end
         button.carrierDriver = driver
@@ -227,6 +238,8 @@ function M:Refresh()
     if not cfg then return end
     local showingPreview = preview or movePreview
     local carriers = cfg.enabled and not showingPreview and P.GetFlagCarriers() or {}
+    if next(carriers) then requestScores() end
+
     for _, faction in ipairs({"Alliance","Horde"}) do
         local f = frames[faction]
         if not f and not InCombatLockdown() then f = create(faction) end
