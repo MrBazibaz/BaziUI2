@@ -565,8 +565,13 @@ D.Register({id = "raid", label = "Raid", priority = 90, read = function() return
 local function pvpRows()
     local name, kind = call(GetInstanceInfo)
     if not D.Read(kind) or (kind ~= "pvp" and kind ~= "arena") then
-        if battleground and battleground.finishedAt and GetTime() - battleground.finishedAt <= math.max(60, D.WidgetSettings("session").duration or 120) then
-            return battleground.summary
+        -- The winner can be inaccessible or the instance can disappear
+        -- before the deferred dashboard read observes match completion.
+        if battleground and battleground.summary then
+            battleground.finishedAt = battleground.finishedAt or GetTime()
+            if GetTime() - battleground.finishedAt <= math.max(60, tonumber(D.WidgetSettings("session").duration) or 120) then
+                return battleground.summary
+            end
         end
         battleground = nil
         return
@@ -601,5 +606,10 @@ local function pvpRows()
     battleground.summary = summary
     return summary
 end
-D.Register({id = "pvp", label = "Battleground", priority = 90, tick = function() return battleground ~= nil or select(2, call(GetInstanceInfo)) == "pvp" or select(2, call(GetInstanceInfo)) == "arena" end, tickInterval = 1, read = pvpRows,
+local function pvpEvent(event)
+    if event == "PVP_MATCH_COMPLETE" and battleground then
+        battleground.finishedAt = battleground.finishedAt or GetTime()
+    end
+end
+D.Register({id = "pvp", label = "Battleground", priority = 90, event = pvpEvent, tick = function() return battleground ~= nil or select(2, call(GetInstanceInfo)) == "pvp" or select(2, call(GetInstanceInfo)) == "arena" end, tickInterval = 1, read = pvpRows,
     events = {"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "UPDATE_BATTLEFIELD_SCORE", "PVP_MATCH_COMPLETE"}})
