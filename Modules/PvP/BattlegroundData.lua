@@ -37,3 +37,33 @@ function P.GetBattlegroundData()
     end
     return {context = context, carriers = {}, objectives = {}, supported = false}
 end
+
+-- Only positively identified carriers are returned. Arena tokens are candidates,
+-- not proof of carrying a flag.
+function P.GetFlagCarriers()
+    local context = P.GetContext()
+    local carriers = {}
+    if not context or context.kind ~= "pvp" then return carriers end
+    local classification = Enum and Enum.PvPUnitClassification
+    if not classification or not UnitPvpClassification then return carriers end
+    local flags = {}
+    for key, faction in pairs({FlagCarrierAlliance = "Alliance", FlagCarrierHorde = "Horde", FlagCarrierNeutral = "Neutral"}) do
+        if classification[key] ~= nil then flags[classification[key]] = faction end
+    end
+    local function inspect(unit)
+        if not call(UnitExists, unit) or not call(UnitIsPlayer, unit) then return end
+        local flag = flags[call(UnitPvpClassification, unit)]
+        if not flag then return end
+        local faction = call(UnitFactionGroup, unit)
+        if faction ~= "Alliance" and faction ~= "Horde" then return end
+        if carriers[faction] then return end
+        carriers[faction] = {unit = unit, faction = faction, flagClassification = flag,
+            name = call(UnitName, unit)}
+    end
+    inspect("player")
+    for i = 1, 40 do inspect("raid" .. i) end
+    for i = 1, 5 do inspect("arena" .. i) end
+    inspect("target")
+    inspect("focus")
+    return carriers
+end
