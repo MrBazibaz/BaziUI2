@@ -641,6 +641,20 @@ local function captureGatheringDiagnostic(input)
                 dump(entry[2] .. ".professionInfo", info, 0)
             end
         end
+        dump("GetNumSkillLines.available", type(GetNumSkillLines), 0)
+        dump("GetSkillLineInfo.available", type(GetSkillLineInfo), 0)
+        local count = safe(GetNumSkillLines)
+        if not ns.IsSecret(count) and type(count) == "number" then
+            for i = 1, math.min(count, 200) do
+                local name, header, expanded, rank, temporary, modifier, maximum = safe(GetSkillLineInfo, i)
+                dump("skillLine." .. i, {name=name, header=header, rank=rank, temporary=temporary, modifier=modifier, maximum=maximum}, 0)
+            end
+        end
+        if C_SkillInfo then
+            for _, method in ipairs({"GetSkillLineInfo", "GetSkillLineInfoByID", "GetNumSkillLines"}) do
+                dump("C_SkillInfo." .. method, type(C_SkillInfo[method]), 0)
+            end
+        end
         local unit = ns.ResolveTarget()
         dump("resolvedUnit", unit, 0)
         for _, token in ipairs({"softinteract", "mouseover"}) do
