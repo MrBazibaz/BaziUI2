@@ -46,33 +46,34 @@ local function read(fn, ...)
 end
 
 local function updateExtras(f, unit, own, simulated)
-    local buffs = 0
-    if own.showBuffs ~= false then
-        for i=1,6 do
-            local aura = unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,"HELPFUL")
-            local texture = simulated and i <= 2 and 135940 or (type(aura) == "table" and aura.icon)
-            if texture and not (issecretvalue and issecretvalue(texture)) then
-                buffs = buffs + 1
-                f.buffs[buffs]:SetTexture(texture)
-                f.buffs[buffs]:Show()
+    local function updateRow(icons, filter, enabled, sampleCount, sampleIcon)
+        local count = 0
+        if enabled then
+            for i=1,6 do
+                local aura = unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,filter)
+                local texture = simulated and i <= sampleCount and sampleIcon or (type(aura) == "table" and aura.icon)
+                if texture and not (issecretvalue and issecretvalue(texture)) then
+                    count = count + 1
+                    local icon = icons[count]
+                    icon.texture:SetTexture(texture)
+                    local duration = simulated and 30 or aura and aura.duration
+                    local expires = simulated and f.previewExpires or aura and aura.expirationTime
+                    if not (issecretvalue and (issecretvalue(duration) or issecretvalue(expires))) and type(duration)=="number" and type(expires)=="number" and duration>0 and expires>GetTime() then
+                        icon.cooldown:SetCooldown(expires-duration,duration)
+                    else icon.cooldown:Clear() end
+                    icon:Show()
+                end
             end
         end
+        for i=count+1,6 do icons[i]:Hide() end
     end
-    for i=buffs+1,6 do f.buffs[i]:Hide() end
-    local count = 0
-    if own.showDebuffs ~= false then
-        for i=1,6 do
-            local aura = unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,"HARMFUL")
-            local texture = simulated and i <= 3 and 136207 or (type(aura) == "table" and aura.icon)
-            if texture and not (issecretvalue and issecretvalue(texture)) then
-                count = count + 1
-                f.debuffs[count]:SetTexture(texture)
-                f.debuffs[count]:Show()
-            end
-        end
-    end
-    for i=count+1,6 do f.debuffs[i]:Hide() end
+    if simulated then
+        if not f.previewExpires or f.previewExpires<=GetTime() then f.previewExpires=GetTime()+30 end
+    else f.previewExpires=nil end
+    updateRow(f.buffs,"HELPFUL",own.showBuffs ~= false,2,135940)
+    updateRow(f.debuffs,"HARMFUL",own.showDebuffs ~= false,3,136207)
     local name, _, _, startMS, endMS
+    local channel = false
     if unit and own.showCastbar ~= false then
         local function cast(fn)
             if type(fn) ~= "function" then return end
@@ -80,12 +81,13 @@ local function updateExtras(f, unit, own, simulated)
             if ok and not (issecretvalue and (issecretvalue(n) or issecretvalue(s) or issecretvalue(e))) then return n,t,icon,s,e end
         end
         name, _, _, startMS, endMS = cast(UnitCastingInfo)
-        if not name then name, _, _, startMS, endMS = cast(UnitChannelInfo) end
+        if not name then name, _, _, startMS, endMS = cast(UnitChannelInfo); channel = name ~= nil end
     end
     if simulated and own.showCastbar ~= false then name,startMS,endMS="Preview cast",0,1000 end
     if name and type(startMS)=="number" and type(endMS)=="number" and endMS>startMS then
         f.cast:SetMinMaxValues(0,endMS-startMS)
-        f.cast:SetValue(simulated and 650 or math.max(0,math.min(endMS-startMS,GetTime()*1000-startMS)))
+        f.cast:SetValue(simulated and 650 or math.max(0,math.min(endMS-startMS,channel and endMS-GetTime()*1000 or GetTime()*1000-startMS)))
+        f.cast.channel = channel
         f.cast.startMS = not simulated and startMS or nil
         f.cast.endMS = endMS
         f.cast.label:SetText(name)
@@ -138,23 +140,26 @@ local function create(faction)
     f.cast:SetScript("OnUpdate",function(self)
         if self.startMS then
             local duration = self.endMS-self.startMS
-            self:SetValue(math.max(0,math.min(duration,GetTime()*1000-self.startMS)))
+            self:SetValue(math.max(0,math.min(duration,self.channel and self.endMS-GetTime()*1000 or GetTime()*1000-self.startMS)))
         end
     end)
     f.cast:Hide()
     f.debuffs = {}
     f.buffs = {}
-    for i=1,6 do
-        local icon = f:CreateTexture(nil,"OVERLAY")
+    local function makeAura(i,y)
+        local icon = CreateFrame("Frame",nil,f)
         icon:SetSize(18,18)
-        icon:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*20,3)
+        icon:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*20,y)
+        icon.texture = icon:CreateTexture(nil,"ARTWORK")
+        icon.texture:SetAllPoints()
+        icon.cooldown = CreateFrame("Cooldown",nil,icon,"CooldownFrameTemplate")
+        icon.cooldown:SetAllPoints()
         icon:Hide()
-        f.debuffs[i] = icon
-        local buff = f:CreateTexture(nil,"OVERLAY")
-        buff:SetSize(18,18)
-        buff:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*20,25)
-        buff:Hide()
-        f.buffs[i] = buff
+        return icon
+    end
+    for i=1,6 do
+        f.debuffs[i] = makeAura(i,3)
+        f.buffs[i] = makeAura(i,25)
     end
     frames[faction] = f
     return f
