@@ -701,12 +701,19 @@ local function updateHealthColor(f)
     local health, maximum = UnitHealth(f.unit), UnitHealthMax(f.unit)
     -- Smooth health coloring through Blizzard's native color curves.
     -- UnitHealthPercent accepts a curve without exposing protected HP numbers to Lua.
+    local player = UnitIsPlayer(f.unit)
+    local controlled = UnitPlayerControlled and UnitPlayerControlled(f.unit)
     local _, class = UnitClass(f.unit)
-    if f.unit == "pet" then class = nil end
-    local classColor = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    local function readable(v) return not (issecretvalue and issecretvalue(v)) end
+    local pet = f.unit == "pet" or (readable(player) and player == false and readable(controlled) and controlled == true)
+    local classColor = not pet and readable(class) and class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     local cr, cg, cb = 0.40, 0.37, 0.29
     if classColor then
         cr, cg, cb = BaziUI.Theme:MutedClassColor(class)
+    elseif pet and f.unit ~= "pet" then
+        local hostile = UnitCanAttack("player", f.unit)
+        if readable(hostile) and hostile == true then cr, cg, cb = 0.55, 0.16, 0.13
+        elseif readable(hostile) and hostile == false then cr, cg, cb = 0.25, 0.48, 0.25 end
     end
     local points = {
         {0, 0.49, 0.035, 0.035}, {0.21, unpack(addon.Theme.colors.healthCritical)},
