@@ -184,7 +184,17 @@ local function layout(f, own)
     f.power:SetSize(w,p)
     f.cast:ClearAllPoints()
     f.cast:SetPoint("TOPLEFT",f,"BOTTOMLEFT",4,-3)
-    f.cast:SetSize(w,14)
+    f.cast:SetSize(w,own.castHeight or 14)
+    f.cast:ClearAllPoints()
+    f.cast:SetPoint("TOPLEFT",f,"BOTTOMLEFT",4+(own.castX or 0),-3+(own.castY or 0))
+    for _, row in ipairs({{"buffs","buff",25},{"debuffs","debuff",3}}) do
+        local size = own[row[2].."Size"] or 18
+        for i, icon in ipairs(f[row[1]]) do
+            icon:SetSize(size,size)
+            icon:ClearAllPoints()
+            icon:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*(size+2)+(own[row[2].."X"] or 0),own[row[2].."Y"] or row[3])
+        end
+    end
     f.badge:SetSize(size,size)
     f.badge:ClearAllPoints()
     local left = own.portraitSide ~= "RIGHT"
