@@ -340,7 +340,7 @@ for _, faction in ipairs({"Alliance", "Horde"}) do
     spec("Flag Carrier - "..faction, function()
         local cfg = flagCarriers.Settings()
         if cfg and cfg.enabled then return visible(flagCarriers.GetFrame(faction)) end
-    end, settings, function() flagCarriers:Refresh() end, nil, {optionsPage = "PvP", position = function()
+    end, settings, function() flagCarriers:Refresh() end, nil, {optionsPage = "UnitFrames", optionsSubpage = "Flag Carriers", position = function()
         local own = settings()
         return own.x, own.y
     end, setPosition = function(x,y)
@@ -349,24 +349,6 @@ for _, faction in ipairs({"Alliance", "Horde"}) do
         flagCarriers:Refresh()
     end})
 end
-
-local objectives = A.PvP.Objectives
-M.RegisterLayout(function()
-    local cfg = objectives.Settings()
-    objectives:SetMovePreview(M.IsActive() and cfg and cfg.enabled)
-end)
-spec("PvP Objectives", function()
-    local cfg = objectives.Settings()
-    if cfg and cfg.enabled then return visible(objectives.GetFrame()) end
-end, objectives.Settings, function() objectives:Refresh() end,
-    {width(160,500)}, {optionsPage = "PvP", position = function()
-        local cfg = objectives.Settings()
-        return cfg.x, cfg.y
-    end, setPosition = function(x,y)
-        local cfg = objectives.Settings()
-        cfg.x, cfg.y = x,y
-        objectives:Refresh()
-    end})
 
 local function worldConfig() A.db.profile.worldMap = A.db.profile.worldMap or {}; return A.db.profile.worldMap end
 local function worldPosition()
