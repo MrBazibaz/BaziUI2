@@ -326,6 +326,25 @@ instanceEvents:SetScript("OnEvent", function(_, event)
     else queueInstance() end
 end)
 
+local flagCarriers = A.PvP.FlagCarriers
+local function refreshFlagCarriers()
+    flagCarriers:SetMovePreview(M.IsActive() and flagCarriers.Settings().enabled)
+end
+M.RegisterLayout(refreshFlagCarriers)
+for _, faction in ipairs({"Alliance", "Horde"}) do
+    local function settings() return flagCarriers.Settings()[faction] end
+    spec("Flag Carrier - "..faction, function()
+        if flagCarriers.Settings().enabled then return visible(flagCarriers.GetFrame(faction)) end
+    end, settings, function() flagCarriers:Refresh() end, nil, {optionsPage = "UnitFrames", position = function()
+        local own = settings()
+        return own.x, own.y
+    end, setPosition = function(x,y)
+        local own = settings()
+        own.x, own.y = x,y
+        flagCarriers:Refresh()
+    end})
+end
+
 local function worldConfig() A.db.profile.worldMap = A.db.profile.worldMap or {}; return A.db.profile.worldMap end
 local function worldPosition()
     local stored = worldConfig().position
