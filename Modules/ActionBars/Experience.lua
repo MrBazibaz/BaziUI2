@@ -77,6 +77,7 @@ end
 local function hideNativeBar(hide)
     local combat = InCombatLockdown()
     local holder
+    local honorHolder
     if hide then
         parkExperience(MainMenuExpBar, combat)
         for _, container in pairs({MainStatusTrackingBarContainer, SecondaryStatusTrackingBarContainer}) do
@@ -106,25 +107,39 @@ local function hideNativeBar(hide)
             end
             parkExperience(xp, combat)
             if xp and shown == xp then holder = container end
+            -- Forever displays Honor in the primary status tracking bar in
+            -- battlegrounds, while the actual Experience bar is secondary.
+            local honor = types and types.Honor ~= nil and container.bars and container.bars[types.Honor]
+            if honor then
+                parkExperience(honor, combat)
+                if shown == honor then honorHolder = container end
+            end
         end
     else
         restoreExperience(combat)
     end
 
-    if nativeHolder ~= holder then
-        for region, alpha in pairs(nativeChrome) do region:SetAlpha(alpha) end
-        wipe(nativeChrome)
-        nativeHolder = holder
+    nativeHolder = holder
+    local wanted = {}
+    local function hideChrome(region)
+        if not region then return end
+        wanted[region] = true
+        if nativeChrome[region] == nil then nativeChrome[region] = region:GetAlpha() end
+        if region:GetAlpha() ~= 0 then region:SetAlpha(0) end
     end
-    if holder then
-        local function hideChrome(region)
-            if not region then return end
-            if nativeChrome[region] == nil then nativeChrome[region] = region:GetAlpha() end
-            if region:GetAlpha() ~= 0 then region:SetAlpha(0) end
+    local function hideHolderChrome(container)
+        if not container then return end
+        hideChrome(container.BarFrameTexture)
+        if container.HorizontalDividersPool then
+            for divider in container.HorizontalDividersPool:EnumerateActive() do hideChrome(divider) end
         end
-        hideChrome(holder.BarFrameTexture)
-        if holder.HorizontalDividersPool then
-            for divider in holder.HorizontalDividersPool:EnumerateActive() do hideChrome(divider) end
+    end
+    hideHolderChrome(holder)
+    hideHolderChrome(honorHolder)
+    for region, alpha in pairs(nativeChrome) do
+        if not wanted[region] then
+            region:SetAlpha(alpha)
+            nativeChrome[region] = nil
         end
     end
 
