@@ -71,6 +71,32 @@ local function read(fn, ...)
     if ok and not (issecretvalue and issecretvalue(value)) then return value end
 end
 
+-- Bounded, change-only diagnostic history; no protected values are serialized.
+local history, lastDiagnostic = {}, {}
+local function diagnosticValue(v)
+    if issecretvalue and issecretvalue(v) then return "<secret>" end
+    if canaccessvalue and not canaccessvalue(v) then return "<inaccessible>" end
+    local t = type(v)
+    if t == "string" or t == "number" or t == "boolean" or t == "nil" then return tostring(v) end
+    return t
+end
+local function recordDiagnostic(faction, key, ...)
+    local parts = {}
+    for i=1,select("#",...) do parts[i] = diagnosticValue(select(i,...)) end
+    local signature = table.concat(parts," | ")
+    local id = faction..":"..key
+    if lastDiagnostic[id] == signature then return end
+    lastDiagnostic[id] = signature
+    history[#history+1] = string.format("%.1f %s %s | %s",GetTime(),faction,key,signature)
+    if #history > 50 then table.remove(history,1) end
+    if addon.BugTab and addon.BugTab.AddDiagnostic then
+        addon.BugTab.AddDiagnostic("Flag Carrier automatic diagnostics",table.concat(history,"\n"))
+    end
+end
+local function safeDiagnostic(...)
+    pcall(recordDiagnostic,...)
+end
+
 -- Match Party Frames cast behavior for the dynamically resolved carrier unit.
 local function updateExtras(f, unit, own, preview)
     local cast=f.partyCast
@@ -103,6 +129,9 @@ local function updateExtras(f, unit, own, preview)
     local function secret(value)
         return type(issecretvalue)=="function" and issecretvalue(value)
     end
+    if f.carrierFaction then
+        safeDiagnostic(f.carrierFaction,"Cast API",unit,name,startTime,endTime)
+    end
     if secret(name) or secret(startTime) or secret(endTime) then
         cast:Hide()
         cast.startTime=nil
@@ -118,6 +147,9 @@ local function updateExtras(f, unit, own, preview)
         cast.startTime=nil
         cast.endTime=nil
         return
+    end
+    if f.carrierFaction then
+        safeDiagnostic(f.carrierFaction,"Cast resolved",unit,channel,name,startTime,endTime)
     end
     if not name or type(startTime)~="number" or type(endTime)~="number" or endTime<=startTime or endTime<=GetTime()*1000 then
         cast:Hide()
@@ -180,6 +212,7 @@ local function create(faction)
     ]])
     target:Hide()
     if RegisterStateDriver and UnregisterStateDriver then f.targetButton = target end
+    f.carrierFaction = faction
     frames[faction] = f
     return f
 end
@@ -287,12 +320,13 @@ function M:Refresh()
             end
             f.health:SetAlpha((showingPreview or unit) and 1 or .35)
             f.power:SetAlpha((showingPreview or unit) and 1 or .35)
-            local class
+            local class, classSource
             if unit and type(UnitClass) == "function" then
                 local ok, localized, token = pcall(UnitClass,unit)
                 if ok then class = token end
             end
             if issecretvalue and issecretvalue(class) then class = nil end
+            if class then classSource = "UnitClass" end
             -- Forever scoreboard names use a space between character names.
             -- Match the complete readable name and faction, not a first-name guess.
             if unit and not class and GetNumBattlefieldScores then
@@ -325,13 +359,17 @@ function M:Refresh()
                             end
                         end
                     end
-                    if count == 1 and RAID_CLASS_COLORS and RAID_CLASS_COLORS[match] then class = match end
+                    if count == 1 and RAID_CLASS_COLORS and RAID_CLASS_COLORS[match] then class = match; classSource = "scoreboard" end
                 end
             end
             -- Preview classes are never a fallback for live players.
             if showingPreview then class = faction == "Alliance" and "PRIEST" or "ROGUE" end
             if type(class) ~= "string" then class = nil end
             local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+            if unit then
+                local first, surname = UnitName(unit)
+                safeDiagnostic(faction,"Identity",unit,first,surname,class,classSource or "unknown",read(GetNumBattlefieldScores))
+            end
             f.name:SetTextColor(c and c.r or 1,c and c.g or 1,c and c.b or 1)
             local own = cfg[faction]
             local function formatValue(template,current,maximum)
@@ -361,10 +399,11 @@ function M:Refresh()
                     end
                     f.carrierHealthCurve, f.carrierHealthColorKey = curve,key
                 end
-                local ok = pcall(function()
+                local ok, err = pcall(function()
                     local color = UnitHealthPercent(unit,false,f.carrierHealthCurve)
                     f.health:GetStatusBarTexture():SetVertexColor(color:GetRGB())
                 end)
+                if unit then safeDiagnostic(faction,"HP curve",unit,class,ok,err) end
                 if not ok then f.health:SetStatusBarColor(cr,cg,cb) end
             else
                 f.health:SetStatusBarColor(cr,cg,cb)
@@ -387,12 +426,26 @@ function M:Refresh()
             updateExtras(f,unit,own,showingPreview)
             f:Show()
         else
+            if f.carrierUnit then safeDiagnostic(faction,"Identity","removed") end
             f.carrierGUID, f.carrierUnit = nil, nil
             f.cast.startTime, f.cast.endTime = nil, nil
             f.cast:Hide()
             f:Hide()
         end
         syncTargetButton(f, faction, cfg[faction], cfg.enabled and not showingPreview)
+        if carrier and not showingPreview then
+            local function inspectTarget()
+                local button = f.targetButton
+                if not button then safeDiagnostic(faction,"Target","no button"); return end
+                local parsed
+                if button.baziCarrierCondition and SecureCmdOptionParse then
+                    parsed = SecureCmdOptionParse(button.baziCarrierCondition)
+                end
+                safeDiagnostic(faction,"Target",f.carrierUnit,button:IsShown(),button:IsMouseEnabled(),
+                    button:GetAttribute("unit"),button:GetAttribute("state-carrier"),parsed,InCombatLockdown())
+            end
+            pcall(inspectTarget)
+        end
         end
     end
 end
