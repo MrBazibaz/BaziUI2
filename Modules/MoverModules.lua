@@ -328,13 +328,18 @@ end)
 
 local flagCarriers = A.PvP.FlagCarriers
 local function refreshFlagCarriers()
-    flagCarriers:SetMovePreview(M.IsActive() and flagCarriers.Settings().enabled)
+    local cfg = flagCarriers.Settings()
+    flagCarriers:SetMovePreview(M.IsActive() and cfg and cfg.enabled)
 end
 M.RegisterLayout(refreshFlagCarriers)
 for _, faction in ipairs({"Alliance", "Horde"}) do
-    local function settings() return flagCarriers.Settings()[faction] end
+    local function settings()
+        local cfg = flagCarriers.Settings()
+        return cfg and cfg[faction]
+    end
     spec("Flag Carrier - "..faction, function()
-        if flagCarriers.Settings().enabled then return visible(flagCarriers.GetFrame(faction)) end
+        local cfg = flagCarriers.Settings()
+        if cfg and cfg.enabled then return visible(flagCarriers.GetFrame(faction)) end
     end, settings, function() flagCarriers:Refresh() end, nil, {optionsPage = "PvP", position = function()
         local own = settings()
         return own.x, own.y
