@@ -224,7 +224,9 @@ local function refreshAddonButtons()
         if not (child.IsForbidden and child:IsForbidden()) then
             if not inCombat then
                 if not (child.IsProtected and child:IsProtected()) then
-                    setLayer(child, holder:GetFrameStrata(), holder:GetFrameLevel() + 1)
+                    if child.SetFixedFrameStrata then child:SetFixedFrameStrata(true) end
+                    if child.SetFixedFrameLevel then child:SetFixedFrameLevel(true) end
+                    setLayer(child, "FULLSCREEN", holder:GetFrameLevel() + 1)
                 end
             end
             if not (inCombat and child.IsProtected and child:IsProtected()) then
