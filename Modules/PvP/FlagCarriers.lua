@@ -50,12 +50,16 @@ local function updateExtras(f, unit, own, simulated)
         local count = 0
         if enabled then
             for i=1,6 do
-                local aura = unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,filter)
+                local aura = not simulated and unit and read(C_UnitAuras and C_UnitAuras.GetAuraDataByIndex,unit,i,filter)
+                if not simulated and not aura then break end
                 local texture = simulated and i <= sampleCount and sampleIcon or (type(aura) == "table" and aura.icon)
-                if texture and not (issecretvalue and issecretvalue(texture)) then
+                if not (issecretvalue and issecretvalue(texture)) and texture then
                     count = count + 1
                     local icon = icons[count]
-                    icon.texture:SetTexture(texture)
+                    if icon.lastTexture ~= texture then
+                        icon.texture:SetTexture(texture)
+                        icon.lastTexture = texture
+                    end
                     local duration = simulated and 30 or aura and aura.duration
                     local expires = simulated and f.previewExpires or aura and aura.expirationTime
                     if not (issecretvalue and (issecretvalue(duration) or issecretvalue(expires))) and type(duration)=="number" and type(expires)=="number" and duration>0 and expires>GetTime() then
@@ -256,12 +260,25 @@ function M:Refresh()
     local cfg = settings()
     if not cfg then return end
     local showingPreview = preview or movePreview
-    local carriers = cfg.enabled and P.GetFlagCarriers() or {}
+    local carriers = cfg.enabled and not showingPreview and P.GetFlagCarriers() or {}
     for _, faction in ipairs({"Alliance","Horde"}) do
         local f = frames[faction]
         if not f and not InCombatLockdown() then f = create(faction) end
         if f then
-        if not InCombatLockdown() then layout(f,cfg[faction]) end
+        if not InCombatLockdown() then
+            local own = cfg[faction]
+            local parts = {}
+            for _, key in ipairs({"x","y","barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection","castHeight","castX","castY","buffSize","buffX","buffY","debuffSize","debuffX","debuffY"}) do
+                parts[#parts+1] = tostring(own[key])
+            end
+            local signature = table.concat(parts,"|")
+            if f.layoutSignature ~= signature then
+                layout(f,own)
+                if not (addon.Movers and addon.Movers.IsDragging and addon.Movers.IsDragging(f)) then
+                    f.layoutSignature = signature
+                end
+            end
+        end
         local carrier = carriers[faction]
         if showingPreview or carrier then
             local unit = not showingPreview and carrier and carrier.unit or nil
