@@ -114,78 +114,35 @@ local function updateExtras(f, unit, own, simulated)
     end
     if simulated and own.showCastbar ~= false then name,startMS,endMS="Preview cast",0,1000 end
     if name and type(startMS)=="number" and type(endMS)=="number" and endMS>startMS then
-        f.cast:SetMinMaxValues(0,endMS-startMS)
-        f.cast:SetValue(simulated and 650 or math.max(0,math.min(endMS-startMS,channel and endMS-GetTime()*1000 or GetTime()*1000-startMS)))
+        f.cast:SetMinMaxValues(0,1)
+        f.cast:SetValue(simulated and .65 or math.max(0,math.min(1,(channel and endMS-GetTime()*1000 or GetTime()*1000-startMS)/(endMS-startMS))))
         f.cast.channel = channel
-        f.cast.startMS = not simulated and startMS or nil
-        f.cast.endMS = endMS
+        f.cast.startTime = not simulated and startMS or nil
+        f.cast.endTime = endMS
         f.cast.label:SetText(name)
         f.cast:Show()
     else f.cast:Hide() end
 end
 
 local function create(faction)
-    local f = CreateFrame("Frame", nil, UIParent)
-    f:Hide()
-    f:EnableMouse(false)
-    local border = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    border:SetAllPoints()
-    border:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", edgeSize=12})
-    addon.Theme:PaintWindowEdge(border)
-    addon.Theme:TrackWindowBorder(border,false)
-    addon.Theme:AddDropShadow("UnitFrames",f,border)
-    border:SetFrameLevel(f:GetFrameLevel()+5)
-    f.border = border
-    for _, key in ipairs({"health","power"}) do
-        local bar = CreateFrame("StatusBar", nil, f)
-        bar:SetStatusBarTexture("Interface\\AddOns\\BaziUI\\Assets\\Bars\\BaziGradientRight.tga")
-        local bg = bar:CreateTexture(nil,"BACKGROUND")
-        bg:SetAllPoints()
-        bg:SetColorTexture(.085,.065,.045,1)
-        f[key] = bar
-    end
-    f.name = f.health:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
-    f.name:SetPoint("CENTER")
-    f.name:SetTextColor(1,1,1)
-    f.badge = f:CreateTexture(nil,"OVERLAY")
-    f.badge:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. faction)
+    local party = addon.PartyFrames
+    if not party or not party.CreateExternalVisual then return end
+    local own = settings()[faction]
+    local f = party:CreateExternalVisual("FlagCarrier"..faction, own)
+    if not f then return end
+    f.portrait:SetTexture("Interface\\TargetingFrame\\UI-PVP-"..faction)
+    f.portrait:SetTexCoord(0,1,0,1)
+    f.portrait:Show()
+    f.roleArt:Hide()
+    f.model:Hide()
+    f.marker = f.raidIcon
+    f.leader = f.leaderIcon
+    f.cast = f.partyCast
     f.flag = f:CreateTexture(nil,"OVERLAY")
-    f.flag:SetSize(20,20)
-    f.flag:SetPoint("BOTTOM",f.badge,"TOP",0,-4)
-    f.level = f:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
-    f.level:SetPoint("BOTTOM",f.badge,"BOTTOM",0,0)
-    f.level:SetTextColor(1,1,1)
-    f.marker = f:CreateTexture(nil,"OVERLAY")
-    f.marker:SetSize(18,18)
-    f.marker:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
-    f.marker:SetPoint("TOP",f.health,"TOP",0,12)
-    f.leader = f:CreateTexture(nil,"OVERLAY")
-    f.leader:SetSize(14,14)
-    f.leader:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
-    f.leader:SetPoint("LEFT",f.health,"LEFT",2,0)
-    f.cast = CreateFrame("StatusBar",nil,f)
-    f.cast:SetStatusBarTexture("Interface\\AddOns\\BaziUI\\Assets\\Bars\\BaziGradientRight.tga")
-    f.cast:SetStatusBarColor(.72,.49,.18)
-    local castBG = f.cast:CreateTexture(nil,"BACKGROUND")
-    castBG:SetAllPoints()
-    castBG:SetColorTexture(.085,.065,.045,1)
-    local castBorder = CreateFrame("Frame",nil,f.cast,"BackdropTemplate")
-    castBorder:SetPoint("TOPLEFT",-2,2)
-    castBorder:SetPoint("BOTTOMRIGHT",2,-2)
-    castBorder:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=8})
-    addon.Theme:PaintWindowEdge(castBorder)
-    addon.Theme:TrackWindowBorder(castBorder,false)
-    castBorder:SetFrameLevel(f.cast:GetFrameLevel()+2)
-    
-    f.cast.label = f.cast:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
-    f.cast.label:SetPoint("CENTER")
-    f.cast:SetScript("OnUpdate",function(self)
-        if self.startMS then
-            local duration = self.endMS-self.startMS
-            self:SetValue(math.max(0,math.min(duration,self.channel and self.endMS-GetTime()*1000 or GetTime()*1000-self.startMS)))
-        end
-    end)
-    f.cast:Hide()
+    f.flag:Hide()
+    for _,field in ipairs({"pvpIcon","leaderIcon","raidIcon","roleIcon","classIcon","happinessIcon"}) do
+        if f[field] then f[field]:Hide() end
+    end
     f.debuffs = {}
     f.buffs = {}
     local function makeAura(i,y)
@@ -239,38 +196,20 @@ local function create(faction)
 end
 
 local function layout(f, own)
-    local w,h,p = own.barWidth or 160, own.hpHeight or 24, own.powerHeight or 9
-    local size = own.portraitSize or 48
-    f:SetSize(w+8,h+p+9)
+    addon.PartyFrames:LayoutExternalVisual(f,own)
+    f:SetScale(1.15*(own.scale or 1))
     if not (addon.Movers and addon.Movers.IsDragging and addon.Movers.IsDragging(f)) then
         f:ClearAllPoints()
         f:SetPoint("CENTER",UIParent,"CENTER",own.x or 0,own.y or 0)
     end
-    f.health:ClearAllPoints()
-    f.health:SetPoint("TOPLEFT",4,-4)
-    f.health:SetSize(w,h)
-    local gradient = "Interface\\AddOns\\BaziUI\\Assets\\Bars\\BaziGradient"..(own.gradientDirection == "LEFT" and "Left" or "Right")..".tga"
-    f.health:SetStatusBarTexture(gradient)
-    f.power:SetStatusBarTexture(gradient)
-    f.cast:SetStatusBarTexture(gradient)
-    f.power:ClearAllPoints()
-    f.power:SetPoint("TOPLEFT",f.health,"BOTTOMLEFT",0,-1)
-    f.power:SetSize(w,p)
-    f.cast:SetSize(w,own.castHeight or 14)
-    f.cast:ClearAllPoints()
-    f.cast:SetPoint("TOPLEFT",f,"BOTTOMLEFT",4+(own.castX or 0),-3+(own.castY or 0))
-    for _, row in ipairs({{"buffs","buff",25},{"debuffs","debuff",3}}) do
+    for _, row in ipairs({{"buffs","buff",-24},{"debuffs","debuff",-46}}) do
         local size = own[row[2].."Size"] or 18
         for i, icon in ipairs(f[row[1]]) do
             icon:SetSize(size,size)
             icon:ClearAllPoints()
-            icon:SetPoint("BOTTOMLEFT",f,"TOPLEFT",(i-1)*(size+2)+(own[row[2].."X"] or 0),own[row[2].."Y"] or row[3])
+            icon:SetPoint("TOPLEFT",f.power,"BOTTOMLEFT",(i-1)*(size+2)+(own[row[2].."X"] or 0),own[row[2].."Y"] or row[3])
         end
     end
-    f.badge:SetSize(size,size)
-    f.badge:ClearAllPoints()
-    local left = own.portraitSide ~= "RIGHT"
-    f.badge:SetPoint(left and "RIGHT" or "LEFT",f,left and "LEFT" or "RIGHT",left and 5 or -5,0)
 end
 
 function M:Refresh()
@@ -288,6 +227,13 @@ function M:Refresh()
             for _, key in ipairs({"x","y","barWidth","hpHeight","powerHeight","portraitSize","portraitSide","gradientDirection","castHeight","castX","castY","buffSize","buffX","buffY","debuffSize","debuffX","debuffY"}) do
                 parts[#parts+1] = tostring(own[key])
             end
+            local function append(t)
+                for _,k in ipairs((function() local keys={} for k in pairs(t) do keys[#keys+1]=k end table.sort(keys,function(a,b) return tostring(a)<tostring(b) end) return keys end)()) do
+                    parts[#parts+1]=tostring(k)
+                    if type(t[k])=="table" then append(t[k]) else parts[#parts+1]=tostring(t[k]) end
+                end
+            end
+            append(own)
             local signature = table.concat(parts,"|")
             if f.layoutSignature ~= signature then
                 layout(f,own)
@@ -320,7 +266,15 @@ function M:Refresh()
                 if ok then class = token end
             end
             if issecretvalue and issecretvalue(class) then class = nil end
-            local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or "WARRIOR"]
+            local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class or (faction == "Alliance" and "PRIEST" or "ROGUE")]
+            f.name:SetTextColor(c and c.r or 1,c and c.g or 1,c and c.b or 1)
+            local own = cfg[faction]
+            local function formatValue(template,current,maximum)
+                if not current or not maximum or maximum <= 0 then return "" end
+                return (template:gsub("{percent}",tostring(math.floor(current/maximum*100+.5)).."%%"):gsub("{current}",tostring(current)):gsub("{max}",tostring(maximum)))
+            end
+            f.value:SetText(formatValue(own.hpText or "{current} / {max}",hp or (showingPreview and 80),hpMax or (showingPreview and 100)))
+            f.powerText:SetText(formatValue(own.powerText or "{current} / {max}",power or (showingPreview and 65),powerMax or (showingPreview and 100)))
             f.health:SetStatusBarColor(c and c.r or .4,c and c.g or .37,c and c.b or .29)
             local powerType = unit and read(UnitPowerType,unit)
             local pc = PowerBarColor and PowerBarColor[powerType or 0]
