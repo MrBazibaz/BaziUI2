@@ -192,7 +192,7 @@ local function getFrame(def)
 end
 
 local editSelections = setmetatable({}, {__mode = "k"})
-local editBarNames = {StanceBar = true, PetActionBar = true, PossessActionBar = true}
+local editBarNames = {StanceBar = true, PetActionBar = true, PossessActionBar = true, MultiCastActionBarFrame = true}
 local hiddenEditControls = {}
 local editSettingsHook
 local function syncEditControls(enabled)
@@ -383,6 +383,61 @@ local function applyNativeRows(frame, state, buttons, settings)
     end
 end
 
+-- Keep native multicast pages and controls alive, but anchor their visual
+-- geometry to an independent BaziUI frame. Their native parent remains
+-- unchanged so Blizzard still controls page visibility and secure actions.
+local function syncTotemAnchor(frame, state, enabled)
+    if frame ~= _G.MultiCastActionBarFrame then return end
+    if not enabled then
+        for region, points in pairs(state.totemAnchors or {}) do
+            region:ClearAllPoints()
+            for _, point in ipairs(points) do region:SetPoint(unpack(point)) end
+        end
+        state.totemAnchors = nil
+        if state.totemAnchor then state.totemAnchor:Hide() end
+        return
+    end
+    local holder = state.totemAnchor
+    if not holder then
+        holder = CreateFrame("Frame", "BaziUITotemPositionAnchor", UIParent)
+        holder:EnableMouse(false)
+        state.totemAnchor = holder
+    end
+    holder:SetScale(frame:GetEffectiveScale() / UIParent:GetEffectiveScale())
+    holder:SetSize(frame:GetWidth(), frame:GetHeight())
+    holder:ClearAllPoints()
+    local _, _, _, x, y = frame:GetPoint(1)
+    holder:SetPoint("CENTER", UIParent, "CENTER", x or 0, y or 0)
+    holder:Show()
+    state.totemAnchors = state.totemAnchors or {}
+    local function redirect(region)
+        if region == frame.Selection or region == holder or
+            (region.IsForbidden and region:IsForbidden()) then return end
+        local shadow = nativeShadows[frame]
+        if shadow and (region == shadow.bounds or region == shadow.shadow) then return end
+        local points = anchors(region)
+        local changed = false
+        local original = {}
+        for i, point in ipairs(points) do
+            original[i] = {unpack(point)}
+            if point[2] == frame or (point[2] == nil and region:GetParent() == frame) then
+                point[2], changed = holder, true
+            end
+        end
+        if changed then
+            state.totemAnchors[region] = state.totemAnchors[region] or original
+            region:ClearAllPoints()
+            for _, point in ipairs(points) do region:SetPoint(unpack(point)) end
+        end
+    end
+    for _, child in ipairs({frame:GetChildren()}) do redirect(child) end
+    for _, region in ipairs({frame:GetRegions()}) do redirect(region) end
+    -- Custom rows may anchor the individual buttons directly to the native bar.
+    for _, button in ipairs(getButtons({prefix="MultiCastActionButton", count=12}, frame)) do
+        if button:GetParent() ~= frame then redirect(button) end
+    end
+end
+
 local function applyLayout(frame, settings, enabled, def)
     local state = frameStates[frame]
     if not state then state = {}; frameStates[frame] = state end
@@ -451,8 +506,10 @@ local function applyLayout(frame, settings, enabled, def)
             setPoint(frame, "CENTER", UIParent, "CENTER", x, y)
         end
         if def and def.prefix then applyNativeRows(frame, state, getButtons(def, frame), settings) end
+        syncTotemAnchor(frame, state, true)
         state.settingPosition = nil
     elseif state.points then
+        syncTotemAnchor(frame, state, false)
         applyNativeRows(frame, state)
         if state.scale > 0 then setScale(frame, state.scale) end
         clearPoints(frame)
@@ -1270,7 +1327,7 @@ function M:Apply()
                 enableNativeBar(def, settings)
                 applyLayout(frame, settings, true, def)
                 if (def.key == "pet" or def.key == "totem") then watchPetLayout(frame, def) end
-                if def.key == "pet" or def.key == "stance" or def.key == "possess" then
+                if def.key == "pet" or def.key == "stance" or def.key == "possess" or def.key == "totem" then
                     self:SuppressEditSelection(frame, function() return self:Settings().enabled end)
                 end
                 buttons = getButtons(def, frame)
