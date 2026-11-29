@@ -201,7 +201,8 @@ end, profile("minimap"), applyMinimap, nil, {x = "mailX", y = "mailY", scaled = 
 end})
 
 -- Keep the native instance indicator's visibility and tooltip intact.
-local instancePreview, instanceQueued, instancePlacing
+local instancePreview, instanceQueued, instancePlacing, manualPreview
+local originalPoints = setmetatable({}, {__mode = "k"})
 local instanceWatched = setmetatable({}, {__mode = "k"})
 local function instanceFrame()
     local cluster = _G.MinimapCluster
@@ -211,7 +212,9 @@ end
 local function instanceSettings()
     local profile = A.db.profile
     profile.instanceIndicator = profile.instanceIndicator or {}
-    return profile.instanceIndicator
+    local cfg = profile.instanceIndicator
+    if cfg.enabled == nil then cfg.enabled = cfg.x ~= nil end
+    return cfg
 end
 local function instancePosition()
     local cfg = instanceSettings()
@@ -250,8 +253,21 @@ refreshInstance = function()
         frame:HookScript("OnHide", queueInstance)
     end
     local x,y = instancePosition()
-    if frame and cfg.x ~= nil and cfg.y ~= nil then placeInstance(frame,x,y) end
-    local show = M.IsActive() and not visible(frame)
+    if frame and cfg.enabled and cfg.x ~= nil and cfg.y ~= nil then
+        if not originalPoints[frame] then
+            local points = {}
+            for i=1,frame:GetNumPoints() do points[i] = {frame:GetPoint(i)} end
+            originalPoints[frame] = points
+        end
+        placeInstance(frame,x,y)
+    elseif frame and originalPoints[frame] then
+        instancePlacing = true
+        frame:ClearAllPoints()
+        for _, point in ipairs(originalPoints[frame]) do frame:SetPoint(unpack(point,1,5)) end
+        originalPoints[frame] = nil
+        instancePlacing = false
+    end
+    local show = manualPreview or (M.IsActive() and cfg.enabled and not visible(frame))
     if show and not instancePreview then
         instancePreview = CreateFrame("Frame", nil, UIParent)
         instancePreview:SetSize(32,32)
@@ -266,9 +282,20 @@ refreshInstance = function()
         if show then placeInstance(instancePreview,x,y) end
     end
 end
+A.HUD.InstanceSettings = instanceSettings
+A.HUD.RefreshInstance = refreshInstance
+A.HUD.InstancePosition = instancePosition
+function A.HUD.PreviewInstance(show)
+    if show == nil then show = not manualPreview end
+    manualPreview = show
+    if not show and instancePreview then instancePreview:Hide() end
+    refreshInstance()
+    return show
+end
 M.RegisterLayout(refreshInstance)
-spec("Instance / Dungeon", function() return visible(instanceFrame()) or visible(instancePreview) end,
-    instanceSettings, refreshInstance, nil, {optionsPage = "Minimap", position = instancePosition})
+spec("Instance / Dungeon", function()
+    if instanceSettings().enabled then return visible(instanceFrame()) or visible(instancePreview) end
+end, instanceSettings, refreshInstance, nil, {optionsPage = "HUD", position = instancePosition})
 local instanceEvents = CreateFrame("Frame")
 for _, event in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","ZONE_CHANGED_NEW_AREA","PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED","ADDON_LOADED"}) do
     instanceEvents:RegisterEvent(event)
