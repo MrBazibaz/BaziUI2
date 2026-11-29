@@ -211,6 +211,7 @@ local function refreshAddonButtons()
     scan(_G.MinimapBackdrop)
     scan(cluster)
     scan(cluster and cluster.MinimapContainer)
+    scan(map:GetParent())
     scan(holder)
     local icons = LibStub and LibStub("LibDBIcon-1.0", true)
     if icons and icons.GetButtonList and icons.GetMinimapButton then
@@ -226,7 +227,7 @@ local function refreshAddonButtons()
                 if not (child.IsProtected and child:IsProtected()) then
                     if child.SetFixedFrameStrata then child:SetFixedFrameStrata(true) end
                     if child.SetFixedFrameLevel then child:SetFixedFrameLevel(true) end
-                    setLayer(child, "FULLSCREEN", holder:GetFrameLevel() + 1)
+                    setLayer(child, "FULLSCREEN_DIALOG", holder:GetFrameLevel() + 10)
                 end
             end
             if not (inCombat and child.IsProtected and child:IsProtected()) then
