@@ -503,6 +503,7 @@ local function currentRegion()
     return names, quests
 end
 
+tracker.DashboardRegion = currentRegion
 tracker.DashboardQuests = questLogEntries
 
 tracker.OpenQuest = openQuest
