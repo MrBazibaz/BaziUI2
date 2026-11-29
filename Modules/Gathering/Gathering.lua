@@ -266,6 +266,30 @@ local function difficultyFromLines(lines, profession, category)
     end
 end
 
+-- Thresholds are explicit per object; unknown objects retain neutral color.
+-- Initial calibration entry: Earthroot, pending boundary verification in Forever.
+local gatheringThresholds = {
+    herb = {["earthroot"] = {15, 40, 80, 115}},
+    ore = {},
+}
+local difficultyColors = {
+    {r=1,g=0.1,b=0.1}, {r=1,g=0.5,b=0},
+    {r=1,g=1,b=0}, {r=64/255,g=192/255,b=64/255},
+    {r=0.5,g=0.5,b=0.5},
+}
+local function predictedDifficulty(category, name)
+    if ns.IsSecret(name) or type(name) ~= "string" then return end
+    local thresholds = gatheringThresholds[category]
+    local limits = thresholds and thresholds[name:lower()]
+    if not limits then return end
+    local _, skill = G:GetGatheringSkill(category)
+    if not skill then return end
+    for i = 1, 4 do
+        if skill < limits[i] then return difficultyColors[i] end
+    end
+    return difficultyColors[5]
+end
+
 local function readDifficulty(unit, category, name)
     if not C_TooltipInfo then return neutralNameColor end
     local spell = G.professionSpells[category]
@@ -283,7 +307,7 @@ local function readDifficulty(unit, category, name)
     if name and not ns.IsSecret(title) and title == name then
         color = difficultyFromLines(lines, profession, category)
     end
-    return color or neutralNameColor
+    return color or predictedDifficulty(category, name) or neutralNameColor
 end
 
 local function unitPosition(unit)
