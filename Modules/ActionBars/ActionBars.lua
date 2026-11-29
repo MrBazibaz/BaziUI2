@@ -275,9 +275,10 @@ end
 local nativeShadows = {}
 local function refreshNativeShadow(frame, state)
     local left, bottom, right, top
-    local x, y = frame:GetLeft(), frame:GetBottom()
+    local anchor = state.anchor or frame
+    local x, y = anchor:GetLeft(), anchor:GetBottom()
     if state.enabled and frame:IsShown() and x and y then
-        local scale = frame:GetEffectiveScale()
+        local scale = anchor:GetEffectiveScale()
         for _, button in ipairs(state.buttons) do
             local bx, by, width, height = button:GetRect()
             if button:IsShown() and bx and by and width and height then
@@ -292,7 +293,7 @@ local function refreshNativeShadow(frame, state)
     state.hasBounds = left ~= nil
     if left then
         state.bounds:ClearAllPoints()
-        state.bounds:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", left - x, bottom - y)
+        state.bounds:SetPoint("BOTTOMLEFT", anchor, "BOTTOMLEFT", left - x, bottom - y)
         state.bounds:SetSize(right - left, top - bottom)
     end
     state.shadow:RefreshVisibility()
@@ -302,9 +303,11 @@ local function updateNativeShadow(frame, buttons, enabled)
     local state = nativeShadows[frame]
     if not state then
         state = {watched = {}}
-        state.bounds = CreateFrame("Frame", nil, frame)
-        state.bounds:SetAllPoints(frame)
-        state.shadow = M:CreateBarShadow(frame, function() return state.hasBounds == true end)
+        local layout = frameStates[frame]
+        state.anchor = layout and layout.totemAnchor or frame
+        state.bounds = CreateFrame("Frame", nil, state.anchor)
+        state.bounds:SetAllPoints(state.anchor)
+        state.shadow = M:CreateBarShadow(state.anchor, function() return state.hasBounds == true and frame:IsVisible() end)
         if not state.shadow then return end
         state.shadow:SetShadowBounds(state.bounds, 3)
         nativeShadows[frame] = state
@@ -317,7 +320,9 @@ local function updateNativeShadow(frame, buttons, enabled)
             end)
         end
         frame:HookScript("OnShow", state.Queue)
+        frame:HookScript("OnHide", state.Queue)
         frame:HookScript("OnSizeChanged", state.Queue)
+        if state.anchor ~= frame then state.anchor:HookScript("OnSizeChanged", state.Queue) end
     end
     state.buttons, state.enabled = buttons, enabled
     for _, button in ipairs(buttons) do
