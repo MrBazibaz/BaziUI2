@@ -6757,6 +6757,27 @@ function addon.Options:Create()
                     CreateSlider(panel,def[1],"",def[3],def[4],1,own[field],y,function(v) own[field]=v; module:Refresh() end)
                     y=y-65
                 end
+                for _, group in ipairs({
+                    {"Buffs","showBuffs","buff",18,25},
+                    {"Debuffs","showDebuffs","debuff",18,3},
+                    {"Castbar","showCastbar","cast",14,-3},
+                }) do
+                    CreateSection(panel,group[1],y)
+                    y=y-35
+                    local field=group[2]
+                    check("Show "..group[1],y,own[field] ~= false,function(v) own[field]=v; module:Refresh() end)
+                    y=y-40
+                    local prefix=group[3]
+                    for _, def in ipairs({
+                        {prefix=="cast" and "Height" or "Icon size",prefix=="cast" and "Height" or "Size",8,64,group[4]},
+                        {"Horizontal offset","X",-300,300,0},
+                        {"Vertical offset","Y",-300,300,prefix=="cast" and 0 or group[5]},
+                    }) do
+                        local key=prefix..def[2]
+                        CreateSlider(panel,def[1],"",def[3],def[4],1,own[key] or def[5],y,function(v) own[key]=v; module:Refresh() end)
+                        y=y-65
+                    end
+                end
             end
             panel:SetHeight(-y+30)
             else
