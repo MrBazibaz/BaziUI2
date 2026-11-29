@@ -849,7 +849,7 @@ function inventory.RefreshBags(rebuildMerchantLayout, prepareHidden)
                 local dim = targeting and not matches or not targeting and revealUpgrade and not revealed
                 button:SetAttribute("item2", itemSlot)
                 button:SetAttribute("bagItem", itemSlot)
-                local combatItem = itemSlot and item.class == 0 and item.itemID and mode == "bags" and not merchant
+                local combatItem = itemSlot and (item.class == 0 or item.class == 2) and item.itemID and mode == "bags" and not merchant
                 button:SetAttribute("combatItem", combatItem and ("item:" .. item.itemID) or nil)
                 button:SetAlpha(dim and 0.32 or 1)
                 button:ClearAllPoints()
