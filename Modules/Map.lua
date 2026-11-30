@@ -1149,6 +1149,52 @@ SlashCmdList.BAZIMAPLAYOUT = function()
     end
 end
 
+-- Manual test only: use the native zoom reset after layout has settled.
+SLASH_BAZIMAPZOOMTEST1 = "/bazimapzoomtest"
+SlashCmdList.BAZIMAPZOOMTEST = function()
+    if InCombatLockdown() or not world or not world:IsShown() or world:IsMaximized() then
+        print("BaziUI: Open the compact map outside combat first.")
+        return
+    end
+    local container = world.ScrollContainer
+    local lines = {}
+    local function snapshot(label)
+        lines[#lines+1] = label
+        for _, entry in ipairs({
+            {world,"GetCanvasScale"}, {container,"GetCanvasZoomPercent"},
+            {container,"GetWidth"}, {container,"GetHeight"},
+            {container,"GetHorizontalScroll"}, {container,"GetVerticalScroll"}
+        }) do
+            local obj, method = entry[1], entry[2]
+            if type(obj[method]) == "function" then
+                local ok,v = pcall(obj[method],obj)
+                if ok and (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v)) then
+                    lines[#lines+1] = method .. "=" .. tostring(v)
+                else lines[#lines+1] = method .. "=unavailable" end
+            end
+        end
+    end
+    snapshot("Before")
+    local zoom = container.GetCanvasZoomPercent and container:GetCanvasZoomPercent()
+    if (issecretvalue and issecretvalue(zoom)) or (canaccessvalue and not canaccessvalue(zoom)) or zoom ~= 0 then
+        lines[#lines+1] = "Skipped: zoom must be zero."
+    else
+        local obj = type(world.ResetZoom) == "function" and world or container
+        if type(obj.ResetZoom) == "function" then
+            local ok,err = pcall(obj.ResetZoom,obj)
+            lines[#lines+1] = "ResetZoom (" .. (obj == world and "world" or "container") .. "): " .. tostring(ok)
+        else lines[#lines+1] = "ResetZoom unavailable" end
+    end
+    snapshot("Immediately after")
+    C_Timer.After(0.5,function()
+        if world:IsShown() and not InCombatLockdown() then snapshot("After 0.5s") end
+        if addon.BugTab and addon.BugTab.AddDiagnostic then
+            addon.BugTab.AddDiagnostic("Map native zoom reset test",table.concat(lines,"\n"))
+            print("BaziUI: Zoom test saved to BugTab.")
+        end
+    end)
+end
+
 -- Read-only playback anchor diagnostic; safe to request during combat.
 SLASH_BAZIMAPPLAYDEBUG1 = "/bazimapplaydebug"
 SlashCmdList.BAZIMAPPLAYDEBUG = function()
