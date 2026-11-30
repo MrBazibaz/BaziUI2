@@ -1,4 +1,4 @@
--- Minimap information: follows FlareUI's three-state visibility and stat stacking.
+-- Minimap information: three-state visibility and stat stacking. See THIRD_PARTY_NOTICES.md.
 local addon = BaziUI
 addon.MinimapInfo = addon.MinimapInfo or {}
 local M = addon.MinimapInfo
@@ -93,7 +93,7 @@ local function refreshHover()
 end
 local function makeStats()
     if stats.fps or not cluster then return end
-    -- FlareUI anchors stats to the minimap frame, not to the Edit Mode cluster.
+    -- Anchor stats to the minimap frame, not to the Edit Mode cluster.
     -- Its border is a separate child of the cluster in Bazi UI.
     local anchor = addon.Minimap and addon.Minimap.Border or _G.Minimap or cluster
     local holder = CreateFrame("Frame", nil, anchor)

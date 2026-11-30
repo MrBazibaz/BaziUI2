@@ -15,3 +15,5 @@ This list is not a certification of redistribution rights for every bundled artw
 - Leatrix Maps 1.60.36: earlier source comments identify cross-checks of map IDs, coordinates and texture IDs and use of its zone table for UI map IDs and minimum fishing levels. Confirm the applicable data and code redistribution terms before release.
 
 - UnitFrames, PartyFrames, RaidFrames and BossFrames: source comments identify FlareUI as a layout reference and describe the implementation as original to Bazi UI. Blizzard portrait atlases and masks are used rather than excluded FlareUI artwork. Tooltip comments also identify FlareUI as a behavior reference. These descriptions are not an independent code-provenance audit.
+
+- MinimapInfo: original comments identify FlareUI as a reference for three-state visibility, stat stacking and anchoring to the minimap frame.
