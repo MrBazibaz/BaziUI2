@@ -17,3 +17,6 @@ This list is not a certification of redistribution rights for every bundled artw
 - UnitFrames, PartyFrames, RaidFrames and BossFrames: source comments identify FlareUI as a layout reference and describe the implementation as original to Bazi UI. Blizzard portrait atlases and masks are used rather than excluded FlareUI artwork. Tooltip comments also identify FlareUI as a behavior reference. These descriptions are not an independent code-provenance audit.
 
 - MinimapInfo: original comments identify FlareUI as a reference for three-state visibility, stat stacking and anchoring to the minimap frame.
+
+- ilvl Forever (Vannx): `Modules/ItemLevel.lua` identifies an adapted inspect workflow; `Modules/ILVLForeverPlayer.lua` explicitly identifies a port of `PlayerTooltip.lua`. Confirm original licensing and retain applicable copyright notices before distribution.
+- ForeverQuestTint: `Modules/VanillaQuestIDs.lua` identifies Classic quest ID ranges generated from Questie's database, with GPL-3.0 source attribution at https://www.curseforge.com/wow/addons/forever-quest-tint. Review GPL obligations for the combined distribution; see `LICENSE-GPL-3.0.txt`.
