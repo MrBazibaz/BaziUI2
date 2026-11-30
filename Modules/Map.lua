@@ -216,6 +216,18 @@ local function availableQuests(mapID)
     return points
 end
 
+-- Convert independently sourced flight-node world coordinates for the displayed zone.
+-- During migration keep the established point as a fallback if the client cannot project it.
+local function projectedPoint(mapID, point)
+    local source = point[7]
+    if not source or not C_Map.GetMapPosFromWorldPos or not CreateVector2D then return point end
+    local ok, returnedMap, position = pcall(C_Map.GetMapPosFromWorldPos, source[1], CreateVector2D(source[2], source[3]), mapID)
+    if not ok or returnedMap ~= mapID or not position then return point end
+    local x, y = position.x, position.y
+    if type(x) ~= "number" or type(y) ~= "number" or x < 0 or x > 1 or y < 0 or y > 1 then return point end
+    return {point[1], x * 100, y * 100, point[4], point[5], point[6]}
+end
+
 local function drawPoints(mapID, config)
     for _, button in ipairs(markers) do button:Hide() end
     for pin, shown in pairs(hiddenPins) do
@@ -287,7 +299,7 @@ local function drawPoints(mapID, config)
         for _, point in ipairs(data.points[mapID] or {}) do
             local category = pointTypes[point[1]]
             if category and map.GetOption(category) and not (config.hideTowns and townMaps[point[5]]) then
-                marker(point)
+                marker(projectedPoint(mapID, point))
             end
         end
     end

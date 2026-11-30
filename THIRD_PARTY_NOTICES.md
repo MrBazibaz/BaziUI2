@@ -85,3 +85,7 @@ Fishing table reconstructed from OpenMap Forever Fishing.lua (MIT, 0c8c81273e454
 ## Additional zone recommendations
 
 The three remaining zone ranges are retained as independently supported gameplay recommendations: Searing Gorge 43–50 (https://thewowdb.com/wow-forever/zone/searing-gorge-51/ and https://metaforge.app/wow-forever/database/zones/searing-gorge); Mount Hyjal 60 (endgame content, not an official zone band: https://metammo.com/wow-forever/map and https://games.cobaltgraphics.eu/wow-forever/leveling/zones/); Shen'dralas 35–45 (quest eligibility at 35, typical quest levels through 45: https://wow4ever.quest/en/articles/shendralas-guia-zona-wow-forever and https://db.icy-veins.com/wow-forever/quests/zones/shen-dralas/; map ID 2652 independently identified in OpenMap Forever Explore.lua). No numerical values changed. These are recommendations rather than authoritative server level restrictions. Map points remain pending.
+
+## Flight marker migration (test stage)
+
+All 65 existing flight markers uniquely matched by name and faction to OpenMap Forever FlightData.lua (MIT; 0c8c81273e454ae2a0079c9cdbe444fcf054d9c0, game build 1.60.1.70245). World coordinates are converted using the client's C_Map.GetMapPosFromWorldPos. Previous zone-local coordinates remain temporarily as a fallback pending in-game verification and removal; this stage does not clear the legacy point table for distribution. No artwork or flight paths imported. https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/FlightData.lua
