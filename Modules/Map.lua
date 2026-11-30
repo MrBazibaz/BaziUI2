@@ -1344,6 +1344,7 @@ SlashCmdList.BAZIMAPPLAYDEBUG = function()
     end
 end
 
+local backing
 local function applyChrome()
     if applyingChrome or InCombatLockdown() then return end
     applyingChrome = true
@@ -1383,22 +1384,17 @@ local function applyChrome()
         if GetCVar(cvar) == "1" then SetCVar(cvar, "0") end
     end
     if world.NavBar then world.NavBar:Hide() end
-    -- Compact the window by the same amount as its title spacer, preserving
-    -- the original 697 x 465 canvas at the observed stock window dimensions.
-    -- Use an absolute target, never subtract on repeated layout refreshes.
-    local spacer = world.TitleCanvasSpacerFrame
-    if not maximized and spacer then
-        if math.abs(world:GetWidth() - 1035) < 0.1 and math.abs(world:GetHeight() - 534) < 0.1 then
-            world:SetHeight(496)
-        end
-        for i = 1, spacer:GetNumPoints() do
-            local point, relative, relativePoint, x, y = spacer:GetPoint(i)
-            if point == "BOTTOMRIGHT" and relative == world and relativePoint == "TOPRIGHT" and y ~= -29 then
-                spacer:SetPoint(point, relative, relativePoint, x, -29)
-                break
-            end
-        end
+    -- Leave Blizzard's viewport and title spacer untouched. Move only our
+    -- visible chrome to meet the native viewport, avoiding native resize taint.
+    local topInset = 0
+    local viewportTop, worldTop = world.ScrollContainer:GetTop(), world:GetTop()
+    if not maximized and viewportTop and worldTop then
+        topInset = math.max(0, worldTop - viewportTop - 29)
     end
+    header:SetPoint("TOPLEFT", world, "TOPLEFT", 3, -3 - topInset)
+    header:SetPoint("TOPRIGHT", world, "TOPRIGHT", -3, -3 - topInset)
+    border:SetPoint("TOPLEFT", world, "TOPLEFT", 0, -topInset)
+    backing:SetPoint("TOPLEFT", world, "TOPLEFT", 3, -3 - topInset)
     local oldCount = _G.QuestLogCount
     if oldCount then oldCount:SetAlpha(0) end
     local nativeDisplay = native.MaximizeMinimizeFrame
@@ -1519,7 +1515,7 @@ local function install()
     -- Bazi's chrome and quest list need the same render order as the map canvas.
     if world.SetIsFrameBuffer then world:SetIsFrameBuffer(false) end
 
-    local backing = world:CreateTexture(nil, "BACKGROUND", nil, -7)
+    backing = world:CreateTexture(nil, "BACKGROUND", nil, -7)
     backing:SetPoint("TOPLEFT", 3, -3)
     backing:SetPoint("BOTTOMRIGHT", -3, 3)
     backing:SetColorTexture(0.095, 0.062, 0.043, 1)
