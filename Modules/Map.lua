@@ -1109,7 +1109,6 @@ local function applyChrome()
             world:SetFrameStrata(previousMapStrata)
             previousMapStrata = nil
         end
-        if world:GetFrameStrata() ~= "HIGH" then world:SetFrameStrata("HIGH") end
         header:SetFrameStrata("HIGH")
         border:SetFrameStrata("HIGH")
         native:SetFrameStrata("HIGH")
@@ -1147,20 +1146,6 @@ local function applyChrome()
     local quest = world.QuestLog or QuestMapFrame
     local questWidth = quest and quest:IsShown() and (world.questLogWidth or 333) or 0
     local canvas = world.ScrollContainer
-    -- Preserve native canvas anchors; reduce only the unused title spacer.
-    local spacer = world.TitleCanvasSpacerFrame
-    if spacer then
-        for i = 1, spacer:GetNumPoints() do
-            local point, relative, relativePoint, x, y = spacer:GetPoint(i)
-            if point == "BOTTOMRIGHT" and relative == world and relativePoint == "TOPRIGHT" then
-                local offset = -(header:GetHeight() + 3)
-                if y ~= offset then spacer:SetPoint(point, relative, relativePoint, x, offset) end
-                break
-            end
-        end
-    end
-    local strata = header:GetFrameStrata()
-    if canvas:GetFrameStrata() ~= strata then canvas:SetFrameStrata(strata) end
     local mapLevel = math.max(world:GetFrameLevel(), canvas:GetFrameLevel())
     local chromeStrata = header:GetFrameStrata()
     header:SetFrameLevel(math.max(mapLevel, native:GetFrameLevel(), border:GetFrameLevel()) + 12)
