@@ -64,7 +64,7 @@ end
 local function AddLine(label, value)
     if value and value ~= "" then tip:AddDoubleLine(label, tostring(value), 1, 0.79, 0.43, 1, 1, 1) end
 end
--- FlareUI pattern: Blizzard's status bar owns secure values and must
+-- Secure frame behavior: Blizzard's status bar owns secure values and must
 -- never be moved. Our bar is independent and tooltip padding is conditional.
 local healthMode
 local padded = false
@@ -119,7 +119,7 @@ local function UpdateHealth()
         SetNativeBarHidden(db.enabled and mode == "off")
         return
     end
-    -- FlareUI approach: never reanchor Blizzard's native status bar.
+    -- never reanchor Blizzard's native status bar.
     -- Its secure health values and layout belong to Blizzard.
     local native = _G.GameTooltipStatusBar or tip.StatusBar
     if not native then return end
@@ -146,7 +146,7 @@ local function UpdateHealth()
         SetNativeBarHidden(true)
         return
     end
-    -- FlareUI uses a fixed inset and never repositions its bar based
+    -- Use a fixed inset; never reposition the bar based
     -- on text width or tooltip contents. Only fall back if padding is secret.
     local placement = mode
     if mode == "insideBottom" and not SafeToPad() then placement = "below" end
@@ -213,9 +213,9 @@ local function RemoveLine(fragment, exact)
 end
 -- Reserve a real text row for the bar. Unlike SetPadding, this participates
 -- in Blizzard's own tooltip height calculation and works with unit-frame hints.
--- FlareUI removes the frame-settings hint and its preceding blank line.
+-- Remove the frame-settings hint and its preceding blank line.
 -- The hint is not unit data and otherwise occupies the health bar inset.
--- FlareUI ScrubLines: clear Blizzard's frame-settings hint and its
+-- Tooltip cleanup: clear Blizzard's frame-settings hint and its
 -- separator in the actual tooltip data pass. Do not Hide() fontstrings:
 -- hiding does not remove Blizzard's reserved text layout.
 local function ScrubFrameHint()
