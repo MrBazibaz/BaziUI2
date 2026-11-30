@@ -1208,9 +1208,14 @@ local function applyChrome()
         if GetCVar(cvar) == "1" then SetCVar(cvar, "0") end
     end
     if world.NavBar then world.NavBar:Hide() end
-    -- Compact only the native title spacer; leave canvas anchors and strata intact.
+    -- Compact the window by the same amount as its title spacer, preserving
+    -- the original 697 x 465 canvas at the observed stock window dimensions.
+    -- Use an absolute target, never subtract on repeated layout refreshes.
     local spacer = world.TitleCanvasSpacerFrame
     if not maximized and spacer then
+        if math.abs(world:GetWidth() - 1035) < 0.1 and math.abs(world:GetHeight() - 534) < 0.1 then
+            world:SetHeight(496)
+        end
         for i = 1, spacer:GetNumPoints() do
             local point, relative, relativePoint, x, y = spacer:GetPoint(i)
             if point == "BOTTOMRIGHT" and relative == world and relativePoint == "TOPRIGHT" and y ~= -29 then
