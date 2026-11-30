@@ -14,9 +14,11 @@ or declare the current package cleared for publication.
 - **FlareUI — Malkkav:** MIT-licensed code; design and behavior references and
   adapted minimap implementation. Credit to FlareUI.
   https://www.curseforge.com/wow/addons/flareui
-  Original version-specific copyright notice and license files must be obtained
-  and retained before release; the project page uses a generic MIT template.
-  Separate artwork and dependencies are not automatically covered.
+  Upstream license and copyright notice reproduced in LICENSES/FlareUI.txt
+  (source: https://github.com/Malkkav/FlareUI/blob/HEAD/LICENSE.txt).
+  Its scope expressly excludes FlareUI artwork, bar textures and icons;
+  verify that no excluded assets are distributed. Third-party dependencies
+  remain separately licensed. Exact historical version remains to be confirmed.
 - **Npc Icons / QuestieDB:** GPL-3.0 data provenance described in
   LICENSE-NPC-DATA.md. Full GPL text in LICENSE-GPL-3.0.txt.
   https://github.com/Questie/QuestieDB
@@ -28,7 +30,10 @@ or declare the current package cleared for publication.
   and applicable license notices in Modules/ActionBars/Libs.
 - **CallbackHandler-1.0:** BSD license; retain upstream copyright and complete
   license text. https://www.curseforge.com/wow/addons/callbackhandler/license
-  Exact upstream notice still needs to be retrieved.
+  The upstream Ace3 license is reproduced in LICENSES/Ace3.txt
+  (https://github.com/WoWUIDev/Ace3/blob/master/LICENSE.txt).
+  It includes a restriction on standalone redistribution; review its
+  applicability to the exact bundled CallbackHandler revision and GPL compatibility.
 - Thanks to Blizzard Entertainment for the game and its UI APIs.
   Bazi UI is an independent fan project, not endorsed by Blizzard.
 
@@ -47,8 +52,8 @@ description. Verify separately sourced icons, textures and audio.
   expression and database extraction.
 - ilvl Forever (Vannx): All Rights Reserved. Existing item-level files
   require permission or an independently authored replacement before release.
-- Obtain missing original FlareUI and CallbackHandler notices, and verify
-  the media sources and any remaining third-party notices.
+- Confirm historical version-specific notices, review Ace3 license compatibility,
+  and verify media sources and any remaining third-party notices.
 - Proposed combined-work license: GPL-3.0, subject to the owner's approval
   and clearance of all incompatible components. Existing GPL obligations
   remain applicable; this proposal is not a license grant for Bazi UI.
