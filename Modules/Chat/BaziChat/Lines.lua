@@ -3,7 +3,7 @@ local ns = BaziUI.Chat
 local Lines = {}
 ns.Lines = Lines
 
--- Everchat's touches on a chat line, composed in one place: short channel
+-- BaziChat's touches on a chat line, composed in one place: short channel
 -- names and the guild's coat of arms (Channels.lua), web links (Links.lua),
 -- then the time in front (Timestamps.lua). As each message arrives
 -- (AddMessage post-hook) its original text, event and time are remembered
@@ -83,7 +83,7 @@ local function Compose(chatFrame, original, entry)
 end
 
 -- The lines as the game writes them, for a before-and-after picture of the
--- same lines (/everchat plain): nothing composed, no time. Not saved.
+-- same lines (/BaziChat plain): nothing composed, no time. Not saved.
 local plain = false
 
 -- What a remembered line shows: composed, with its time, or as written.
@@ -256,13 +256,13 @@ function Lines.AddListener(fn)
 	table.insert(listeners, fn)
 end
 
--- The event of a history entry Everchat composed (nil for the others).
+-- The event of a history entry BaziChat composed (nil for the others).
 function Lines.EventOf(entry)
 	local original = entry and originals[entry]
 	return original and original.event
 end
 
--- The sender's GUID of a history entry Everchat composed, when it was readable
+-- The sender's GUID of a history entry BaziChat composed, when it was readable
 -- (the crests and crowns, Channels.lua).
 function Lines.GuidOf(entry)
 	local original = entry and originals[entry]
@@ -374,7 +374,7 @@ Lines.Plain = Plain
 Lines.Readable = Readable
 
 -- A window's lines as plain text, oldest first (Links.lua's copy window).
--- Lines Everchat composed are taken from their original text with their time
+-- Lines BaziChat composed are taken from their original text with their time
 -- and the channel's short name as shown ("[2. Trade]", not "[2. Trade -
 -- English]"), but every label kept: "[Guild]" rather than the badge, a
 -- channel's label even in its own tab. Secret messages can't be read and are
