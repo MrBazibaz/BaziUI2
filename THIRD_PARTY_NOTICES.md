@@ -20,3 +20,10 @@ This list is not a certification of redistribution rights for every bundled artw
 
 - ilvl Forever (Vannx): `Modules/ItemLevel.lua` identifies an adapted inspect workflow; `Modules/ILVLForeverPlayer.lua` explicitly identifies a port of `PlayerTooltip.lua`. Confirm original licensing and retain applicable copyright notices before distribution.
 - ForeverQuestTint: `Modules/VanillaQuestIDs.lua` identifies Classic quest ID ranges generated from Questie's database, with GPL-3.0 source attribution at https://www.curseforge.com/wow/addons/forever-quest-tint. Review GPL obligations for the combined distribution; see `LICENSE-GPL-3.0.txt`.
+
+## Release license review — 2026-11-30
+
+- FlareUI: the project description states that its code is MIT-licensed (https://www.curseforge.com/wow/addons/flareui). Obtain the original applicable copyright and MIT license text for the version used, and separately check any artwork and third-party components.
+- Leatrix Maps: the project license is All Rights Reserved unless explicitly stated otherwise (https://www.curseforge.com/wow/addons/leatrix-maps/license). Review MapData.lua for copied protected expression or database material; independently source game facts or obtain permission where necessary. Do not treat factual cross-checks alone as evidence of infringement.
+- ilvl Forever: the project lists All Rights Reserved (https://www.curseforge.com/wow/addons/ilvl-forever). The port identified in ILVLForeverPlayer.lua and adapted inspect workflow in ItemLevel.lua require provenance review, permission or an independent replacement before public distribution. Renaming identifiers or excluding a file from the TOC alone is insufficient if the original code remains in the distributed package.
+- Publication remains pending resolution of these issues, verification of original notices, and review of combined GPL obligations and remaining asset rights.
