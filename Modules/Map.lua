@@ -1542,6 +1542,29 @@ local function install()
             restorePosition()
         end
         applyChrome()
+        -- Native zoom bounds can be calculated before the compact spacer
+        -- is restored. Recalculate only at minimum zoom when fit is wrong.
+        if not InCombatLockdown() and not world:IsMaximized() then
+            local container = world.ScrollContainer
+            local canvas = world.GetCanvas and world:GetCanvas()
+            if canvas and container.GetCanvasZoomPercent and container.OnCanvasSizeChanged and world.GetCanvasScale then
+                local zoom = container:GetCanvasZoomPercent()
+                local scale = world:GetCanvasScale()
+                local w,h = canvas:GetSize()
+                local vw,vh = container:GetSize()
+                local function readableNumber(v)
+                    return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v)) and type(v) == "number"
+                end
+                if readableNumber(zoom) and zoom == 0 and readableNumber(scale)
+                    and readableNumber(w) and readableNumber(h) and readableNumber(vw) and readableNumber(vh)
+                    and w > 0 and h > 0 and vw > 0 and vh > 0 then
+                    local fit = math.min(vw / w, vh / h)
+                    if math.abs(scale - fit) > 0.001 then
+                        container:OnCanvasSizeChanged()
+                    end
+                end
+            end
+        end
         map.Refresh()
     end
     queueLayout = function()
