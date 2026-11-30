@@ -768,6 +768,21 @@ local function alignQuestCard(card, row, list, inset)
     end
 end
 
+-- Store the native font once per region so repeated refreshes do not
+-- compound the general font size adjustment.
+local mapQuestFonts = setmetatable({}, {__mode = "k"})
+local function applyMapQuestFont(region, key)
+    if not region or not region.GetFont or not region.SetFont then return end
+    local original = mapQuestFonts[region]
+    if not original then
+        local file, size, flags = region:GetFont()
+        if not file or not size then return end
+        original = {file, size, flags}
+        mapQuestFonts[region] = original
+    end
+    addon.Typography.Apply(region, "Map:" .. key, original[1], original[2], original[3], true)
+end
+
 local questListRows = setmetatable({}, {__mode = "k"})
 local function decorateQuestRow(row, list, activeRows, playbackParents)
     if not row:IsShown() then return end
@@ -793,6 +808,8 @@ local function decorateQuestRow(row, list, activeRows, playbackParents)
         display = {back = back}
         questListRows[row] = display
     end
+    applyMapQuestFont(row.Text, "QuestTitles")
+    applyMapQuestFont(row.TagText, "QuestTitles")
     alignQuestCard(display.back, row, list, 1)
     addon.Theme:PaintQuestCard(display.back)
     activeRows[questID], activeRows[row] = row, row
@@ -824,6 +841,7 @@ local function addMapProgress(list, rows)
         local label = objective.Text
         local bar = objectiveBars[objective]
         if row and label and objective:IsShown() then
+            applyMapQuestFont(label, "QuestObjectives")
             local textHeight = label:GetStringHeight()
             local metric = metrics[row] or {height = 1, bars = 0}
             metrics[row] = metric
@@ -836,6 +854,10 @@ local function addMapProgress(list, rows)
                     objectivesByQuest[id] = objectives
                 end
                 progress = objectiveProgress(mapObjectiveText(label:GetText()), objectives)
+            end
+            if not progress and math.abs(objective:GetHeight() - textHeight) > 0.01 then
+                objective:SetHeight(textHeight)
+                changed = true
             end
             if progress then
                 active[objective] = true
@@ -879,9 +901,9 @@ local function addMapProgress(list, rows)
     for row, display in pairs(questListRows) do
         local metric = metrics[row]
         local hasBars = metric and metric.bars > 0
-        if rows[row] and row.Text and metric and (hasBars or display.hasBars) then
+        if rows[row] and row.Text and metric then
             -- Native title padding and objective spacing are measured without scroll-relative positions.
-            local target = 14 + row.Text:GetHeight() + metric.height
+            local target = 14 + row.Text:GetStringHeight() + metric.height
             if math.abs(target - row:GetHeight()) > 0.01 then row:SetHeight(target); changed = true end
         end
         display.hasBars = hasBars
@@ -919,8 +941,7 @@ local function paintMapCategory(row, list, names)
         if region:IsObjectType("Texture") and region:GetWidth() > row:GetWidth() * 0.55 then region:SetAlpha(0) end
     end
     for _, region in pairs({row.NineSlice, row.Bg, row.Background}) do region:SetAlpha(0) end
-    local font, size, flags = GameFontNormal:GetFont()
-    addon.Typography.Apply(text, "Map:Header", font, size, flags, true)
+    applyMapQuestFont(text, "QuestCategories")
     text:SetTextColor(addon.Headers.Text("map", 1, 0.82, 0.49))
     card:Show()
 end
