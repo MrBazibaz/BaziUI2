@@ -1519,7 +1519,9 @@ local function install()
     backing:SetPoint("TOPLEFT", 3, -3)
     backing:SetPoint("BOTTOMRIGHT", -3, 3)
     backing:SetColorTexture(0.095, 0.062, 0.043, 1)
-    addon.Backgrounds.Track("map", backing)
+    -- The map artwork and quest card already have their own surfaces.
+    -- Do not composite another tinted surface behind both during map fading.
+    backing:Hide()
     header = CreateFrame("Frame", nil, world)
     header:SetPoint("TOPLEFT", 3, -3)
     header:SetPoint("TOPRIGHT", -3, -3)
