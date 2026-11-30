@@ -56,22 +56,28 @@ function M.ReadVerifiedScores()
     local now=GetTime()
     local instance=select(8,GetInstanceInfo())
     if not valid(instance) then sample=nil; return end
-    if not sample or sample.instance~=instance or sample.ac~=ac or sample.hc~=hc or a<sample.a.last or h<sample.h.last or cap~=sample.cap or now-sample.time>5 then
-        sample={instance=instance,ac=ac,hc=hc,cap=cap,time=now,a={last=a},h={last=h}}
+    if not sample or sample.instance~=instance or a<sample.a.last or h<sample.h.last or cap~=sample.cap or now-sample.time>5 then
+        sample={instance=instance,cap=cap,time=now,a={last=a,bases=ac,rates={}},h={last=h,bases=hc,rates={}}}
     end
     sample.time=now
+    -- Keep verified rates for each faction/base count within this match.
+    -- A change on one side must not discard the other side's observations.
     local function rate(t,value,bases)
-        if bases==0 then return 0 end
+        if t.bases~=bases then
+            t.bases,t.last=bases,value
+            t.firstTime,t.firstValue=nil,nil
+        end
+        if bases==0 then t.last=value; return 0 end
         if value>t.last then
             if t.firstTime then
                 local dt=now-t.firstTime
-                if dt>0 then t.rate=(value-t.firstValue)/dt end
+                if dt>0 then t.rates[bases]=(value-t.firstValue)/dt end
             else
                 t.firstTime,t.firstValue=now,value
             end
             t.last=value
         end
-        return t.rate
+        return t.rates[bases]
     end
     local ar,hr=rate(sample.a,a,ac),rate(sample.h,h,hc)
     if ar==nil or hr==nil then return end
