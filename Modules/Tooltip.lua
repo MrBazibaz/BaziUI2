@@ -297,7 +297,7 @@ local function UnitContent()
         if not db.hideFaction and isPlayer and Readable(faction) and type(faction) == "string"
             and not FindLine(faction) then tip:AddDoubleLine("Faction", faction, 0.73, 0.62, 0.48, 0.93, 0.88, 0.79) end
     end
-    -- PlayerItemLevel owns the player item-level line via its post-call.
+    -- ilvl Forever owns the player ilvl line via its own post-call.
     ScrubFrameHint()
     UpdateHealth()
 end

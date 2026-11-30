@@ -27,7 +27,3 @@ This list is not a certification of redistribution rights for every bundled artw
 - Leatrix Maps: the project license is All Rights Reserved unless explicitly stated otherwise (https://www.curseforge.com/wow/addons/leatrix-maps/license). Review MapData.lua for copied protected expression or database material; independently source game facts or obtain permission where necessary. Do not treat factual cross-checks alone as evidence of infringement.
 - ilvl Forever: the project lists All Rights Reserved (https://www.curseforge.com/wow/addons/ilvl-forever). The port identified in ILVLForeverPlayer.lua and adapted inspect workflow in ItemLevel.lua require provenance review, permission or an independent replacement before public distribution. Renaming identifiers or excluding a file from the TOC alone is insufficient if the original code remains in the distributed package.
 - Publication remains pending resolution of these issues, verification of original notices, and review of combined GPL obligations and remaining asset rights.
-
-## Replacement status
-
-The two identified ilvl Forever ports were removed from the current source tree. PlayerItemLevel.lua is a new native-API-only implementation; the old adapted inspection workflow was removed from ItemLevel.lua, leaving the independent character equipment labels and item tooltip helper. In-game verification and a further provenance review are required. Historical Git commits still contain the former implementation; do not distribute historical snapshots as release packages.

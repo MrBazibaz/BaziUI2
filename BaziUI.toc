@@ -19,7 +19,8 @@ Core\Headers.lua
 Core\UnitDifficulty.lua
 Modules\BugTab.lua
 Modules\ItemLevel.lua
-Modules\PlayerItemLevel.lua
+Modules\ILVLForeverPlayer.lua
+Modules\IlvlForeverPlayerTooltip.lua
 Modules\TooltipPresentation.lua
 Modules\TooltipContents.lua
 Modules\TooltipFonts.lua
