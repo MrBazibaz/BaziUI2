@@ -1226,6 +1226,17 @@ SlashCmdList.BAZIMAPLAYOUT = function()
     end
 end
 
+-- Manual isolation test: hide only Bazi's custom header, not native controls.
+SLASH_BAZIMAPHEADERTEST1 = "/bazimapheadertest"
+SlashCmdList.BAZIMAPHEADERTEST = function()
+    if InCombatLockdown() or not world or not world:IsShown() or not header or world:IsMaximized() then
+        print("BaziUI: Open the compact map outside combat first.")
+        return
+    end
+    header:SetShown(not header:IsShown())
+    print("BaziUI: Header " .. (header:IsShown() and "restored." or "hidden for test. Run command again to restore."))
+end
+
 -- Manual test only: probe native canvas size recalculation after layout has settled.
 SLASH_BAZIMAPZOOMTEST1 = "/bazimapzoomtest"
 SlashCmdList.BAZIMAPZOOMTEST = function()
@@ -1407,9 +1418,7 @@ local function applyChrome()
     local canvas = world.ScrollContainer
     local mapLevel = math.max(world:GetFrameLevel(), canvas:GetFrameLevel())
     local chromeStrata = header:GetFrameStrata()
-    -- Keep the custom header branch below the native quest branch. The
-    -- native controls may depend on GetParent(), so do not reparent them.
-    header:SetFrameLevel(math.max(mapLevel, native:GetFrameLevel(), border:GetFrameLevel()) + 1)
+    header:SetFrameLevel(math.max(mapLevel, native:GetFrameLevel(), border:GetFrameLevel()) + 12)
     placeWindowControls(maximized)
     if quest then
         quest:SetFrameStrata(chromeStrata)
@@ -1466,13 +1475,13 @@ local function applyChrome()
         options:ClearAllPoints()
         options:SetPoint("RIGHT", displayControl:IsShown() and displayControl or closeControl, "LEFT", -5, 0)
         options:SetSize(20, 20)
-        options:SetFrameLevel(math.max(header:GetFrameLevel(), list:GetFrameLevel()) + 3)
+        options:SetFrameLevel(header:GetFrameLevel() + 3)
         flatControl(options, "Settings")
         search:ClearAllPoints()
         search:SetPoint("LEFT", header, "LEFT", math.max(header:GetWidth() - questWidth + 7, 420), 0)
         search:SetPoint("RIGHT", options, "LEFT", -7, 0)
         search:SetHeight(17)
-        search:SetFrameLevel(math.max(header:GetFrameLevel(), list:GetFrameLevel()) + 2)
+        search:SetFrameLevel(header:GetFrameLevel() + 2)
     end
     local filter = world.WorldMapTrackingOptionsButton
     if filter then
