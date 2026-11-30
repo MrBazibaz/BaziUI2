@@ -1139,6 +1139,30 @@ SlashCmdList.BAZIMAPLAYOUT = function()
     inspect("Quest",world.QuestLog or QuestMapFrame)
     local list = QuestScrollFrame or (QuestMapFrame and QuestMapFrame.QuestsFrame)
     inspect("Quest list",list)
+    -- Read-only inspection of header controls and their inherited layers.
+    for _, entry in ipairs({{"Search",list and list.SearchBox},{"Settings",list and list.SettingsDropdown}}) do
+        local label,f=entry[1],entry[2]
+        if f then
+            local ok=pcall(function()
+                inspect(label,f)
+                for _,method in ipairs({"IsShown","IsVisible","IsEnabled","IsMouseEnabled","IsProtected"}) do
+                    if type(f[method])=="function" then
+                        local v=f[method](f)
+                        if (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v)) then
+                            lines[#lines+1]=label.." "..method.."="..tostring(v)
+                        end
+                    end
+                end
+                local parent=f:GetParent()
+                for i=1,5 do
+                    if not parent then break end
+                    inspect(label.." parent "..i,parent)
+                    parent=parent:GetParent()
+                end
+            end)
+            if not ok then lines[#lines+1]=label..": inspection incomplete" end
+        else lines[#lines+1]=label..": missing" end
+    end
     inspect("Quest backdrop",list and list.baziQuestBackdrop)
     for k,v in pairs(world) do
         if type(k) == "string" and k:lower():find("spacer") and type(v) == "table" and v.GetFrameLevel then inspect(k,v) end
