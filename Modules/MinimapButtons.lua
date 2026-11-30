@@ -225,9 +225,22 @@ local function refreshAddonButtons()
         if not (child.IsForbidden and child:IsForbidden()) then
             if not inCombat then
                 if not (child.IsProtected and child:IsProtected()) then
-                    if child.SetFixedFrameStrata then child:SetFixedFrameStrata(true) end
-                    if child.SetFixedFrameLevel then child:SetFixedFrameLevel(true) end
-                    setLayer(child, "FULLSCREEN_DIALOG", holder:GetFrameLevel() + 10)
+                    -- LibDBIcon locks both layer properties. Unlock before
+                    -- changing them, and use the same parent as our launcher
+                    -- so the minimap artwork cannot cover external buttons.
+                    if child:GetParent() ~= holder then
+                        if child.SetFixedFrameStrata then child:SetFixedFrameStrata(false) end
+                        if child.SetFixedFrameLevel then child:SetFixedFrameLevel(false) end
+                        child:SetParent(holder)
+                    end
+                    local level = holder:GetFrameLevel() + 10
+                    if child:GetFrameStrata() ~= "FULLSCREEN_DIALOG" or child:GetFrameLevel() ~= level then
+                        if child.SetFixedFrameStrata then child:SetFixedFrameStrata(false) end
+                        if child.SetFixedFrameLevel then child:SetFixedFrameLevel(false) end
+                        setLayer(child, "FULLSCREEN_DIALOG", level)
+                        if child.SetFixedFrameStrata then child:SetFixedFrameStrata(true) end
+                        if child.SetFixedFrameLevel then child:SetFixedFrameLevel(true) end
+                    end
                 end
             end
             if not (inCombat and child.IsProtected and child:IsProtected()) then
