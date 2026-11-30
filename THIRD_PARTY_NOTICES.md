@@ -8,3 +8,8 @@ Bazi UI includes adapted third-party components. Original copyright and license 
 - Bundled action-bar libraries: retain their original source headers and applicable license notices.
 
 This list is not a certification of redistribution rights for every bundled artwork, font, or sound; those require a separate release audit.
+
+## Additional provenance requiring verification before distribution
+
+- FlareUI, `Modules/Minimap.lua`: earlier source comments identify adapted square minimap presentation, secure micro menu and map mouse behavior. Confirm the original license and preserve any required notices before releasing these components.
+- Leatrix Maps 1.60.36: earlier source comments identify cross-checks of map IDs, coordinates and texture IDs and use of its zone table for UI map IDs and minimum fishing levels. Confirm the applicable data and code redistribution terms before release.
