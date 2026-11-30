@@ -483,7 +483,6 @@ local function HandleCommand(message)
         addon.AdventureUI.Open(command)
     elseif command == "help" then
         addon:Print("Commands: /bazi (open settings), /bazi move, /bazi help, /bazi version, /bazi reload, /bazi reset")
-        addon:Print("Diagnostics: /bazi inspect, /bazi inspectmap, /bazi inspecttemplates, /bazi inspectoptions, /bazi inspectuicontrols, /bazi inspectgamemenu, /bazi debugborder")
     elseif command == "version" then
         addon:Print("version " .. addon.version)
     elseif command == "reload" then
@@ -515,7 +514,7 @@ local function HandleCommand(message)
     elseif command == "reset" then
         StaticPopup_Show("BAZIUI_RESET_CONFIRM")
     else
-        addon:Print("Commands: /bazi, /bazi version, /bazi reload, /bazi reset, /bazi debugborder, /bazi inspect, /bazi inspectmap, /bazi inspecttemplates")
+        addon:Print("Commands: /bazi (open settings), /bazi move, /bazi help, /bazi version, /bazi reload, /bazi reset")
     end
 end
 
