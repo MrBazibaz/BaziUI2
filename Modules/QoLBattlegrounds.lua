@@ -2,7 +2,7 @@ local A = BaziUI
 local M = {}
 A.QoLBattlegrounds = M
 local preview = false
-local frame, label, badge
+local frame, label
 function M.Settings()
     local p = A.db and A.db.profile
     if not p or not p.qol then return end
@@ -87,8 +87,6 @@ function M:Refresh()
         frame:EnableMouse(false)
         label=frame:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
         label:SetPoint("CENTER")
-        badge=frame:CreateTexture(nil,"OVERLAY")
-        badge:SetPoint("RIGHT",label,"LEFT",-5,0)
         frame:Hide()
     end
     local faction,seconds
@@ -105,27 +103,14 @@ function M:Refresh()
         frame:SetPoint("TOP",UIParent,"TOP",c.x,-100+c.y)
     else frame:Hide(); return end
     local font,_,flags=label:GetFont()
-    label:SetFont(font,c.fontSize,"THICKOUTLINE")
-    label:SetShadowColor(0,0,0,1)
-    label:SetShadowOffset(2,-2)
+    label:SetFont(font,c.fontSize,"OUTLINE")
+    label:SetShadowColor(0,0,0,0.5)
+    label:SetShadowOffset(1,-1)
     label:SetTextColor(A.Headers.Text("settings",unpack(A.Theme.colors.headerText)))
     if faction=="Draw" then
         label:SetText("Draw predicted")
-        label:SetPoint("CENTER",frame,"CENTER",0,0)
-        badge:Hide()
     else
         label:SetText(string.format("%s wins in %02d:%02d",faction,math.floor(seconds/60),seconds%60))
-        local size=c.fontSize+4
-        badge:SetSize(size,size)
-        local atlas="UI-Character-Info-Honor-Icon-"..faction
-        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
-            badge:SetAtlas(atlas,false)
-        else
-            badge:SetTexture("Interface\\TargetingFrame\\UI-PVP-"..faction)
-            badge:SetTexCoord(0,1,0,1)
-        end
-        label:SetPoint("CENTER",frame,"CENTER",(size+5)/2,0)
-        badge:Show()
     end
     frame:Show()
 end
