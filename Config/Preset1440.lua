@@ -5834,7 +5834,6 @@ BaziUI.Database.bundledPresets["2560 x 1440"] = {
     ["windowHeight"] = 555,
     ["windowWidth"] = 1151,
     ["worldMap"] = {
-        ["crossings"] = true,
         ["discovery"] = false,
         ["fishing"] = true,
         ["graveyards"] = true,

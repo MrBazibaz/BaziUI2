@@ -24,7 +24,6 @@ map.pointOptions = {
     {"flights", "Show flight points"},
     {"transport", "Show boats, zeppelins and trams"},
     {"portals", "Show portals"},
-    {"crossings", "Show zone crossings"},
 }
 for _, option in ipairs(map.pointOptions) do defaults[option[1]] = true end
 local world, header, border, grip, readout, drag
@@ -147,7 +146,7 @@ end
 
 local townMaps = {[1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true}
 local atlases = {
-    Arrow = "Garr_LevelUpgradeArrow", Dungeon = "Dungeon", Dunraid = "Dungeon", Raid = "Raid",
+    Dungeon = "Dungeon", Dunraid = "Dungeon", Raid = "Raid",
     FlightA = "TaxiNode_Alliance", FlightH = "TaxiNode_Horde", FlightN = "TaxiNode_Neutral",
     TravelA = "Vehicle-TempleofKotmogu-CyanBall", TravelH = "Vehicle-TempleofKotmogu-CyanBall",
     TravelN = "Vehicle-TempleofKotmogu-CyanBall",
@@ -155,7 +154,7 @@ local atlases = {
     QuestOffer = "QuestNormal",
 }
 local pointTypes = {
-    Arrow = "crossings", Dungeon = "instances", Dunraid = "instances", Raid = "instances",
+    Dungeon = "instances", Dunraid = "instances", Raid = "instances",
     FlightA = "flights", FlightH = "flights", FlightN = "flights",
     TravelA = "transport", TravelH = "transport", TravelN = "transport",
     PortalA = "portals",
@@ -284,7 +283,7 @@ local function drawPoints(mapID, config)
             markers[count] = button
         end
         button.point = point
-        local size = map.GetOption("pointSize") * (kind == "Arrow" and 1.25 or 1)
+        local size = map.GetOption("pointSize")
         button:SetSize(size, size)
         button:SetFrameLevel(level)
         local atlas = atlases[kind]
@@ -296,10 +295,6 @@ local function drawPoints(mapID, config)
             button.icon:SetVertexColor(addon.Theme:Accent())
         elseif atlas and (not C_Texture or not C_Texture.GetAtlasInfo or C_Texture.GetAtlasInfo(atlas)) then
             button.icon:SetAtlas(atlas)
-            if kind == "Arrow" then
-                button.icon:SetDesaturated(true)
-                button.icon:SetVertexColor(addon.Theme:Accent())
-            end
         else
             button.icon:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
         end

@@ -4937,7 +4937,6 @@ BaziUI.Database.bundledDefaults = {
     ["windowHeight"] = 555,
     ["windowWidth"] = 1151,
     ["worldMap"] = {
-        ["crossings"] = true,
         ["discovery"] = false,
         ["fishing"] = true,
         ["hideTowns"] = false,

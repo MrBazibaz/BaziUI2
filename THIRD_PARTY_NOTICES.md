@@ -117,3 +117,7 @@ Both remaining tram coordinates are corroborated by the Forever city-map route l
 ## Client-derived entrance coordinates
 
 Three individual game coordinate facts sourced from Shortest Path Forever, GPL-3.0, Data/Portals.lua, commit e21632b6b49b11a9af7219be7c782bf7142ba6ff (https://github.com/cjber/shortest-path-forever/blob/e21632b6b49b11a9af7219be7c782bf7142ba6ff/Data/Portals.lua): AreaTrigger 2173 (Stormwind tram), 2175 (Ironforge tram), and instance 533 (Naxxramas). Source documents Wago DB2 build 1.60.1.71139 and classic-db. Existing names, destination map IDs and floor IDs preserved; old local coordinates removed. Full GPL text already included in LICENSE-GPL-3.0.txt. No routing implementation imported. Test all three positions in game. The Skyborne portal source uses world map 571; projection onto zone 1416 is not verified, so it remains pending along with 124 crossing markers. Earlier tram/Naxxramas position notes are superseded by this change.
+
+## Zone crossing removal
+
+At the project owner's request, all 124 legacy Arrow/zone crossing records, their display option, and associated marker rendering branches and preset defaults were removed. No replacement road data, code, or Polestar data imported. The existing portal marker and all other marker categories remain unchanged. Old saved profiles may retain an unused crossings key; it has no effect.
