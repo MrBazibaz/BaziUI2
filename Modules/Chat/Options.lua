@@ -225,7 +225,7 @@ function chat.CreatePage(parent, createSlider, artwork)
     end
 
     section("Appearance")
-    dropdown("Theme", "theme", choices("everchat", "Framed", "minimal", "Minimal", "classic", "Blizzard"))
+    dropdown("Theme", "theme", choices("bazi", "Framed", "minimal", "Minimal", "classic", "Blizzard"))
     dropdown("Metal", "themeMetal", choices("gold", "Gold", "silver", "Silver", "bronze", "Bronze"))
     dropdown("When inactive", "chatRest", choices("faded", "Faded", "hidden", "Hidden", "always", "Always visible"))
     slider("Message visibility (seconds)", 1, 120, function() return db.hideAtRestSeconds end,

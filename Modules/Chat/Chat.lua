@@ -1,4 +1,4 @@
--- Settings and integration for the MIT-licensed Everchat runtime. See Everchat/LICENSE.
+-- Settings and integration for the MIT-licensed Everchat runtime. See BaziChat/LICENSE and THIRD_PARTY_NOTICES.md.
 BaziUI.Chat = {}
 local ns = BaziUI.Chat
 
@@ -10,16 +10,16 @@ local DEFAULTS = {
 	-- Quests, items and spells other players link, named in this client's
 	-- language (Names.lua).
 	localNames = true,
-	-- Everchat's buttons on the side rail (Buttons.lua): copy, options and the
+	-- BaziChat's buttons on the side rail (Buttons.lua): copy, options and the
 	-- audio alerts' bell (railMute, below) by default.
 	railCopy = false,
 	railClear = false,
 	railOptions = true,
 	railRoll = false,
-	-- The chat's look (Theme.lua): "everchat", "minimal" (no frame on the
+	-- The chat's look (Theme.lua): "BaziChat", "minimal" (no frame on the
 	-- open tab) or "classic" (the game's own tabs and box); in the first two,
 	-- its metal, "gold", "silver" or "bronze".
-	theme = "everchat",
+	theme = "bazi",
 	themeMetal = "gold",
 	-- Chat bubbles (Fonts.lua): their font ("friz", the game's, or a chat
 	-- font's key) and size.
@@ -72,14 +72,14 @@ local DEFAULTS = {
 	mentions = true,
 	-- ...and the whisper sound plays (Alerts.lua).
 	mentionSound = true,
-	-- No Everchat sounds at all until turned back on: the rail's bell (Alerts.lua).
+	-- No BaziChat sounds at all until turned back on: the rail's bell (Alerts.lua).
 	soundsMuted = false,
 	railMute = true,
 	-- The whisper notices' switch (Whispers.lua), above the bell.
 	railWhispers = true,
 	-- The side bar's eye, going through the chat's states at rest (chatRest).
 	railHide = true,
-	-- No Everchat sounds in combat or inside instances (Alerts.lua).
+	-- No BaziChat sounds in combat or inside instances (Alerts.lua).
 	quietInCombat = false,
 	-- A mark before friends' and guild members' names in public channels (Channels.lua).
 	socialMarks = true,
@@ -107,6 +107,8 @@ local function settings()
             profile.chat[key] = type(value) == "table" and CopyTable(value) or value
         end
     end
+    -- Migrate the legacy framed theme without changing the saved layout.
+    if profile.chat.theme == "everchat" then profile.chat.theme = "bazi" end
     ns.db = profile.chat
     return ns.db
 end
@@ -252,15 +254,15 @@ end
 
 local function start(events)
     local db = settings()
-    local everchat = C_AddOns and C_AddOns.IsAddOnLoaded("Everchat")
-    if not db.enabled or everchat then
+    local conflictingChat = C_AddOns and C_AddOns.IsAddOnLoaded("Everchat")
+    if not db.enabled or conflictingChat then
         if db.nativeTimestamps then
             if C_CVar.GetCVar("showTimestamps") == "none" then
                 C_CVar.SetCVar("showTimestamps", db.nativeTimestamps)
             end
             db.nativeTimestamps = nil
         end
-        if db.enabled and everchat then ns.Print("Chat is paused while Everchat is loaded.") end
+        if db.enabled and conflictingChat then ns.Print("Chat is paused while Everchat is loaded.") end
         return
     end
     local timeFormat = C_CVar.GetCVar("showTimestamps")

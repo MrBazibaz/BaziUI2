@@ -4,7 +4,7 @@ local Theme = ns.Theme
 local Header = {}
 ns.Header = Header
 
--- The header. Everchat lays the docked tabs out itself, inside a frame that
+-- The header. BaziChat lays the docked tabs out itself, inside a frame that
 -- clips them: the strip scrolls smoothly when the tabs don't fit, and a tab is
 -- reordered by dragging it along the strip while the others slide to open a
 -- gap. The "+" follows the last tab (pinned at the right, next to a chevron
@@ -20,7 +20,7 @@ ns.Header = Header
 -- the strip docks it where the gap shows (while the cursor stays near the
 -- strip the window is invisible and a ghost tab rides the cursor).
 --
--- The order shown is Everchat's, saved per character: Blizzard keeps its own
+-- The order shown is BaziChat's, saved per character: Blizzard keeps its own
 -- (General and the combat log first, every other window after them).
 
 -- Temporary (whisper) tabs may carry secret names, so they keep Blizzard's
@@ -64,7 +64,7 @@ local function StripInset()
 end
 local GRIP_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconGripMove"
 local LIST_INSET = 4
--- Everchat's gold chevron (art/add-icons.py), of the "+"'s family and size:
+-- BaziChat's gold chevron (art/add-icons.py), of the "+"'s family and size:
 -- Blizzard's thin one (uitools-icon-chevron-down) tinted gold looked of
 -- another set beside the "+".
 local CHEVRON_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconChevron"
@@ -121,7 +121,7 @@ local addButton, titleBar, titleGrip
 local gripLetter
 -- Places the move grip (defined with it, below; the layout calls it).
 local PlaceGrip
--- Everchat's regions on Blizzard's overflow button.
+-- BaziChat's regions on Blizzard's overflow button.
 local chevron, chevronBack
 -- Unread marks: on the chevron, and on its list's rows (by row).
 local chevronMark
@@ -218,7 +218,7 @@ end
 local L = ns.L
 
 -- After Blizzard's OnEnter has built its tooltip (the tab's name and the
--- right-click line): the same in Everchat's small tooltip, like the "+" and
+-- right-click line): the same in BaziChat's small tooltip, like the "+" and
 -- the free space next to it, plus reordering while there's more than one tab
 -- and scrolling while some are out of view. A name that can't be read (a
 -- whisper's, in chat lockdown) keeps Blizzard's tooltip.
@@ -964,7 +964,7 @@ local function DockChanged()
 	return false
 end
 
--- `force`: something only Everchat knows changed (a tab's name).
+-- `force`: something only BaziChat knows changed (a tab's name).
 local function OnDockUpdated(force)
 	local selected = FCFDock_GetSelectedWindow(dock)
 	local selectionChanged = selected ~= lastSelected
@@ -1052,7 +1052,7 @@ local function OrderList(list)
 end
 
 -- Blizzard's button stays the thing that's clicked (its list selects windows
--- securely); Everchat swaps its art for a chevron and opens the list down
+-- securely); BaziChat swaps its art for a chevron and opens the list down
 -- into the chat instead of out to the side.
 local function StyleChevron()
 	local button = dock.overflowButton
@@ -1211,7 +1211,7 @@ end
 -- a disabled control (Material's 38%).
 local GRIP_OFF_ALPHA = 0.38
 local GAME_GRIP_OFF_ALPHA = 0.6
--- The game's gold made grey, as Everchat's grip is (desaturated).
+-- The game's gold made grey, as BaziChat's grip is (desaturated).
 local GAME_GRIP_OFF_GREY = 0.78
 
 -- The grip sits on the axis of the scroll bar below it (its arrows, its bar,
@@ -1277,7 +1277,7 @@ local function CreateTitleBar()
 		gripLetter:SetShown(game)
 		if game then
 			glow:Hide()
-			-- The colors of Everchat's own grip: a little darker gold at
+			-- The colors of BaziChat's own grip: a little darker gold at
 			-- rest, lighter under the mouse, grey while locked (there at a
 			-- disabled control's strength and only under the mouse; here it
 			-- always shows, so stronger, with nothing else marking the spot).
