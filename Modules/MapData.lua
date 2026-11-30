@@ -1247,8 +1247,8 @@ data.overlays = {
     },
 }
 
--- Zone levels: independently corroborated by OpenMap Forever Levels.lua (MIT),
--- with remaining legacy values retained pending separate verification.
+-- Zone levels: OpenMap Forever Levels.lua (MIT) and independently sourced recommendations.
+-- See THIRD_PARTY_NOTICES.md for the three additional zone ranges.
 data.zoneLevels = {
     [1411] = {1, 10},
     [1412] = {1, 10},
@@ -1264,7 +1264,7 @@ data.zoneLevels = {
     [1424] = {20, 30},
     [1425] = {40, 50},
     [1426] = {1, 10},
-    [1427] = {43, 50}, -- legacy; pending verification
+    [1427] = {43, 50}, -- Searing Gorge: independent Classic/Forever guides
     [1428] = {50, 58},
     [1429] = {1, 10},
     [1430] = {55, 60},
@@ -1289,10 +1289,10 @@ data.zoneLevels = {
     [1449] = {48, 55},
     [1451] = {55, 60},
     [1452] = {55, 60},
-    [2482] = {60, 60}, -- legacy; pending verification
+    [2482] = {60, 60}, -- Mount Hyjal: endgame recommendation, not official range
     [2521] = {1, 12},
     [2548] = {35, 45},
-    [2652] = {35, 45}, -- legacy; pending verification
+    [2652] = {35, 45}, -- Shen'dralas: quest eligibility to typical quest level
 }
 
 data.points = {
