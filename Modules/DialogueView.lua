@@ -191,9 +191,25 @@ end
 -- Spoken exposes its native gossip mute button through VoiceOver. Keep
 -- its own visibility and click handler as the source of truth.
 local gossipMuteNative, gossipMuteAlpha, gossipMuteMouse
+local gossipListenNative, gossipListenAlpha, gossipListenMouse
+local function syncGossipListen(source, active)
+    if gossipListenNative and (not active or gossipListenNative ~= source) then
+        gossipListenNative:SetAlpha(gossipListenAlpha)
+        gossipListenNative:EnableMouse(gossipListenMouse)
+        gossipListenNative = nil
+    end
+    if not active or not source or (source.IsForbidden and source:IsForbidden()) then return end
+    if not gossipListenNative then
+        gossipListenNative, gossipListenAlpha, gossipListenMouse = source, source:GetAlpha(), source:IsMouseEnabled()
+    end
+    if source:GetAlpha() ~= 0 then source:SetAlpha(0) end
+    if source:IsMouseEnabled() then source:EnableMouse(false) end
+end
 local function syncGossipMute()
     local api = _G.VoiceOver
     local source = api and api.DialogPlayButton and api.DialogPlayButton.muteButton
+    local listen = api and api.DialogPlayButton and api.DialogPlayButton.button
+    syncGossipListen(listen, main and main:IsShown() and current and current.native and listen)
     local control = main and main.gossipMute
     local active = control and main:IsShown() and current and current.native
         and source and source:IsShown() and not (source.IsForbidden and source:IsForbidden())
