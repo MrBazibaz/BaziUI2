@@ -745,12 +745,49 @@ local function applyQuestItem(row, record, offset)
     return false
 end
 
+-- Update existing objective artwork only; defer all secure layout work.
+local function refreshCombatObjectives()
+    if not frame or not frame:IsVisible() or not C_QuestLog.GetQuestObjectives then return end
+    local function readable(v)
+        return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
+    end
+    for _, row in ipairs(rows) do
+        if row:IsVisible() and row.questID then
+            local ok, objectives = pcall(C_QuestLog.GetQuestObjectives, row.questID)
+            if ok and readable(objectives) and type(objectives) == "table" then
+                for _, detail in ipairs(row.details or {}) do
+                    local objective = detail.objectiveIndex and objectives[detail.objectiveIndex]
+                    if detail:IsVisible() and readable(objective) and type(objective) == "table" then
+                        local have, need, finished, label = objective.numFulfilled, objective.numRequired, objective.finished, objective.text
+                        if readable(have) and readable(need) and readable(finished) and readable(label) then
+                            local counted = readableNumber(have) and readableNumber(need) and need > 0
+                            finished = finished or counted and have >= need
+                            if type(label) == "string" then
+                                if counted then label = label:gsub('^%d+/%d+%s+', ''):gsub('%s*:%s*%d+/%d+$', '') end
+                                detail.text:SetText(label)
+                            end
+                            detail.text:SetTextColor(unpack(finished and completedObjectiveColor or objectiveColor))
+                            detail.count:SetText(counted and not finished and (have .. '/' .. need) or '')
+                            detail.check:SetShown(not not finished)
+                            if counted and detail.bar:IsShown() then
+                                detail.bar:SetMinMaxValues(0, need)
+                                detail.bar:SetValue(math.min(have, need))
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 local pendingRefresh
 function tracker.Refresh()
     local db = tracker.Settings()
     tracker.RefreshTimers()
     if InCombatLockdown and InCombatLockdown() and (itemButtonsCreated or (db.enabled and db.showItems)) then
         pendingRefresh = true
+        refreshCombatObjectives()
         return
     end
     pendingRefresh = false
@@ -969,10 +1006,11 @@ function tracker.Refresh()
             local height, detailCount = inset + math.max(row.name:GetStringHeight(), badgeHeight, item and 22 or 0) + 4, 0
             local objectives = record.objectives
             if record.done then objectives = {{text = 'Ready for turn-in', finished = true}} end
-            for _, objective in ipairs(not questCollapsed[record.id] and objectives or {}) do
+            for objectiveIndex, objective in ipairs(not questCollapsed[record.id] and objectives or {}) do
                 if type(objective.text) == 'string' and objective.text ~= '' then
                     detailCount = detailCount + 1
                     local detail = objectiveRow(row, detailCount)
+                    detail.objectiveIndex = not record.done and objectiveIndex or nil
                     local have, need = objective.numFulfilled, objective.numRequired
                     local counted = readableNumber(have) and readableNumber(need) and need > 0
                     local finished = objective.finished or counted and have >= need
