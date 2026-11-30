@@ -89,3 +89,7 @@ The three remaining zone ranges are retained as independently supported gameplay
 ## Flight marker migration (test stage)
 
 All 65 existing flight markers uniquely matched by name and faction to OpenMap Forever FlightData.lua (MIT; 0c8c81273e454ae2a0079c9cdbe444fcf054d9c0, game build 1.60.1.70245). World coordinates are converted using the client's C_Map.GetMapPosFromWorldPos. Previous zone-local coordinates remain temporarily as a fallback pending in-game verification and removal; this stage does not clear the legacy point table for distribution. No artwork or flight paths imported. https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/FlightData.lua
+
+## Flight marker migration completion
+
+The user confirmed visual appearance and successful client projection in the tested zone (1 projected, 0 fallback, no missing entries). Removed all 65 legacy flight marker coordinate pairs. Flight markers now use the OpenMap world coordinates exclusively; failed projections are skipped and recorded by GetProjectionStats(). Other zones still require runtime coverage testing. Other marker categories are not changed.

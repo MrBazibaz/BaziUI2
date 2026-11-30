@@ -217,7 +217,7 @@ local function availableQuests(mapID)
 end
 
 -- Convert independently sourced flight-node world coordinates for the displayed zone.
--- During migration keep the established point as a fallback if the client cannot project it.
+-- Skip points that cannot be projected; never use legacy coordinates.
 local projectionStats = { projected = 0, fallback = 0, missing = {} }
 function map.GetProjectionStats() return projectionStats end
 
@@ -225,9 +225,8 @@ local function projectedPoint(mapID, point)
     local source = point[7]
     if not source then return point end
     local function fallback()
-        projectionStats.fallback = projectionStats.fallback + 1
         projectionStats.missing[#projectionStats.missing + 1] = point[4]
-        return point
+        return nil
     end
     if not C_Map.GetMapPosFromWorldPos or not CreateVector2D then return fallback() end
     local ok, returnedMap, position = pcall(C_Map.GetMapPosFromWorldPos, source[1], CreateVector2D(source[2], source[3]), mapID)
@@ -310,7 +309,8 @@ local function drawPoints(mapID, config)
         for _, point in ipairs(data.points[mapID] or {}) do
             local category = pointTypes[point[1]]
             if category and map.GetOption(category) and not (config.hideTowns and townMaps[point[5]]) then
-                marker(projectedPoint(mapID, point))
+                local projected = projectedPoint(mapID, point)
+                if projected then marker(projected) end
             end
         end
     end
