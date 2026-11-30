@@ -33,12 +33,9 @@ local function build()
         layout:SetColorTexture(0.28, 0.16, 0.22, 1)
         card:SetHitRectInsets(0, 0, -98, 0)
         card:SetScript("OnClick", function()
-            if not BaziUIDB.profiles[preset] then
-                help:SetText("This layout is not available yet.")
-                return
-            end
-            if not database:FinishSetup(preset) then
-                help:SetText("Finish setup after combat.")
+            local ok, reason = database:FinishSetup(preset)
+            if not ok then
+                help:SetText(reason or "Finish setup after combat.")
             end
         end)
     end

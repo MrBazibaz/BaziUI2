@@ -93,8 +93,21 @@ function database:FinishSetup(preset, modules)
     if not current or not current.setupPending then return end
     if not preset then current.setupPending = nil; return end
     if InCombatLockdown() then return false end
-    local source = BaziUIDB.profiles[preset] or BaziUIDB.profiles[BaziUIDB.defaultProfile]
-    local settings = CopyDefaults(source or current.settings, {})
+    local source = BaziUIDB.profiles[preset]
+    if preset == "1920 x 1080" then
+        source = source or BaziUIDB.profiles["2560 x 1440"]
+    end
+    if not source then return false, "This layout is not available yet." end
+    local settings = CopyDefaults(source, {})
+    if preset == "1920 x 1080" then
+        local setCVar = C_CVar and C_CVar.SetCVar or SetCVar
+        if not setCVar then return false, "UI scale is unavailable." end
+        local ok = pcall(function()
+            setCVar("uiScale", "0.65")
+            setCVar("useUiScale", "1")
+        end)
+        if not ok then return false, "Unable to apply UI scale." end
+    end
     settings.chat = settings.chat or {}
     settings.chat.hideCombatLogTab = true
     settings.chat.applyProfileTabs = settings.chat.profileTabs ~= nil or nil
