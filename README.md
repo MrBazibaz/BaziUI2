@@ -1,35 +1,49 @@
 # Bazi UI
 
-A modular World of Warcraft UI addon for the WoW Forever client.
+A modular, ready-to-play interface suite built for World of Warcraft Forever.
 
-## Visual design system
+Bazi UI brings a consistent gold, bronze and royal-purple visual style to the interface while providing extensive customization through a single settings window.
 
-The in-game Blizzard Character Pane is the visual source of truth for BaziUI.
+## Features
 
-- All panels and windows must follow the Character Pane's existing palette, materials, borders, contrast, and overall visual language.
-- Do not introduce a separate palette for individual modules. Spellbook, bags, quest log, minimap, and future modules should look like parts of the same interface.
-- Interactive buttons use **Royal Purple** as the deliberate accent color. This is the primary exception to the Character Pane-derived palette.
-- Do not guess or hard-code replacement panel colors from an unrelated palette. Sample or match the actual Character Pane artwork when implementing the theme.
-- Preserve the familiar WoW layout and Blizzard character-pane identity; this is a coherent reskin, not a redesign of the interface.
+- Custom player, target, focus, pet, party, raid and boss frames
+- Action bars, cast bars, buffs and nameplates
+- Minimap, world map and quest tracker
+- Chat, inventory, loot rolls and inventory cleanup
+- Damage meter, smart alerts and dynamic activity dashboard
+- Gathering assistance and buff reminders
+- Battleground information and flag carrier frames
+- Character, session, daily and lifetime activity statistics
+- Layout movers, profiles and first-use guides
 
-### Design rule
+## Installation
 
-> Character Pane defines the BaziUI visual identity. Royal Purple defines interactive buttons.
+1. Extract the BaziUI folder into your game's Interface/AddOns directory.
+2. Enable Bazi UI in the addon list and log in.
+3. On first installation, select the layout matching your resolution.
 
-## Current foundation (0.1.0)
+The primary development resolution is 2560 x 1440. A 1920 x 1080 layout is also provided and applies a 65% game UI scale during setup. Other resolutions may require manual adjustments.
 
-- /bazi and /bui open the configuration window.
-- General page with initial UI scale and default font-size settings.
-- Left-side navigation scaffold for planned modules.
-- Theme tokens for the shared visual system and Royal Purple buttons.
-- Saved global settings in BaziUIDB.
+## Commands
 
-## Development notes
+| Command | Description |
+| --- | --- |
+| `/bazi` or `/bui` | Open settings |
+| `/stats` | Open activity statistics |
+| `/today` | View daily statistics |
+| `/session` | View current session statistics |
+| `/lifetime` | View lifetime statistics |
 
-The current client build reported by the project owner is 1.60 / build 70938 / interface 16001. Compatibility must be tested in the actual WoW Forever client.
+Spoken is recommended for the NPC dialogue experience but is not required for the core interface.
 
-The initial options pages for modules other than General are navigation placeholders. No unit frames, nameplates, action bars, or other gameplay modules are implemented yet.
+## Compatibility and support
 
-## License
+Designed for WoW Forever (interface 16001). Compatibility with Retail and other Classic clients is not claimed.
 
-License and third-party asset policy still need to be decided before public distribution.
+Report bugs through [GitHub Issues](https://github.com/MrBazibaz/BaziUI2/issues). Include your addon version, steps to reproduce, and any relevant BugTab errors. Avoid sharing personal information or complete SavedVariables files unless necessary.
+
+## Development and third-party notices
+
+Development guidelines are in Reference/. Third-party license notices are retained alongside their respective components. See LICENSE-GPL-3.0.txt and LICENSE-NPC-DATA.md for the NPC data license and attribution.
+
+Public distribution requires confirmation of the applicable licenses and redistribution rights for all bundled components and assets.
