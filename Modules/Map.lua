@@ -218,17 +218,28 @@ end
 
 -- Convert independently sourced flight-node world coordinates for the displayed zone.
 -- During migration keep the established point as a fallback if the client cannot project it.
+local projectionStats = { projected = 0, fallback = 0, missing = {} }
+function map.GetProjectionStats() return projectionStats end
+
 local function projectedPoint(mapID, point)
     local source = point[7]
-    if not source or not C_Map.GetMapPosFromWorldPos or not CreateVector2D then return point end
+    if not source then return point end
+    local function fallback()
+        projectionStats.fallback = projectionStats.fallback + 1
+        projectionStats.missing[#projectionStats.missing + 1] = point[4]
+        return point
+    end
+    if not C_Map.GetMapPosFromWorldPos or not CreateVector2D then return fallback() end
     local ok, returnedMap, position = pcall(C_Map.GetMapPosFromWorldPos, source[1], CreateVector2D(source[2], source[3]), mapID)
-    if not ok or returnedMap ~= mapID or not position then return point end
+    if not ok or returnedMap ~= mapID or not position then return fallback() end
     local x, y = position.x, position.y
-    if type(x) ~= "number" or type(y) ~= "number" or x < 0 or x > 1 or y < 0 or y > 1 then return point end
+    if type(x) ~= "number" or type(y) ~= "number" or x < 0 or x > 1 or y < 0 or y > 1 then return fallback() end
+    projectionStats.projected = projectionStats.projected + 1
     return {point[1], x * 100, y * 100, point[4], point[5], point[6]}
 end
 
 local function drawPoints(mapID, config)
+    projectionStats = { projected = 0, fallback = 0, missing = {} }
     for _, button in ipairs(markers) do button:Hide() end
     for pin, shown in pairs(hiddenPins) do
         pin:SetAlpha(shown)
