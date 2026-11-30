@@ -77,3 +77,7 @@ Overlay rows converted from OpenMap's MIT-licensed Forever data (game build 1.60
 ## Zone level cross-check
 
 40 existing zone ranges independently corroborated against OpenMap Forever Levels.lua (MIT; upstream 0c8c81273e454ae2a0079c9cdbe444fcf054d9c0, cited Warcraft Wiki zone-level sources). Remaining ranges are explicitly marked legacy pending verification. No numeric values changed in this step. https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/Levels.lua
+
+## Fishing data replacement
+
+Fishing table reconstructed from OpenMap Forever Fishing.lua (MIT, 0c8c81273e454ae2a0079c9cdbe444fcf054d9c0), whose source is cMaNGOS classic-db game fishing values. Negative base values are clamped to 1 to preserve the UI's minimum display. The three exceptional subzone minimums are independently corroborated by https://wowcamp.fun/en/guides/fishing/ and https://hearthproof.com/professions/fishing/ (Jaguero Isle 205, Jademir Lake and Azshara Bay of Storms 330). All 43 displayed values match the previous table. No guide prose copied. https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/Fishing.lua
