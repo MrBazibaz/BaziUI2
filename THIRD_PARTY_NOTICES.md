@@ -93,3 +93,7 @@ All 65 existing flight markers uniquely matched by name and faction to OpenMap F
 ## Flight marker migration completion
 
 The user confirmed visual appearance and successful client projection in the tested zone (1 projected, 0 fallback, no missing entries). Removed all 65 legacy flight marker coordinate pairs. Flight markers now use the OpenMap world coordinates exclusively; failed projections are skipped and recorded by GetProjectionStats(). Other zones still require runtime coverage testing. Other marker categories are not changed.
+
+## Instance marker migration (partial)
+
+26 existing dungeon/raid entrance coordinates sourced from OpenMap Forever Places.lua (MIT, 0c8c81273e454ae2a0079c9cdbe444fcf054d9c0). World positions use the previously tested client projection; zone-local positions match existing display coordinates exactly. Existing UI floor IDs are retained pending independent verification. Multiple-entrance complexes and unmatched markers remain pending: Stratholme (Main Gate), Stratholme (Service Gate), Naxxramas, Blackrock Mountain, Blackrock Mountain, Dire Maul (North), Dire Maul (West), Dire Maul (East), Dire Maul (East), Ahn'Qiraj. No art imported. https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/Places.lua

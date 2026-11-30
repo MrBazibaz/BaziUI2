@@ -1312,7 +1312,7 @@ data.points = {
         {"Arrow", 29.6, 67.5, "Faldir's Cove", 1417},
     },
     [1418] = {
-        {"Dungeon", 44.6, 12.1, "Uldaman", nil, {230, 231}},
+        {"Dungeon", nil, nil, "Uldaman", nil, {230, 231}, {0, -6060.2, -2955}},
         {"FlightH", nil, nil, "Kargath", nil, nil, {0, -6634, -2180.1}},
         {"Arrow", 51.1, 14.8, "Loch Modan", 1432},
         {"Arrow", 5.3, 61.1, "Searing Gorge", 1427},
@@ -1323,7 +1323,7 @@ data.points = {
         {"Arrow", 52.2, 10.7, "Swamp of Sorrows", 1435},
     },
     [1420] = {
-        {"Dungeon", 82.6, 33.8, "Scarlet Monastery", nil, {302, 303, 304, 305}},
+        {"Dungeon", nil, nil, "Scarlet Monastery", nil, {302, 303, 304, 305}, {0, 2892.2, -811.3}},
         {"Arrow", 83.4, 70.6, "Western Plaguelands", 1422},
         {"Arrow", 61.9, 65.0, "Undercity", 1458},
         {"Arrow", 54.9, 72.7, "Silverpine Forest", 1421},
@@ -1331,13 +1331,13 @@ data.points = {
         {"TravelH", 60.6, 58.9, "Zeppelin to Orgrimmar", 1411},
     },
     [1421] = {
-        {"Dungeon", 44.8, 67.8, "Shadowfang Keep", nil, {310, 316, 315}},
+        {"Dungeon", nil, nil, "Shadowfang Keep", nil, {310, 316, 315}, {0, -231, 1571.6}},
         {"FlightH", nil, nil, "The Sepulcher", nil, nil, {0, 478.9, 1536.6}},
         {"Arrow", 66.3, 79.8, "Hillsbrad Foothills", 1424},
         {"Arrow", 67.7, 5.0, "Tirisfal Glades", 1420},
     },
     [1422] = {
-        {"Dungeon", 69.7, 73.2, "Scholomance", nil, {306, 307, 308, 309}},
+        {"Dungeon", nil, nil, "Scholomance", nil, {306, 307, 308, 309}, {0, 1274.8, -2552.6}},
         {"FlightA", nil, nil, "Chillwind Camp", nil, nil, {0, 931.3, -1430.1}},
         {"Arrow", 44.1, 87.1, "Alterac Mountains", 1416},
         {"Arrow", 28.6, 57.5, "Tirisfal Glades", 1420},
@@ -1371,7 +1371,7 @@ data.points = {
         {"Arrow", 76.9, 61.0, "The Hinterlands", 1425},
     },
     [1426] = {
-        {"Dungeon", 24.3, 39.8, "Gnomeregan", nil, {226, 227, 228, 229}},
+        {"Dungeon", nil, nil, "Gnomeregan", nil, {226, 227, 228, 229}, {0, -5162.7, 931.6}},
         {"Arrow", 84.3, 31.1, "Loch Modan", 1432},
         {"Arrow", 82.2, 53.5, "Loch Modan", 1432},
         {"Arrow", 30.5, 34.5, "Wetlands", 1437},
@@ -1426,7 +1426,7 @@ data.points = {
         {"Arrow", 96.5, 70.1, "Swamp of Sorrows", 1435},
     },
     [1434] = {
-        {"Raid", 53.9, 17.6, "Zul'Gurub", nil, {233}},
+        {"Raid", nil, nil, "Zul'Gurub", nil, {233}, {0, -11916.1, -1224.6}},
         {"FlightA", nil, nil, "Booty Bay", nil, nil, {0, -14473, 464.1}},
         {"FlightH", nil, nil, "Booty Bay", nil, nil, {0, -14444.3, 509.6}},
         {"FlightH", nil, nil, "Grom'gol", nil, nil, {0, -12414.2, 146.3}},
@@ -1437,13 +1437,13 @@ data.points = {
         {"TravelN", 25.7, 73.1, "Boat to Ratchet", 1413},
     },
     [1435] = {
-        {"Dungeon", 69.9, 53.6, "Temple of Atal'Hakkar", nil, {220}},
+        {"Dungeon", nil, nil, "Temple of Atal'Hakkar", nil, {220}, {0, -10170.1, -3996}},
         {"FlightH", nil, nil, "Stonard", nil, nil, {0, -10457, -3279.2}},
         {"Arrow", 3.7, 61.1, "Deadwind Pass", 1430},
         {"Arrow", 33.4, 74.8, "Blasted Lands", 1419},
     },
     [1436] = {
-        {"Dungeon", 42.5, 71.7, "The Deadmines", nil, {291, 292}},
+        {"Dungeon", nil, nil, "The Deadmines", nil, {291, 292}, {0, -11207.8, 1681.2}},
         {"FlightA", nil, nil, "Sentinel Hill", nil, nil, {0, -10628.9, 1036.7}},
         {"Arrow", 62.0, 17.9, "Elwynn Forest", 1429},
         {"Arrow", 67.9, 62.8, "Duskwood", 1431},
@@ -1457,7 +1457,7 @@ data.points = {
         {"TravelA", 4.7, 63.8, "Boat to Theramore", 1445},
     },
     [1453] = {
-        {"Dungeon", 52.4, 70.0, "The Stockade", nil, {225}},
+        {"Dungeon", nil, nil, "The Stockade", nil, {225}, {0, -8762.4, 848}},
         {"FlightA", nil, nil, "Stormwind", nil, nil, {0, -8832.8, 478.6}},
         {"Arrow", 74.5, 92.3, "Elwynn Forest", 1429},
         {"TravelA", 66.6, 34.7, "Tram to Tinker Town", 1455},
@@ -1498,9 +1498,9 @@ data.points = {
         {"TravelH", 34.3, 26.1, "Zeppelin to Zephras Isle", 2521},
     },
     [1413] = {
-        {"Dungeon", 46.0, 36.4, "Wailing Caverns", nil, {279}},
-        {"Dungeon", 42.9, 90.2, "Razorfen Kraul", nil, {301}},
-        {"Dungeon", 49.0, 93.9, "Razorfen Downs", nil, {300}},
+        {"Dungeon", nil, nil, "Wailing Caverns", nil, {279}, {1, -751.1, -2209.2}},
+        {"Dungeon", nil, nil, "Razorfen Kraul", nil, {301}, {1, -4459.4, -1660.2}},
+        {"Dungeon", nil, nil, "Razorfen Downs", nil, {300}, {1, -4662.9, -2535.9}},
         {"FlightH", nil, nil, "Camp Taurajo", nil, nil, {1, -2380.7, -1882.7}},
         {"FlightH", nil, nil, "Crossroads", nil, nil, {1, -441.8, -2596.1}},
         {"FlightN", nil, nil, "Ratchet", nil, nil, {1, -894.6, -3773}},
@@ -1528,7 +1528,7 @@ data.points = {
         {"TravelA", 30.5, 40.9, "Boat to Stormwind City", 1453},
     },
     [1440] = {
-        {"Dungeon", 14.5, 14.2, "Blackfathom Deeps", nil, {221, 222, 223}},
+        {"Dungeon", nil, nil, "Blackfathom Deeps", nil, {221, 222, 223}, {1, 4249.1, 748.4}},
         {"FlightA", nil, nil, "Astranaar", nil, nil, {1, 2827.3, -289.2}},
         {"FlightH", nil, nil, "Splintertree Post", nil, nil, {1, 2302.4, -2524.6}},
         {"FlightH", nil, nil, "Zoram'gar Outpost", nil, nil, {1, 3374.7, 997}},
@@ -1555,7 +1555,7 @@ data.points = {
         {"Arrow", 37.9, 67.8, "Sun Rock Retreat", 1442},
     },
     [1443] = {
-        {"Dungeon", 29.1, 62.5, "Maraudon", nil, {280, 281}},
+        {"Dungeon", nil, nil, "Maraudon", nil, {280, 281}, {1, -1432.7, 2925}},
         {"FlightA", nil, nil, "Nijel's Point", nil, nil, {1, 139.2, 1325.8}},
         {"FlightH", nil, nil, "Shadowprey Village", nil, nil, {1, -1767.6, 3263.9}},
         {"Arrow", 53.4, 5.9, "Stonetalon Mountains", 1442},
@@ -1576,14 +1576,14 @@ data.points = {
     },
     [1445] = {
         {"Dungeon", 75.3, 14.1, "Alcaz Prison", nil},
-        {"Raid", 52.6, 76.8, "Onyxia's Lair", nil, {248}},
+        {"Raid", nil, nil, "Onyxia's Lair", nil, {248}, {1, -4753.3, -3752.4}},
         {"FlightA", nil, nil, "Theramore", nil, nil, {1, -3825.4, -4516.6}},
         {"FlightH", nil, nil, "Brackenwall Village", nil, nil, {1, -3147.4, -2842.2}},
         {"Arrow", 30.0, 47.1, "The Barrens", 1413},
         {"TravelA", 71.7, 56.7, "Boat to Menethil Harbor", 1437},
     },
     [1446] = {
-        {"Dungeon", 38.7, 20.0, "Zul'Farrak", nil, {219}},
+        {"Dungeon", nil, nil, "Zul'Farrak", nil, {219}, {1, -6790.6, -2891.3}},
         {"FlightA", nil, nil, "Gadgetzan", nil, nil, {1, -7224, -3734.6}},
         {"FlightH", nil, nil, "Gadgetzan", nil, nil, {1, -7048.9, -3780.4}},
         {"Arrow", 50.6, 24.4, "Thousand Needles", 1441},
@@ -1625,7 +1625,7 @@ data.points = {
         {"Arrow", 27.9, 34.5, "Felwood", 1448},
     },
     [1454] = {
-        {"Dungeon", 52.6, 49.0, "Ragefire Chasm", nil, {213}},
+        {"Dungeon", nil, nil, "Ragefire Chasm", nil, {213}, {1, 1816.8, -4423.4}},
         {"FlightH", nil, nil, "Orgrimmar", nil, nil, {1, 1677.6, -4315.7}},
         {"Arrow", 52.4, 83.7, "Durotar", 1411},
         {"Arrow", 18.1, 60.6, "The Barrens", 1413},
