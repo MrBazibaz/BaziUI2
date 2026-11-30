@@ -312,6 +312,15 @@ function database:Initialize()
             saved.profiles[name] = CopyDefaults(preset, {})
         end
     end
+    -- Copy the shipped base, never a user's edited saved template.
+    for name, overrides in pairs(self.bundledPresetOverrides or {}) do
+        if not saved.profiles[name] then
+            local base = self.bundledPresets and self.bundledPresets["2560 x 1440"]
+            if base then
+                saved.profiles[name] = CopyDefaults(base, CopyDefaults(overrides, {}))
+            end
+        end
+    end
     saved.profile = nil
     if not saved.profiles[saved.defaultProfile] then
         saved.defaultProfile = initialProfile
