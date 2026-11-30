@@ -109,3 +109,7 @@ Stratholme main gate (26.5,10.4): https://mmonster.co/wow-forever/guides/dungeon
 ## Transport migration
 
 23 of 25 existing transport marker positions replaced with OpenMap Forever Places.lua MIT world coordinates (0c8c81273e454ae2a0079c9cdbe444fcf054d9c0), matched by route and departure endpoint. Existing destination UI map IDs, labels and faction icons retained. The two Deeprun Tram positions remain pending independent verification. Client projection uses the previously tested marker path; all transport locations require in-game confirmation, especially dock position changes. No fallback legacy coordinates retained for migrated rows. https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/Places.lua
+
+## Deeprun Tram references
+
+Both remaining tram coordinates are corroborated by the Forever city-map route listing https://foreverwowmap.com/transport/ (Stormwind 66.6,34.7; Ironforge 73,50.2). https://wowbocho.com/forever/travel/?ui=en reports independent client AreaTrigger 2173 and 2175 evidence for the entrances, but other sources use different coordinates or maps. Existing city-map positions retained pending direct in-game confirmation. No external code imported. Source independence of the matching route listing is not established.

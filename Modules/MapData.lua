@@ -1460,14 +1460,14 @@ data.points = {
         {"Dungeon", nil, nil, "The Stockade", nil, {225}, {0, -8762.4, 848}},
         {"FlightA", nil, nil, "Stormwind", nil, nil, {0, -8832.8, 478.6}},
         {"Arrow", 74.5, 92.3, "Elwynn Forest", 1429},
-        {"TravelA", 66.6, 34.7, "Tram to Tinker Town", 1455},
+        {"TravelA", 66.6, 34.7, "Tram to Tinker Town", 1455}, -- corroborated city-map coordinates
         {"TravelA", nil, nil, "Boat to Auberdine", 1439, nil, {0, -8654.5, 1344.4}},
     },
     [1455] = {
         {"FlightA", nil, nil, "Ironforge", nil, nil, {0, -4821.8, -1155.4}},
         {"Arrow", 21.9, 77.5, "Dun Morogh", 1426},
         {"Dungeon", 27.7, 47.9, "The Hall of Thanes", nil},
-        {"TravelA", 73.0, 50.2, "Tram to Dwarven District", 1453},
+        {"TravelA", 73.0, 50.2, "Tram to Dwarven District", 1453}, -- corroborated city-map coordinates
     },
     [1458] = {
         {"FlightH", nil, nil, "Undercity", nil, nil, {0, 1568.6, 268}},
