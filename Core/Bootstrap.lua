@@ -4,8 +4,7 @@ BaziUI = BaziUI or namespace or {}
 local addon = BaziUI
 
 addon.name = addonName or "BaziUI"
-addon.version = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addon.name, "Version"))
-    or (GetAddOnMetadata and GetAddOnMetadata(addon.name, "Version")) or "1.19"
+addon.version = "1.18"
 addon.modules = addon.modules or {}
 
 function addon:Print(message)

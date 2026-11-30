@@ -49,7 +49,7 @@ end
 -- Forever Chat offers it too): the space between the wrapped lines of a
 -- message (the frame's own spacing, a secure ScrollingMessageFrame setter,
 -- over what it has on load) and the extra air between messages, in units.
--- "normal" is what BaziChat always drew (v0.26.0's gap of 3), "compact" the
+-- "normal" is what Everchat always drew (v0.26.0's gap of 3), "compact" the
 -- game's own; the combat log keeps the game's.
 local SPACINGS = {
 	compact = { lines = 0, messages = 0 },
@@ -109,7 +109,7 @@ end
 -- With `lineID` (Lines.lua, readable lines only) the time is a link: clicking
 -- it opens the line as text, ready to copy (Links.lua), as BasicChatMods and
 -- Prat let players do.
-local LINE_LINK = "|Haddon:BaziUI:line:%d|h%s|h"
+local LINE_LINK = "|Haddon:Everchat:line:%d|h%s|h"
 
 function Timestamps.Prefix(text, clock, lineID)
 	if not IsEnabled() then

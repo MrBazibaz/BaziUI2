@@ -1,4 +1,4 @@
--- Game map IDs, coordinates and texture file IDs cross-checked against the reference listed in THIRD_PARTY_NOTICES.md.
+-- Game map IDs, coordinates and texture file IDs cross-checked against Leatrix Maps 1.60.36.
 local data = {}
 BaziUI.MapData = data
 
@@ -1061,7 +1061,7 @@ data.points = {
     [2521] = {
     },
 }
--- UI map IDs and minimum fishing levels from the reference zone table listed in THIRD_PARTY_NOTICES.md.
+-- UI map IDs and minimum fishing levels from the installed Leatrix Maps zone table.
 data.fishing = {
     [1411] = 1, [1412] = 1, [1413] = 1, [1416] = 130, [1417] = 130,
     [1420] = 1, [1421] = 1, [1422] = 205, [1423] = 330, [1424] = 55,

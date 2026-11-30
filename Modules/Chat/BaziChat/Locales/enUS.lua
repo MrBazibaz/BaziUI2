@@ -1,4 +1,4 @@
--- BaziChat's text, English: the source every other language starts from and
+-- Everchat's text, English: the source every other language starts from and
 -- the fallback for anything a language doesn't translate. Key names are
 -- stable identifiers, so a sentence can be reworded without breaking the
 -- translations. Other languages live in this folder, one file each.
@@ -58,7 +58,7 @@ L.optionAlertStyleTip = "Sets how tabs show unread messages."
 L.tabSound = "Audio alert"
 L.optionsOpenButton = "Open options"
 L.optionsVersion = "Version %s"
-L.optionsPanelHint = "Also with /bazi or %s on the side rail."
+L.optionsPanelHint = "Also with /everchat or %s on the side rail."
 L.optionsText = "Text"
 L.optionsWindow = "Window"
 L.optionsLabels = "Names and links"
@@ -192,7 +192,7 @@ L.optionMuteNoticesTip = "Friends and guildmates logging in or out, and channel 
 L.optionMentionAlts = "Include the account's other characters"
 L.optionMentionAltsTip = "Also highlights the names of the account's other characters BaziChat knows."
 L.cpuOff = "The game's addon CPU profiler isn't on."
-L.plainOn = "The chat shows its lines as the game writes them, in its font: for a before-and-after picture. /bazi plain again to go back."
+L.plainOn = "The chat shows its lines as the game writes them, in its font: for a before-and-after picture. /everchat plain again to go back."
 L.plainOff = "BaziChat's lines are back."
 L.cpuEverchat = "BaziChat's CPU per frame: %.3f ms now, %.3f ms on average this session, %.1f ms at its peak."
 L.cpuSpikes = "Frames where BaziChat took over 1 ms: %d; over 5 ms: %d."
@@ -289,10 +289,10 @@ L.tabCopyCombat = "Not available in combat."
 L.timestampsGameOn = "The game's own chat timestamps are on; BaziChat's show only with those off in Options > Social."
 L.timestampsGameStill = "The times still in the chat are the game's own: they turn off in Options > Social."
 L.historyCleared = "Saved chat deleted; what's on screen goes on the next reload."
-L.diagOn = "Diagnostic mode: BaziChat leaves chat lines alone (no times, icons, unread dots or saved chat). /bazi diag turns it off."
+L.diagOn = "Diagnostic mode: BaziChat leaves chat lines alone (no times, icons, unread dots or saved chat). /everchat diag turns it off."
 L.fontReset = "Font size %d in every window, the default for this screen."
 L.layoutReset = "Chat size and place handed back to Edit Mode; /reload to apply it."
-L.installed = "v%s installed. /bazi for options."
+L.installed = "v%s installed. /everchat for options."
 L.updated = "updated to v%s."
 
 L.linkTitle = "Web link"

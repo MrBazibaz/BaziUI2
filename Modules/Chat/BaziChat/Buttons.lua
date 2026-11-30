@@ -54,10 +54,10 @@ local GAME_BUTTONS = {
 	"ChatFrameToggleVoiceDeafenButton", "ChatFrameToggleVoiceMuteButton",
 }
 
--- BaziChat's own buttons, each one optional (the options' "Side buttons"):
+-- Everchat's own buttons, each one optional (the options' "Side buttons"):
 -- at the top, under the social button, what you do with the chat and with
 -- people (search it, copy the chat on show, clear it, roll 1-100); at the bottom, right
--- above Blizzard's chat menu, BaziChat's options, settings at the foot of the
+-- above Blizzard's chat menu, Everchat's options, settings at the foot of the
 -- rail as in most apps' sidebars. Blizzard's square (the channel button's art) with an
 -- icon of our own: 16px white glyphs (Media/Icon*.tga, drawn by
 -- art/rail-icons.py) tinted gold like Blizzard's chat button icons. They act
@@ -110,7 +110,7 @@ local RAIL_BUTTONS = {
 			ns.Options.Toggle()
 		end,
 	},
-	-- Mutes or brings back BaziChat's audio alerts (2026-10-12, the user's
+	-- Mutes or brings back Everchat's audio alerts (2026-10-12, the user's
 	-- idea): a bell, struck through with the game's red slash while they're
 	-- muted (a gold slash was easy to miss); above the options gear, by the
 	-- game's own audio switches (its voice buttons). On by default.
@@ -194,11 +194,11 @@ local RAIL_BUTTONS = {
 Buttons.RAIL_BUTTONS = RAIL_BUTTONS
 
 -- With the chat too short for every button (the rail's top and bottom stacks
--- would meet), the squares first close up (GAPS), then BaziChat's buttons
+-- would meet), the squares first close up (GAPS), then Everchat's buttons
 -- fold, the least used first (FOLD_ORDER), into a "more" button at the end of
 -- the top stack, whose menu holds them: the overflow of VS Code's activity
 -- bar, Windows' tray or Chrome's extensions. The game's own buttons and
--- BaziChat's options never fold.
+-- Everchat's options never fold.
 local GAPS = { GAP, 2, 1 }
 local FOLD_ORDER = { "railRoll", "railClear", "railHide", "railWhispers", "railCopy", "railMute", "railSearch" }
 local folded, railGap = {}, GAP
@@ -209,7 +209,7 @@ local MENU_ICON = 16
 -- How the rail fits: the gap and the buttons folded, for `room` (the rail's
 -- height in its art's pixels; 0 while it isn't laid out yet), the game's
 -- squares at the bottom (nil while General's button frame is hidden, when
--- BaziChat's take the menu's place), the shown buttons (keys to true) and
+-- Everchat's take the menu's place), the shown buttons (keys to true) and
 -- what shows under the social button (`topExtra`, art pixels).
 function Buttons.Fit(room, gameSquares, shown, topExtra)
 	local function Fits(gap, fold)
@@ -300,7 +300,7 @@ local function CreateRailButton(spec)
 			self.slash:SetAlpha(1)
 		end
 	end)
-	-- In BaziChat's small tooltip, like its other hints; a switch's says its
+	-- In Everchat's small tooltip, like its other hints; a switch's says its
 	-- state and what a click does.
 	button:SetScript("OnEnter", function(self)
 		local lines = {
@@ -490,7 +490,7 @@ local function PlaceRail(px, scale)
 	end
 end
 
--- One of BaziChat's buttons at a whole-pixel offset from the rail's top
+-- One of Everchat's buttons at a whole-pixel offset from the rail's top
 -- (positive `top`) or bottom (`bottom`).
 local function PlaceRailButton(button, px, scale, top, bottom)
 	local width = RAIL_WIDTH * scale
@@ -530,11 +530,11 @@ local function PlaceStack(px, scale)
 	Place(ChatFrameMenuButton, MENU_SIZE * scale, MENU_SIZE * scale, menuBottom)
 	-- The squares above follow the menu's square with GAP between them: the
 	-- game's channels button and, in voice, its deafen and mute buttons, then
-	-- BaziChat's bottom buttons (its options) on top of them (2026-10-12, the
+	-- Everchat's bottom buttons (its options) on top of them (2026-10-12, the
 	-- user's call; they were between the menu and channels). Only the shown
-	-- ones take room, so BaziChat's sit right above whatever the game shows.
+	-- ones take room, so Everchat's sit right above whatever the game shows.
 	-- While another tab is shown Blizzard hides General's button frame, and
-	-- with it all of these: BaziChat's then take the menu's place at the
+	-- with it all of these: Everchat's then take the menu's place at the
 	-- rail's foot instead of floating above a gap.
 	local bottom = menuBottom + (MENU_SIZE - MENU_ART_PADDING) * scale + railGap * scale
 	for _, button in ipairs({ ChatFrameChannelButton, ChatFrameToggleVoiceDeafenButton, ChatFrameToggleVoiceMuteButton }) do
@@ -699,7 +699,7 @@ local function Layout()
 	PlaceButtons()
 end
 
--- The options' switches for BaziChat's buttons.
+-- The options' switches for Everchat's buttons.
 -- A picture of one of the rail's buttons (the same square and gold glyph, at
 -- the rail's pixel size): the settings page's hint points at the options
 -- one, the options window's Buttons page shows each next to its switch.
@@ -754,7 +754,7 @@ end
 
 local VOICE_BUTTONS = { "ChatFrameChannelButton", "ChatFrameToggleVoiceDeafenButton", "ChatFrameToggleVoiceMuteButton" }
 
--- Everything on the rail in the theme: BaziChat's buttons and pictures, and
+-- Everything on the rail in the theme: Everchat's buttons and pictures, and
 -- the game's (the social button's friends picture, the chat menu's, the
 -- channel and voice buttons' squares and icons).
 local function PaintRail()
@@ -914,7 +914,7 @@ function Buttons.Init()
 	-- General's button frame shows and hides with the tab on show.
 	DEFAULT_CHAT_FRAME.buttonFrame:HookScript("OnShow", Layout)
 	DEFAULT_CHAT_FRAME.buttonFrame:HookScript("OnHide", Layout)
-	-- The voice buttons come and go with voice chat; BaziChat's sit above them.
+	-- The voice buttons come and go with voice chat; Everchat's sit above them.
 	for _, button in ipairs({ ChatFrameChannelButton, ChatFrameToggleVoiceDeafenButton, ChatFrameToggleVoiceMuteButton }) do
 		if button then
 			button:HookScript("OnShow", Layout)

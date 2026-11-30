@@ -39,9 +39,9 @@ local families = {}
 local listeners = {}
 
 -- Fonts other addons share through LibSharedMedia-3.0 (SharedMedia packs,
--- ElvUI, Details...) are offered after BaziChat's own, stored as "lsm:" and
--- the font's name. BaziChat doesn't carry the library: it's looked for as
--- BaziChat loads and after each addon that loads later, until one brings it.
+-- ElvUI, Details...) are offered after Everchat's own, stored as "lsm:" and
+-- the font's name. Everchat doesn't carry the library: it's looked for as
+-- Everchat loads and after each addon that loads later, until one brings it.
 -- A stored font that no addon shares now (its pack turned off) leaves the
 -- chat in the default font and stays stored, so it comes back with its pack;
 -- one shared only after login is put on as the library announces it.
@@ -59,7 +59,7 @@ end
 -- Font files are tried out on a Font object of their own before use: the
 -- game raises an error for a file it doesn't have. The answer is kept per
 -- file.
-local probeFont = CreateFont("BaziChatFontProbe")
+local probeFont = CreateFont("BaziEverchatFontProbe")
 local loads = {}
 
 local function Loads(file)
@@ -81,8 +81,8 @@ local function SharedFile(name)
 end
 
 -- The options' list leaves out the game's own files, which the library
--- lists on its own (Arial Narrow among them, offered already), BaziChat's
--- fonts as shared below, and another copy of one of BaziChat's fonts under
+-- lists on its own (Arial Narrow among them, offered already), Everchat's
+-- fonts as shared below, and another copy of one of Everchat's fonts under
 -- the same name.
 local OWN_NAMES, OWN_FILES = {}, {}
 
@@ -115,17 +115,17 @@ function Fonts.Shared()
 	return list
 end
 
--- BaziChat's fonts are shared too, for other addons' font lists, each under
--- a name of its own ("Roboto Condensed (BaziChat)"): they are BaziChat's
+-- Everchat's fonts are shared too, for other addons' font lists, each under
+-- a name of its own ("Roboto Condensed (Everchat)"): they are Everchat's
 -- builds of those fonts, and the library keeps the first file registered
--- under a name, so the plain name would either hand BaziChat's build to
+-- under a name, so the plain name would either hand Everchat's build to
 -- another addon that ships the original or lose to it. Each one says which
 -- languages it draws: the library leaves a font out on a client whose
 -- language it doesn't claim.
 local function ShareOwnFonts(media)
 	local western, russian = media.LOCALE_BIT_western, media.LOCALE_BIT_ruRU
 	for _, font in ipairs(Fonts.FONTS) do
-		media:Register(media.MediaType.FONT, font.label .. " (Bazi UI)", font.file,
+		media:Register(media.MediaType.FONT, font.label .. " (Everchat)", font.file,
 			font.cyrillic and western + russian or western)
 	end
 end
@@ -136,7 +136,7 @@ local function OnShared(_, mediaType, name)
 	end
 end
 
--- Other parts of BaziChat that use the library (the sounds) hear when it's
+-- Other parts of Everchat that use the library (the sounds) hear when it's
 -- found.
 local sharedListeners = {}
 
@@ -286,7 +286,7 @@ end
 function Fonts.ForSize(size)
 	size = math.floor(size + 0.5)
 	if not families[size] then
-		families[size] = BuildFamily("BaziChatChatFont" .. size, size)
+		families[size] = BuildFamily("BaziEverchatChatFont" .. size, size)
 	end
 	return families[size]
 end
@@ -297,7 +297,7 @@ local tabFamily
 
 function Fonts.ForTabs()
 	if not tabFamily then
-		tabFamily = BuildFamily("BaziChatTabFont", TAB_SIZE, true)
+		tabFamily = BuildFamily("BaziEverchatTabFont", TAB_SIZE, true)
 	end
 	return tabFamily
 end
@@ -325,7 +325,7 @@ end
 local samples = {}
 local sampleCount = 0
 
--- The game's chat font file, the one BaziChat's takes the place of
+-- The game's chat font file, the one Everchat's takes the place of
 -- (ChatFontNormal's Latin member; its Cyrillic one is the same file).
 local function GameFont()
 	local member = ChatFontNormal.GetFontObjectForAlphabet and ChatFontNormal:GetFontObjectForAlphabet("roman")
@@ -355,7 +355,7 @@ function Fonts.Sample(key)
 	if not samples[key] then
 		local gameFile, _, flags = GameFont()
 		sampleCount = sampleCount + 1
-		local sample = CreateFont("BaziChatFontSample" .. sampleCount)
+		local sample = CreateFont("BaziEverchatFontSample" .. sampleCount)
 		sample:CopyFontObject(GameFontHighlight)
 		sample:SetFont(file or gameFile, BASE_SIZE, flags or "")
 		-- A font object brings its own justification to what takes it.
@@ -418,7 +418,7 @@ local function SetDefaultOnce()
 	end
 end
 
--- A window's messages in BaziChat's font at its size. A public
+-- A window's messages in Everchat's font at its size. A public
 -- ScrollingMessageFrame setter: runs as a secure barrier. A font object brings
 -- its own justification (CreateFontFamily's is centered), so the messages get
 -- back the left one Blizzard gives them on load (ChatFrameMixin:OnLoad).
@@ -519,7 +519,7 @@ function Fonts.BubbleSample(key)
 	if not bubbleSample then
 		local members = BubbleMembers()
 		local original = members and members.roman
-		bubbleSample = CreateFont("BaziChatFontSampleFriz")
+		bubbleSample = CreateFont("BaziEverchatFontSampleFriz")
 		bubbleSample:CopyFontObject(GameFontHighlight)
 		if original then
 			bubbleSample:SetFont(original.file, BASE_SIZE, "")
@@ -547,7 +547,7 @@ function Fonts.Refresh()
 	Fonts.ApplyBubbles()
 end
 
--- Sets every window to the default size for this screen now (/BaziChat font
+-- Sets every window to the default size for this screen now (/everchat font
 -- reset): for windows another addon left small (Prat's Font module sets all to
 -- 12 through Blizzard's function, which saves it per window).
 function Fonts.ResetSizes()
@@ -564,7 +564,7 @@ function Fonts.ResetSizes()
 end
 
 -- The one-time default runs again on the next load (Conflicts.lua, when the
--- other chat addon is disabled: it may have overridden BaziChat's sizes).
+-- other chat addon is disabled: it may have overridden Everchat's sizes).
 function Fonts.Rearm()
 	if ns.db.fontSized then
 		ns.db.fontSized[ns.CharacterKey()] = nil
@@ -572,7 +572,7 @@ function Fonts.Rearm()
 end
 
 -- An edit box found with a font other than its window's, this session
--- (EditBox.lua puts the window's back): what it had, for /BaziChat font.
+-- (EditBox.lua puts the window's back): what it had, for /everchat font.
 local foreignFont
 
 function Fonts.NoteForeignFont(editBox)
@@ -583,7 +583,7 @@ function Fonts.NoteForeignFont(editBox)
 		tostring(object and object:GetName()), date("%H:%M:%S"))
 end
 
--- For /BaziChat font: what the screen and each open window say.
+-- For /everchat font: what the screen and each open window say.
 -- Measures text for the report; never shown.
 local reportProbe
 
@@ -604,7 +604,7 @@ function Fonts.Report()
 	end
 	-- The space between words as the game lays it out, in screen pixels: it
 	-- draws each glyph a whole number of pixels wide (art/font-spacing.py:
-	-- BaziChat's retouched Roboto gives 3 at size 14 on a 1440p screen, 4
+	-- Everchat's retouched Roboto gives 3 at size 14 on a 1440p screen, 4
 	-- before; only a full restart loads a changed font file).
 	reportProbe = reportProbe or UIParent:CreateFontString()
 	local probe = reportProbe

@@ -10,7 +10,7 @@ ns.NewTab = NewTab
 -- do. CLAUDE.md records what running them from addon code implies.
 
 local BUTTON_WIDTH = 24
--- The "+": BaziChat's own icon (art/add-icons.py), a gold cross of the
+-- The "+": Everchat's own icon (art/add-icons.py), a gold cross of the
 -- game's kind, at Theme.ICON_PIXELS. The game's thin plus (uitools-icon-plus)
 -- read as a typed character, two thick rounded bars as crossed band-aids, and
 -- a thin ring around a plus as any website's "add".
@@ -121,7 +121,7 @@ local function UpdateButton()
 	hover:SetAlpha(menu and menu:IsShown() and Theme.GLOW_OPEN_ALPHA or Theme.GLOW_HOVER_ALPHA)
 end
 
--- What it does, in BaziChat's small tooltip; not over its open menu.
+-- What it does, in Everchat's small tooltip; not over its open menu.
 local function ShowTooltip()
 	ns.Links.ShowSmallTip(button, "ANCHOR_TOP", { { L.newTabTitle, HIGHLIGHT_FONT_COLOR } })
 end

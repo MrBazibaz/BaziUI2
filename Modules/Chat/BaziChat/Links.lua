@@ -6,15 +6,15 @@ ns.Links = Links
 
 -- Web addresses in chat become links; clicking one opens a small window with
 -- the address selected, ready for Ctrl+C (the game can't open a browser).
--- The link is an addon hyperlink (|Haddon:BaziChat:url:...|h), which Blizzard
+-- The link is an addon hyperlink (|Haddon:Everchat:url:...|h), which Blizzard
 -- hands to addons through EventRegistry's "SetItemRef" event without running
 -- any of its own link code. Lines.lua applies it to each line it can read
 -- (secret messages pass untouched). Text already inside a link (items,
 -- players, the game's own web links) is left alone.
-local LINK_PREFIX = "addon:BaziUI:url:"
+local LINK_PREFIX = "addon:Everchat:url:"
 -- The time at the start of a line (Timestamps.lua): opens that line as text.
-local LINE_PREFIX = "addon:BaziUI:line:"
--- BaziChat's links in a line (web addresses, "inv") are in the game's gold
+local LINE_PREFIX = "addon:Everchat:line:"
+-- Everchat's links in a line (web addresses, "inv") are in the game's gold
 -- and in brackets (2026-10-13, the user): brackets are how the game's chat
 -- shows what can be clicked, and players' addresses aren't links in the game,
 -- so without them nothing said this one was; the game's own web link in a
@@ -114,9 +114,9 @@ end
 -- right-click Invite takes it (Prat added the realm and invited "Unknown");
 -- Battle.net whispers carry no character name and are left alone. In the
 -- game's gold like the web links, and in brackets: gold without them is how
--- BaziChat marks a mention, which can't be clicked (2026-10-13, the user:
+-- Everchat marks a mention, which can't be clicked (2026-10-13, the user:
 -- the first build's light blue looked worse; Prat's were yellow, ffff00).
-local INVITE_PREFIX = "addon:BaziUI:inv:"
+local INVITE_PREFIX = "addon:Everchat:inv:"
 local INVITE_EVENTS = { CHAT_MSG_WHISPER = true, CHAT_MSG_GUILD = true, CHAT_MSG_OFFICER = true }
 -- Only the short forms players type to ask, as whole words: full words
 -- ("invite", "invita", "инвайт") also come up in conversation and in
@@ -216,7 +216,7 @@ end
 -- restricted to Blizzard's UI (an addon calling it gets blocked), which is why
 -- every addon shows the address in a box instead of a copy button (Prat in
 -- a popup, ElvUI in the chat's edit box). Ctrl+C confirms ("Copied"); the
--- window stays until the player closes it. In BaziChat's window look, like
+-- window stays until the player closes it. In Everchat's window look, like
 -- the options window (Options.CreateWindow).
 local function CreateDialog()
 	dialog = ns.Options.CreateWindow(WIDTH, ns.L.linkTitle)
@@ -379,7 +379,7 @@ function Links.ShowChat(chatFrame)
 end
 
 -- The tab menu's "Copy chat" (Alerts.lua puts it in the menu, after
--- BaziChat's alerts section).
+-- Everchat's alerts section).
 function Links.CreateCopyEntry(chatFrame)
 	return MenuUtil.CreateButton(ns.L.copyChat, function()
 		Links.ShowChat(chatFrame)
@@ -387,7 +387,6 @@ function Links.CreateCopyEntry(chatFrame)
 end
 
 local function OnLinkClicked(_, link, _, button, chatFrame)
-	if type(link) == "string" then link = link:gsub("^addon:Everchat:", "addon:BaziUI:") end
 	if type(link) ~= "string" then
 		return
 	end
@@ -429,7 +428,7 @@ local HOVER_TYPES = { item = true, spell = true, enchant = true, achievement = t
 local hoverOwner, hoverTip
 local smallTip
 
--- BaziChat's hints (its controls, the tabs, a line's time) use a small
+-- Everchat's hints (its controls, the tabs, a line's time) use a small
 -- tooltip: at the game's tooltip size they were bigger than the chat they
 -- explain ("New tab" over the 13px tabs, a line's date). The options window
 -- uses the same frame at the game's size, laid out as its settings' tooltips
@@ -439,7 +438,7 @@ local smallTip
 -- offset the anchor. Returns the tooltip, shown.
 local function ShowTip(owner, anchor, lines, x, y, small)
 	if not smallTip then
-		smallTip = CreateFrame("GameTooltip", "BaziChatSmallTooltip", UIParent, "GameTooltipTemplate")
+		smallTip = CreateFrame("GameTooltip", "BaziEverchatSmallTooltip", UIParent, "GameTooltipTemplate")
 	end
 	smallTip:SetOwner(owner, anchor, x or 0, y or 0)
 	for _, line in ipairs(lines) do
@@ -449,7 +448,7 @@ local function ShowTip(owner, anchor, lines, x, y, small)
 	local font = small and (GameTooltipTextSmall or GameFontHighlightSmall) or GameTooltipText
 	for index = 1, smallTip:NumLines() do
 		local header = not small and index == 1 and GameTooltipHeaderText
-		_G["BaziChatSmallTooltipTextLeft" .. index]:SetFontObject(header or font)
+		_G["BaziEverchatSmallTooltipTextLeft" .. index]:SetFontObject(header or font)
 	end
 	smallTip:Show()
 	return smallTip
@@ -471,7 +470,6 @@ end
 
 -- The mouse over a link in a chat window (or Search.lua's results).
 function Links.OnHoverLink(owner, link)
-	if type(link) == "string" then link = link:gsub("^addon:Everchat:", "addon:BaziUI:") end
 	if type(link) ~= "string" or not canaccessvalue(link) then
 		return
 	end

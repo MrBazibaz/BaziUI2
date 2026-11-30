@@ -12,7 +12,7 @@ ns.Scroll = Scroll
 -- and the thumb reads its atlas to size itself, so Blizzard's textures stay
 -- (at alpha 0) and ours are drawn over them: a dark, sunk groove, a
 -- bronze-gold thumb (gold under the mouse and while dragged) and gold
--- chevrons, like the gold glyphs on Blizzard's chat buttons and BaziChat's
+-- chevrons, like the gold glyphs on Blizzard's chat buttons and Everchat's
 -- rail (in the theme's metal: Theme.THUMB, Theme.GLYPH). States come from
 -- HookScript on those buttons.
 --
@@ -74,7 +74,7 @@ local GLOW_BASE = 0.2
 local GLOW_BEAT = 0.75
 local BEAT_PERIOD = 2.6
 local HALO = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\Halo"
--- BaziChat's gold chevron, the one that opens the list of tabs, and the same
+-- Everchat's gold chevron, the one that opens the list of tabs, and the same
 -- over a bar for the button to the newest line (art/add-icons.py): the
 -- game's thin chevron was flat beside the header's icons, and turned for the
 -- top stepper it came out a row off on one side.
@@ -178,7 +178,7 @@ local function Bar(owner, layer, relief)
 	return bar
 end
 
--- The same bar for BaziChat's other scrolling views (Whispers.lua).
+-- The same bar for Everchat's other scrolling views (Whispers.lua).
 Scroll.CreateBar = Bar
 
 -- At the header's icons' size, on whole pixels; the top one flipped (turned,
@@ -302,7 +302,7 @@ local function Beat(t)
 	return math.max(Pulse(0.18, 0.09), 0.7 * Pulse(0.46, 0.11))
 end
 
--- In BaziChat's small tooltip, like its other hints.
+-- In Everchat's small tooltip, like its other hints.
 local function ShowBottomTip(button)
 	local art = bars[button:GetParent()]
 	local lines
@@ -451,7 +451,7 @@ local function OnLineAdded(chatFrame, _, replayed)
 	end
 end
 
--- BaziChat's art on the bar, or the game's (Theme.GAME_ART).
+-- Everchat's art on the bar, or the game's (Theme.GAME_ART).
 local function ShowArt(art)
 	local game = Theme.GAME_ART and not art.fixed
 	if art.game == game then
@@ -543,7 +543,7 @@ local function Setup(chatFrame)
 		-- Resize.lua), which left a gap under it; at the grabber's foot the
 		-- bar, anchored to the button, reaches down too.
 		-- With the game's art, or with no footer, it goes back on the grabber,
-		-- where the game has it, since BaziChat's size grip takes the
+		-- where the game has it, since Everchat's size grip takes the
 		-- grabber's place then (Resize.lua).
 		local button, grabber = chatFrame.ScrollToBottomButton, chatFrame.ResizeButton
 		if grabber then
@@ -562,7 +562,7 @@ local function Setup(chatFrame)
 	ShowArt(art)
 end
 
--- Another window's MinimalScrollBar (the options window's) in BaziChat's
+-- Another window's MinimalScrollBar (the options window's) in Everchat's
 -- look, in the game's gold whatever the chat's theme, as that window keeps
 -- it: always wide (a bar there is for using, and in no one's way), its
 -- chevrons the size of the game's own bar's.

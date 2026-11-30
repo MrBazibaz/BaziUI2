@@ -5,7 +5,7 @@ ns.Shapes = Shapes
 
 -- Rounded rectangles out of plain textures (WoW can't round a color
 -- texture): a box the caller anchors, and pieces around it. Corners come from
--- BaziChat's own art (Media/CornerN, Media/RingN: a 16x16 white texture whose
+-- Everchat's own art (Media/CornerN, Media/RingN: a 16x16 white texture whose
 -- top-left NxN texels hold a corner of radius N, filled or as a 1px outline),
 -- drawn at their size in screen pixels so they're as crisp as the 1px lines
 -- next to them. Pieces are white, tinted with SetVertexColor.
@@ -42,7 +42,7 @@ function Shapes.WholePixels(region, units)
 end
 
 -- `pixels` screen pixels times the art's scale (2 on dense screens, where
--- BaziChat's 32px icons are drawn 1:1), in interface units.
+-- Everchat's 32px icons are drawn 1:1), in interface units.
 function Shapes.ArtPixels(region, pixels)
 	local px = PixelUtil.ConvertPixelsToUIForRegion(1, region)
 	return pixels * math.max(1, math.ceil(1 / px - 0.5)) * px

@@ -69,7 +69,7 @@ end
 
 -- An alphabet by the language players know it from, in the game's words for
 -- its Group Finder's language filter (LFG_LIST_LANGUAGE_*); Latin, which has
--- no one language, in BaziChat's.
+-- no one language, in Everchat's.
 local NAMES = { han = "LFG_LIST_LANGUAGE_ZHCN", hangul = "LFG_LIST_LANGUAGE_KOKR", cyrillic = "LFG_LIST_LANGUAGE_RURU" }
 
 function Filters.Name(key)

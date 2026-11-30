@@ -1,4 +1,4 @@
--- Bazi UI Minimap: square presentation. See THIRD_PARTY_NOTICES.md for provenance.
+-- Bazi UI Minimap: square presentation adapted from FlareUI Modules/Minimap.lua.
 -- Preserve Blizzard's round map when the square style is not selected.
 local addon = BaziUI
 addon.Minimap = addon.Minimap or {}
@@ -69,7 +69,7 @@ local function refreshPreviewLayer(active)
     raise(mailFrame)
 end
 -- Track temporary minimap offsets used by node/quest hover scanners.
--- Preserve these offsets when applying its square layout.
+-- FlareUI preserves these offsets when applying its square layout.
 local scanX, scanY = 0, 0
 local function scanAway()
     return math.abs(scanX) > 0.01 or math.abs(scanY) > 0.01
@@ -270,7 +270,7 @@ local function createArt()
         self:EnableMouse(false)
     end)
 end
--- Header approach: reuse Forever's own zone, tracking, calendar
+-- FlareUI's header approach: reuse Forever's own zone, tracking, calendar
 -- and clock widgets; only their anchors and the shared plate are changed.
 local HEADER_HEIGHT, HEADER_GAP, HEADER_SIDE = 19, 2, 9
 local CLOCK_WIDTH, PLATE_INSET = 40, 6
@@ -364,7 +364,7 @@ local function headerLayout()
         backing:SetColorTexture(0.15, 0.075, 0.035, 0.76)
         addon.Backgrounds.Track("minimap", backing)
         MM.HeaderBacking = backing
-        -- The minimap header uses Forever's own sliced
+        -- FlareUI's actual minimap header uses Forever's own sliced
         -- ui-hud-minimap-header-button atlas, NOT a full-window NineSlice.
         -- NineSlice's top/bottom edges have a minimum width and create
         -- dangling bars on a 21px header. Use one sliced plate instead.

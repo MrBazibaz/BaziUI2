@@ -1035,7 +1035,7 @@ function Tabs.SetFillColor(parts, r, g, b)
 end
 
 -- A floating window's tab fits its name, as the docked ones do (Header.lua):
--- the game sizes it to a text width it measured before BaziChat's font was
+-- the game sizes it to a text width it measured before Everchat's font was
 -- on (`textWidth`), which cut longer names ("Hermand..."), and does so on
 -- paths of its own (undocking, loading the windows), so the tab is fitted
 -- again whenever its size changes. A secret name keeps the game's width.
@@ -1062,7 +1062,7 @@ function Tabs.Skin(tab, chatFrame)
 		tab[key]:SetTexture(nil)
 	end
 	-- Blizzard's own alert (a light along the tab's bottom it flashes for
-	-- whispers) gives way to BaziChat's dot (Alerts.lua): its texture is
+	-- whispers) gives way to Everchat's dot (Alerts.lua): its texture is
 	-- emptied, Blizzard only plays and recolors it.
 	if tab.glow then
 		tab.glow:SetTexture(nil)

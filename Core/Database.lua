@@ -228,7 +228,7 @@ function database:CopyProfile(source)
     target.settings = CopyDefaults(settings, {})
     local chat = target.settings.chat
     if chat then
-        -- BaziChat stores layout and window preferences by full name and realm,
+        -- Everchat stores layout and window preferences by full name and realm,
         -- independently of the GUID-keyed personal profile.
         local destination = target.name and (target.name .. "-" .. (target.realm or ""))
         local origin = sourceCharacter and sourceCharacter.name

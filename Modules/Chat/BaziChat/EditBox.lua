@@ -234,7 +234,7 @@ function EditBox.Skin(chatFrame, skin)
 	-- so the main card and its side bar keep their shape (always showing its
 	-- field there showed two, one of them where Enter didn't type).
 	local present = true
-	-- BaziChat's field, or the game's box, resting or raised while typing.
+	-- Everchat's field, or the game's box, resting or raised while typing.
 	local shownGameArt = false
 	local function ShowField()
 		local above = ns.db.inputPosition == "top"
@@ -330,7 +330,7 @@ function EditBox.Skin(chatFrame, skin)
 	end
 	-- The box types at its window's size (ApplyFont). Anything else that gives
 	-- it another (another chat addon's input bar) is undone while typing, and
-	-- /BaziChat font says what it was. Should putting it back not take, it's
+	-- /everchat font says what it was. Should putting it back not take, it's
 	-- left alone rather than tried on every frame.
 	local keepFont = true
 	local function KeepFont()
@@ -374,7 +374,7 @@ function EditBox.Skin(chatFrame, skin)
 		shownHeader = nil
 	end)
 	-- A new theme: the resting edge in its color (while typing it's the
-	-- chat type's), and BaziChat's field or the game's box.
+	-- chat type's), and Everchat's field or the game's box.
 	local function ApplyTheme()
 		PlaceEditBox()
 		ShowField()

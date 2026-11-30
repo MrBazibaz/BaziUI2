@@ -112,7 +112,7 @@ local function makeLauncher()
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     M.Launcher = b
 end
--- Secure micro menu rows and dismissal behavior. See THIRD_PARTY_NOTICES.md.
+-- FlareUI Minimap.lua: secure micro menu rows and dismissal behavior.
 local function makeMenu()
     if M.Menu or not map then return end
     local menu = CreateFrame("Frame", "BaziUIMinimapMicroMenu", UIParent, "BackdropTemplate")
@@ -166,7 +166,7 @@ local function makeMenu()
 end
 -- Keep third-party addon buttons above the bronze frame and apply the
 -- same hover setting. Never touch minimap pins, Blizzard controls or protected
--- frames in combat. This is deliberately narrower than a general-purpose drawer scanner.
+-- frames in combat. This is deliberately narrower than FlareUI's drawer scanner.
 local managed = setmetatable({}, {__mode = "k"})
 local function isAddonButton(child)
     if not child or not child.IsObjectType or not child:IsObjectType("Button") then return false end
@@ -286,7 +286,7 @@ function M:Initialize()
     self.initialized = true
     makeLauncher()
     makeMenu()
-    -- Map mouse system. See THIRD_PARTY_NOTICES.md for provenance.
+    -- FlareUI Modules/Minimap.lua: map mouse system, ported as a unit.
     -- Only the database accessor and menu construction differ.
     local MinimapFrame = _G.Minimap
     local squareStyle = (db() or {}).style == "square"
@@ -363,7 +363,7 @@ function M:Initialize()
         end)
     end
     -- The runtime diagnostic proved GLOBAL_MOUSE_DOWN reaches the map while
-    -- the map overlay never receives OnMouseDown/OnMouseUp here.
+    -- the FlareUI-style overlay never receives OnMouseDown/OnMouseUp here.
     -- Use the observed working event for the micro menu exclusively.
     local watcher = CreateFrame("Frame")
     watcher:RegisterEvent("GLOBAL_MOUSE_DOWN")

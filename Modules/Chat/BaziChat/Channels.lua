@@ -364,7 +364,7 @@ end
 -- whispers and loot link items too, and lines brought back by History get
 -- them as well. Skills and spells joined them the same day (the user).
 -- Texels of the 64x64 icon kept (the rim is the outer 5); also how the
--- overlay finds BaziChat's icons in a line.
+-- overlay finds Everchat's icons in a line.
 local ICON_CROP = ":64:64:5:59:5:59"
 -- An icon in a line sits on its baseline, a font height tall, so it stood
 -- higher than the text (2026-10-12, the user: "centrar verticalmente"):
@@ -393,7 +393,7 @@ end
 -- General (Players.lua says which). A friend gets a heart; a guild member
 -- the guild's own crest, drawn over its place like the guild label's
 -- (PlaceCrests), or a green banner of the same shape while the guild has no
--- tabard designed. The heart and the banner are BaziChat's own art with
+-- tabard designed. The heart and the banner are Everchat's own art with
 -- their colors and shading baked in (art/marks.py); all at the font's height.
 local MARK_EVENTS = { CHAT_MSG_CHANNEL = true, CHAT_MSG_SAY = true, CHAT_MSG_YELL = true }
 local MARKS = {
@@ -643,7 +643,7 @@ end
 -- shows what the name does. Not inside the game's link: shift-clicking that
 -- one puts its text in the edit box, and an icon in it would make it a link
 -- the game can't send.
-Channels.ICON_LINK = "addon:BaziUI:icon:"
+Channels.ICON_LINK = "addon:Everchat:icon:"
 
 local function IconLink(data, picture)
 	return "|H" .. Channels.ICON_LINK .. data .. "|h" .. picture .. "|h"
