@@ -1520,6 +1520,40 @@ local function partyVisibility(frame, unit, enabled, arranging, showSolo)
     end
 end
 
+-- Read-only snapshot of the preinstalled secure visibility drivers.
+SLASH_BAZIPARTYDEBUG1 = "/bazipartydebug"
+SlashCmdList.BAZIPARTYDEBUG = function()
+    local lines = {}
+    local function read(fn, ...)
+        local ok, value = pcall(fn, ...)
+        if not ok then return "error" end
+        if (issecretvalue and issecretvalue(value)) or (canaccessvalue and not canaccessvalue(value)) then return "protected" end
+        return tostring(value)
+    end
+    local settings = cfg()
+    lines[#lines+1] = "combat=" .. read(InCombatLockdown) .. " group=" .. read(IsInGroup) .. " raid=" .. read(IsInRaid)
+    lines[#lines+1] = "enabled=" .. tostring(settings and settings.enabled) .. " showSolo=" .. tostring(settings and settings.showSolo)
+    for i=1,4 do
+        local unit = "party"..i
+        local f = frames[unit]
+        lines[#lines+1] = unit .. " exists=" .. read(UnitExists, unit)
+        if f then
+            lines[#lines+1] = "  shown=" .. read(f.IsShown,f) .. " visible=" .. read(f.IsVisible,f) .. " alpha=" .. read(f.GetEffectiveAlpha,f)
+            lines[#lines+1] = "  driver=" .. tostring(f.baziPartyDriver)
+            lines[#lines+1] = "  state=" .. read(f.GetAttribute,f,"state-visibility")
+            if SecureCmdOptionParse and f.baziPartyDriver then
+                lines[#lines+1] = "  parsed=" .. read(SecureCmdOptionParse,f.baziPartyDriver)
+                lines[#lines+1] = "  exists-only=" .. read(SecureCmdOptionParse,"[@"..unit..",exists] show; hide")
+            end
+        else
+            lines[#lines+1] = "  frame missing"
+        end
+    end
+    if addon.BugTab and addon.BugTab.AddDiagnostic then
+        addon.BugTab.AddDiagnostic("Party combat visibility", table.concat(lines,"\n"))
+    end
+end
+
 local pendingCombatRefresh = false
 function M:Refresh()
     local settings=cfg()
