@@ -65,7 +65,15 @@ local function getPoints(region)
     return points
 end
 
+local function restoreHover(button, state)
+    if state.hoverAlpha ~= nil then
+        button:SetAlpha(state.hoverAlpha)
+        state.hoverAlpha = nil
+    end
+end
+
 local function restore(button, state)
+    restoreHover(button, state)
     if state.placed then
         button:SetScale(state.scale)
         button:SetSize(state.width, state.height)
@@ -97,6 +105,8 @@ local function styleButton(button, cfg, index, key)
         nativeButtons[button] = state
     end
     if index > cfg.columns * cfg.rows or button.isExample then
+        restoreHover(button, state)
+        state.active = nil
         if not state.hidden then
             state.alpha, state.mouse = button:GetAlpha(), button:IsMouseEnabled()
             button:SetAlpha(0)
@@ -179,12 +189,48 @@ local function queueNative(key)
     end)
 end
 
+-- Native buttons retain mouse input while transparent. Use the actual
+-- displayed bounds so gaps between icons do not collapse the group.
+local function updateBuffHover()
+    local cfg = hud.Settings("buffs")
+    local enabled = cfg.enabled and cfg.hiddenUnlessMouseover and not demo
+    local left, right, bottom, top
+    local x, y = GetCursorPosition()
+    if enabled then
+        for button, state in pairs(nativeButtons) do
+            if state.key == "buffs" and state.active and not state.hidden and button:IsVisible() then
+                local l, b, w, h = button:GetRect()
+                if l and b and w and h then
+                    local scale = button:GetEffectiveScale()
+                    l, b, w, h = l * scale, b * scale, w * scale, h * scale
+                    left = math.min(left or l, l)
+                    right = math.max(right or l + w, l + w)
+                    bottom = math.min(bottom or b, b)
+                    top = math.max(top or b + h, b + h)
+                end
+            end
+        end
+    end
+    local over = left and x >= left - 4 and x <= right + 4 and y >= bottom - 4 and y <= top + 4
+    for button, state in pairs(nativeButtons) do
+        if state.key == "buffs" then
+            if enabled and not over and state.active and not state.hidden and button:IsVisible() then
+                if state.hoverAlpha == nil then state.hoverAlpha = button:GetAlpha() end
+                if button:GetAlpha() ~= 0 then button:SetAlpha(0) end
+            else
+                restoreHover(button, state)
+            end
+        end
+    end
+end
+
 local durationUpdate = CreateFrame("Frame")
 local elapsed = 0
 durationUpdate:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
     if elapsed < 0.1 then return end
     elapsed = 0
+    if addon.db and hooks.buffs then updateBuffHover() end
     for button, state in pairs(nativeButtons) do
         if state.label and state.active and button:IsVisible() and not state.hidden then
             local visible = button.Duration:IsShown()

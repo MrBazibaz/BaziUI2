@@ -1525,6 +1525,10 @@ local function CreateHUDPage()
             toggle("Grow left", "left", 205, y)
             toggle("Grow upward", "up", 340, y)
             y = y - 33
+            if key == "buffs" then
+                toggle("Hidden unless mouseover", "hiddenUnlessMouseover", 24, y)
+                y = y - 33
+            end
         elseif isCast then
             numeric("WIDTH", "width", 80, 800, 225, true)
             numeric("HEIGHT", "height", 12, 72, 20, true)
