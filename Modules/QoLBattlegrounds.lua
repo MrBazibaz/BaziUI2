@@ -58,6 +58,53 @@ function M:Refresh()
     end
     frame:Show()
 end
+-- Read-only battleground widget diagnostic.
+SLASH_BAZIBGDEBUG1 = "/bazibgdebug"
+SlashCmdList.BAZIBGDEBUG = function()
+    local lines, seen = {}, {}
+    local function safe(v)
+        return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
+    end
+    local function dump(key,v,depth)
+        if #lines >= 1000 then return end
+        local prefix = string.rep(" ",depth*2)..key..": "
+        if not safe(v) then lines[#lines+1]=prefix.."<protected>"; return end
+        if type(v)=="function" then return end
+        if type(v)~="table" then lines[#lines+1]=prefix..tostring(v); return end
+        if seen[v] or depth>=6 then lines[#lines+1]=prefix.."<table>"; return end
+        seen[v]=true
+        lines[#lines+1]=prefix
+        for k,value in pairs(v) do if safe(k) then dump(tostring(k),value,depth+1) end end
+    end
+    local api=C_UIWidgetManager
+    local function read(fn,...)
+        if type(fn)~="function" then return end
+        local ok,value=pcall(fn,...)
+        if ok and safe(value) then return value end
+    end
+    dump("Instance",read(GetInstanceInfo),0)
+    dump("Timer enabled",M.Settings() and M.Settings().enabled,0)
+    if api then
+        local set=read(api.GetTopCenterWidgetSetID)
+        dump("Top center set",set,0)
+        local widgets=set and read(api.GetAllWidgetsBySetID,set)
+        dump("Widgets",widgets,0)
+        for _,widget in ipairs(widgets or {}) do
+            local id=widget.widgetID
+            if safe(id) and type(id)=="number" then
+                for _,name in ipairs({"GetDoubleStatusBarWidgetVisualizationInfo","GetStatusBarWidgetVisualizationInfo","GetIconAndTextWidgetVisualizationInfo","GetDoubleIconAndTextWidgetVisualizationInfo","GetIconTextAndBackgroundWidgetVisualizationInfo","GetIconTextAndCurrenciesWidgetVisualizationInfo","GetCaptureBarWidgetVisualizationInfo","GetDoubleStateIconRowVisualizationInfo","GetTextWithStateWidgetVisualizationInfo","GetTextColumnRowVisualizationInfo"}) do
+                    local value=read(api[name],id)
+                    if value then dump(name.." "..id,value,0) end
+                end
+            end
+        end
+    end
+    if A.BugTab and A.BugTab.AddDiagnostic then
+        A.BugTab.AddDiagnostic("Battleground score widget diagnostics",table.concat(lines,"\n"))
+        print("BaziUI: Battleground diagnostics saved to BugTab.")
+    end
+end
+
 function M:SetPreview(v) preview=v==true; self:Refresh() end
 local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
