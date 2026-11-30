@@ -73,3 +73,7 @@ CallbackHandler-1.0 has its own upstream project (https://www.wowace.com/project
 ## Map overlay replacement
 
 Overlay rows converted from OpenMap's MIT-licensed Forever data (game build 1.60.1.70245), upstream commit 0c8c81273e454ae2a0079c9cdbe444fcf054d9c0, OpenMap/Data/Forever/Reveal.lua. Source: https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/Reveal.lua . Original MIT notice in LICENSES/OpenMap.txt. No artwork imported. Other MapData tables remain pending provenance review. Client compatibility requires in-game testing.
+
+## Zone level cross-check
+
+40 existing zone ranges independently corroborated against OpenMap Forever Levels.lua (MIT; upstream 0c8c81273e454ae2a0079c9cdbe444fcf054d9c0, cited Warcraft Wiki zone-level sources). Remaining ranges are explicitly marked legacy pending verification. No numeric values changed in this step. https://github.com/openmap-world/openmap/blob/0c8c81273e454ae2a0079c9cdbe444fcf054d9c0/OpenMap/Data/Forever/Levels.lua
