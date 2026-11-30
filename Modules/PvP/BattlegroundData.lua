@@ -207,3 +207,71 @@ SlashCmdList.BAZIPVPDEBUG = function()
         end
     end
 end
+
+-- On-demand read-only specialization/role API probe.
+SLASH_BAZIPVPROLEDEBUG1 = "/bazipvproledebug"
+SlashCmdList.BAZIPVPROLEDEBUG = function()
+    local lines = {}
+    local function safe(v)
+        return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
+    end
+    local function repr(v)
+        if not safe(v) then return "<protected>" end
+        return tostring(v)
+    end
+    local function read(fn,...)
+        if type(fn) ~= "function" then return nil,"unavailable" end
+        local ok,v=pcall(fn,...)
+        if not ok then return nil,"error" end
+        if not safe(v) then return nil,"protected" end
+        return v,"ok"
+    end
+    local function log(s) lines[#lines+1]=s end
+    local function score(label,info,status)
+        if type(info)~="table" then log(label..": "..status.." / "..repr(info)); return end
+        local fields={label}
+        for _,k in ipairs({"name","faction","classToken","talentSpec","roleAssigned","healingDone"}) do
+            fields[#fields+1]=k.."="..repr(info[k])
+        end
+        log(table.concat(fields," | "))
+    end
+    log("Map: "..repr(read(GetInstanceInfo)).." | combat="..repr(InCombatLockdown()))
+    local api=C_PvP
+    local n,status=read(GetNumBattlefieldScores)
+    log("Score count: "..repr(n).." ("..status..")")
+    if type(n)=="number" then
+        for i=1,math.min(n,80) do
+            local info,state=read(api and api.GetScoreInfo,i)
+            score("Score "..i,info,state)
+            if type(GetBattlefieldScore)=="function" then
+                local result={pcall(GetBattlefieldScore,i)}
+                if result[1] then
+                    local fields={"Legacy "..i}
+                    for j=2,math.min(#result,20) do fields[#fields+1]=j-1 .. "=" .. repr(result[j]) end
+                    log(table.concat(fields," | "))
+                end
+            end
+        end
+    end
+    local function inspect(unit)
+        local exists=read(UnitExists,unit)
+        if not exists then return end
+        local guid,state=read(UnitGUID,unit)
+        local name=read(UnitName,unit)
+        local role,roleState=read(UnitGroupRolesAssigned,unit)
+        local enemy=read(UnitIsEnemy,"player",unit)
+        log(unit.." | name="..repr(name).." | enemy="..repr(enemy).." | role="..repr(role).." ("..roleState..") | guid="..state)
+        if guid then
+            local info,s=read(api and api.GetScoreInfoByPlayerGuid,guid)
+            score("  GUID score",info,s)
+        end
+    end
+    inspect("player")
+    inspect("target")
+    inspect("focus")
+    for i=1,40 do inspect("nameplate"..i) end
+    if addon.BugTab and addon.BugTab.AddDiagnostic then
+        addon.BugTab.AddDiagnostic("PvP specialization and role diagnostics",table.concat(lines,"\n"))
+        print("BaziUI: PvP role diagnostics saved to BugTab.")
+    end
+end
