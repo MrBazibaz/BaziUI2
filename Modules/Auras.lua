@@ -6,6 +6,7 @@ local frames = {buffs = "BuffFrame", debuffs = "DebuffFrame"}
 local hooks, previews = {}, {}
 local nativeButtons = setmetatable({}, {__mode = "k"})
 local demo
+local buffGuideAnchor
 local sampleIcons = {
     buffs = {135932, 135987, 136090, 136116, 132153, 136070},
     debuffs = {136067, 136118, 132156, 136133, 135914, 132152},
@@ -270,6 +271,26 @@ local function updatePreview(key, cfg)
     for index = count + 1, #buttons do buttons[index]:Hide() end
 end
 
+local function refreshBuffGuide()
+    local inventory = addon.Inventory
+    if not inventory or not inventory.ShowFirstUseGuide then return end
+    local cfg = hud.Settings("buffs")
+    if not cfg.enabled or not cfg.hiddenUnlessMouseover or demo then
+        if buffGuideAnchor then inventory.HideFirstUseGuide(buffGuideAnchor, "hideBuffMouseoverGuide") end
+        return
+    end
+    -- Independent of the native buff container's alpha.
+    if not buffGuideAnchor then
+        buffGuideAnchor = CreateFrame("Frame", nil, UIParent)
+        buffGuideAnchor:EnableMouse(false)
+    end
+    buffGuideAnchor:ClearAllPoints()
+    buffGuideAnchor:SetPoint("CENTER", UIParent, "CENTER", cfg.x, cfg.y)
+    buffGuideAnchor:SetSize(cfg.size, cfg.size)
+    inventory.ShowFirstUseGuide(buffGuideAnchor, "hideBuffMouseoverGuide", "Buffs",
+        "Your active buffs are displayed here. Move your mouse over the buff area to reveal them.", "bottom")
+end
+
 function auras.Refresh()
     if not addon.db then return end
     for key, name in pairs(frames) do
@@ -287,6 +308,7 @@ function auras.Refresh()
         end
         updatePreview(key, cfg)
     end
+    refreshBuffGuide()
 end
 
 function auras.TogglePreview()

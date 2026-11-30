@@ -854,7 +854,7 @@ BaziUI.Database.bundledDefaults = {
             ["y"] = -274,
         },
         ["buffs"] = {
-            ["hiddenUnlessMouseover"] = false,
+            ["hiddenUnlessMouseover"] = true,
             ["columns"] = 10,
             ["enabled"] = true,
             ["fontSize"] = 15,

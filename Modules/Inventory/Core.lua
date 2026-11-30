@@ -371,7 +371,7 @@ local dismissedGuides = {}
 local guideKeys = {
     hideRollGuide = true, hideCleanupGuideV3 = true, hideBagsGuideV2 = true, hideDashboardGuideV2 = true,
     hideSmartAlertsGuide = true, hideQuestTrackerGuide = true, hideChatGuide = true, hideChatTabScrollGuide = true,
-    hideDamageMeterGuide = true, hideExitActivityGuide = true,
+    hideDamageMeterGuide = true, hideExitActivityGuide = true, hideBuffMouseoverGuide = true,
 }
 
 local function refreshGuide(guide)
@@ -420,6 +420,8 @@ local function refreshGuide(guide)
         tip:SetPoint("CENTER", parent, "CENTER", 0, 0)
     elseif guide.position == "top" then
         tip:SetPoint("BOTTOM", parent, "TOP", 0, 6)
+    elseif guide.position == "bottom" then
+        tip:SetPoint("TOP", parent, "BOTTOM", 0, -6)
     elseif parent:GetRight() and UIParent:GetRight() - parent:GetRight() < tip:GetWidth() + 9 then
         tip:SetPoint("TOPRIGHT", parent, "TOPLEFT", -6, 0)
     else
