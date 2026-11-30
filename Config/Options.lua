@@ -262,7 +262,7 @@ local function CreateGridControls(page, db)
     end)
 end
 
-local function CreateTypographyPanel(parent, top, updateHeight, updateGeneralSize)
+local function CreateTypographyPanel(parent, top, updateHeight, updateGeneralSize, onlyGroup)
     local typography = addon.Typography
     local profile = addon.db.profile
     local panel = CreatePanel(parent, top, 240)
@@ -302,6 +302,7 @@ local function CreateTypographyPanel(parent, top, updateHeight, updateGeneralSiz
             end
         end)
         showSelection()
+        row:HookScript("OnShow", showSelection)
         return dropdown
     end
 
@@ -375,12 +376,13 @@ local function CreateTypographyPanel(parent, top, updateHeight, updateGeneralSiz
         local size, refreshSize = sizeControl(row, outline, function() return get("size") or 0 end,
             function(value) set("size", value) end, group and 0 or 8)
         row.RefreshSize = refreshSize
+        row:HookScript("OnShow", refreshSize)
         picker(row, size, 118, group and families or typography.choices,
             function() return get("font") or "module" end, function(value) set("font", value) end)
         return row
     end
 
-    local general = fontRow("General")
+    local general = not onlyGroup and fontRow("General")
     local groups = {}
     local function place(row, y)
         row:ClearAllPoints()
@@ -388,8 +390,8 @@ local function CreateTypographyPanel(parent, top, updateHeight, updateGeneralSiz
         row:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -15, -y)
     end
     local function layout()
-        place(general, 93)
-        local y = 148
+        if general then place(general, 93) end
+        local y = onlyGroup and 93 or 148
         for _, entry in ipairs(groups) do
             place(entry.heading, y)
             y = y + 31
@@ -405,14 +407,17 @@ local function CreateTypographyPanel(parent, top, updateHeight, updateGeneralSiz
     local labels = CreateLabel(panel, "Font                   Size              Outline          Shadow", "GameFontHighlightSmall")
     labels:SetPoint("TOPRIGHT", -27, -77)
     local hint = CreateLabel(panel, "Auto uses the parent or module size. Enter a number to set a custom size.", "GameFontHighlightSmall")
-    hint:SetPoint("TOPLEFT", 18, -127)
+    hint:SetPoint("TOPLEFT", 18, onlyGroup and -49 or -127)
+    if onlyGroup then preview:Hide() end
     for _, spec in ipairs(typography.groups) do
         local key, caption, parts = unpack(spec)
+        if not onlyGroup or key == onlyGroup then
         local heading = CreateFrame("Button", nil, panel)
         heading:SetHeight(29)
         local label = CreateLabel(heading, "+  " .. caption)
         label:SetPoint("LEFT", 2, 0)
-        local entry = {heading = heading, open = false, rows = {fontRow("Module defaults", key, key)}}
+        local entry = {heading = heading, open = not not onlyGroup, rows = {fontRow("Module defaults", key, key)}}
+        if onlyGroup then label:SetText("-  " .. caption) end
         for _, part in ipairs(parts or {}) do
             entry.rows[#entry.rows + 1] = fontRow(part[2], key .. ":" .. part[1], key)
         end
@@ -422,11 +427,12 @@ local function CreateTypographyPanel(parent, top, updateHeight, updateGeneralSiz
             layout()
         end)
         groups[#groups + 1] = entry
+        end
     end
     updatePreview()
     layout()
     function panel:RefreshCommonText()
-        general.RefreshSize()
+        if general then general.RefreshSize() end
         updatePreview()
     end
     return panel
@@ -4442,6 +4448,30 @@ local function CreateMapPage()
 
     local note = CreateLabel(panel, "Drag the map by its header and scale it from the lower-right corner.", "GameFontHighlightSmall")
     note:SetPoint("BOTTOMLEFT", 22, 25)
+
+    local fonts = CreateTypographyPanel(page, -8, function() end, nil, "Map")
+    fonts:Hide()
+    local generalButton = addon.Theme:CreateButton(page, "General", 90, 25)
+    local fontsButton = addon.Theme:CreateButton(page, "Fonts", 90, 25)
+    generalButton:SetPoint("TOPLEFT", page, "TOPLEFT", 16, -2)
+    fontsButton:SetPoint("LEFT", generalButton, "RIGHT", 6, 0)
+    for _, button in ipairs({generalButton, fontsButton}) do button:SetFrameLevel(panel:GetFrameLevel() + 8) end
+    panel:ClearAllPoints()
+    panel:SetPoint("TOPLEFT", page, "TOPLEFT", 12, -38)
+    panel:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12, -38)
+    fonts:ClearAllPoints()
+    fonts:SetPoint("TOPLEFT", page, "TOPLEFT", 12, -38)
+    fonts:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12, -38)
+    function page:SelectSubpage(name)
+        local showFonts = name == "Fonts"
+        panel:SetShown(not showFonts)
+        fonts:SetShown(showFonts)
+        addon.Theme:SetButtonActive(generalButton, not showFonts)
+        addon.Theme:SetButtonActive(fontsButton, showFonts)
+    end
+    generalButton:SetScript("OnClick", function() page:SelectSubpage("General") end)
+    fontsButton:SetScript("OnClick", function() page:SelectSubpage("Fonts") end)
+    page:SelectSubpage("General")
 end
 
 local function CreateTooltipPage()
