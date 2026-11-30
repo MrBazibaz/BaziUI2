@@ -1153,6 +1153,21 @@ SlashCmdList.BAZIMAPLAYOUT = function()
         if not ok then lines[#lines+1]=label.." clipping info unavailable" end
     end
     clipInfo("Header",header)
+    for _, entry in ipairs({{"Header",header},{"Search",list and list.SearchBox},{"Settings",list and list.SettingsDropdown}}) do
+        local f=entry[2]
+        for i=0,5 do
+            if not f then break end
+            for _,method in ipairs({"IsFrameStrataFixed","IsFrameLevelFixed","IsIgnoringParentAlpha","IsIgnoringParentScale","IsMouseOver","IsFrameBuffer"}) do
+                if type(f[method])=="function" then
+                    local ok,v=pcall(f[method],f)
+                    if ok and (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v)) then
+                        lines[#lines+1]=entry[1].." ancestor "..i.." "..method.."="..tostring(v)
+                    end
+                end
+            end
+            f=f:GetParent()
+        end
+    end
     for _, entry in ipairs({{"Search",list and list.SearchBox},{"Settings",list and list.SettingsDropdown}}) do
         local f=entry[2]
         for i=0,5 do
@@ -1445,15 +1460,6 @@ local function applyChrome()
         list.baziQuestBackdrop:Hide()
     end
     local search, options = list and list.SearchBox, list and list.SettingsDropdown
-    -- Keep native quest controls parented to the quest list. Exclude their
-    -- portion of the header from the custom window drag hit rectangle.
-    if search and options and questWidth > 0 then
-        local width = header:GetWidth()
-        local searchStart = math.max(width - questWidth + 7, 420)
-        header:SetHitRectInsets(0, math.max(0, width - searchStart + 2), 0, 0)
-    else
-        header:SetHitRectInsets(0, 0, 0, 0)
-    end
     if search and options then
         options:ClearAllPoints()
         options:SetPoint("RIGHT", displayControl:IsShown() and displayControl or closeControl, "LEFT", -5, 0)
