@@ -1149,7 +1149,7 @@ SlashCmdList.BAZIMAPLAYOUT = function()
     end
 end
 
--- Manual test only: use the native zoom reset after layout has settled.
+-- Manual test only: probe native canvas size recalculation after layout has settled.
 SLASH_BAZIMAPZOOMTEST1 = "/bazimapzoomtest"
 SlashCmdList.BAZIMAPZOOMTEST = function()
     if InCombatLockdown() or not world or not world:IsShown() or world:IsMaximized() then
@@ -1179,17 +1179,20 @@ SlashCmdList.BAZIMAPZOOMTEST = function()
     if (issecretvalue and issecretvalue(zoom)) or (canaccessvalue and not canaccessvalue(zoom)) or zoom ~= 0 then
         lines[#lines+1] = "Skipped: zoom must be zero."
     else
-        local obj = type(world.ResetZoom) == "function" and world or container
-        if type(obj.ResetZoom) == "function" then
-            local ok,err = pcall(obj.ResetZoom,obj)
-            lines[#lines+1] = "ResetZoom (" .. (obj == world and "world" or "container") .. "): " .. tostring(ok)
-        else lines[#lines+1] = "ResetZoom unavailable" end
+        if type(container.OnCanvasSizeChanged) == "function" then
+            local ok,err = pcall(container.OnCanvasSizeChanged,container)
+            lines[#lines+1] = "ScrollContainer.OnCanvasSizeChanged: " .. tostring(ok)
+            if not ok then
+                local readable = (not issecretvalue or not issecretvalue(err)) and (not canaccessvalue or canaccessvalue(err))
+                lines[#lines+1] = readable and tostring(err) or "<protected>"
+            end
+        else lines[#lines+1] = "ScrollContainer.OnCanvasSizeChanged unavailable" end
     end
     snapshot("Immediately after")
     C_Timer.After(0.5,function()
         if world:IsShown() and not InCombatLockdown() then snapshot("After 0.5s") end
         if addon.BugTab and addon.BugTab.AddDiagnostic then
-            addon.BugTab.AddDiagnostic("Map native zoom reset test",table.concat(lines,"\n"))
+            addon.BugTab.AddDiagnostic("Map native canvas resize test",table.concat(lines,"\n"))
             print("BaziUI: Zoom test saved to BugTab.")
         end
     end)
