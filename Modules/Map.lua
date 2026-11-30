@@ -1098,6 +1098,44 @@ SlashCmdList.BAZIMAPLAYOUT = function()
     inspect("Bazi border",border)
     inspect("Native border",world.BorderFrame)
     inspect("Canvas",world.ScrollContainer)
+    -- Inspect the actual scroll child and map canvas separately from viewport.
+    local function probe(label, obj, method)
+        if not obj or type(obj[method]) ~= "function" then return end
+        local ok, a, b, d, e = pcall(obj[method], obj)
+        if not ok then lines[#lines+1]=label..": unavailable"; return end
+        local function fmt(v)
+            if (issecretvalue and issecretvalue(v)) or (canaccessvalue and not canaccessvalue(v)) then return "<protected>" end
+            return tostring(v)
+        end
+        lines[#lines+1]=label..": "..fmt(a).." / "..fmt(b).." / "..fmt(d).." / "..fmt(e)
+    end
+    local container=world.ScrollContainer
+    local child=container.GetScrollChild and container:GetScrollChild()
+    local actual=world.GetCanvas and world:GetCanvas()
+    if child then inspect("Scroll child",child) end
+    if actual and actual~=child then inspect("Actual map canvas",actual) end
+    probe("Map ID",world,"GetMapID")
+    probe("Canvas scale",world,"GetCanvasScale")
+    probe("World scale",world,"GetScale")
+    probe("Container scale",container,"GetScale")
+    probe("Child scale",child,"GetScale")
+    probe("Actual canvas scale",actual,"GetScale")
+    probe("Horizontal scroll",container,"GetHorizontalScroll")
+    probe("Vertical scroll",container,"GetVerticalScroll")
+    probe("Horizontal range",container,"GetHorizontalScrollRange")
+    probe("Vertical range",container,"GetVerticalScrollRange")
+    probe("Canvas zoom percent",container,"GetCanvasZoomPercent")
+    if actual then
+        local n=0
+        for _,f in ipairs({actual:GetChildren()}) do
+            if f:IsShown() and f:GetWidth()>100 and f:GetHeight()>100 then
+                inspect("Large canvas child "..tostring(n+1),f)
+                probe("Child local scale",f,"GetScale")
+                n=n+1
+                if n>=12 then break end
+            end
+        end
+    end
     inspect("Quest",world.QuestLog or QuestMapFrame)
     local list = QuestScrollFrame or (QuestMapFrame and QuestMapFrame.QuestsFrame)
     inspect("Quest list",list)
