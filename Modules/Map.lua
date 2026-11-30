@@ -1208,6 +1208,17 @@ local function applyChrome()
         if GetCVar(cvar) == "1" then SetCVar(cvar, "0") end
     end
     if world.NavBar then world.NavBar:Hide() end
+    -- Compact only the native title spacer; leave canvas anchors and strata intact.
+    local spacer = world.TitleCanvasSpacerFrame
+    if not maximized and spacer then
+        for i = 1, spacer:GetNumPoints() do
+            local point, relative, relativePoint, x, y = spacer:GetPoint(i)
+            if point == "BOTTOMRIGHT" and relative == world and relativePoint == "TOPRIGHT" and y ~= -29 then
+                spacer:SetPoint(point, relative, relativePoint, x, -29)
+                break
+            end
+        end
+    end
     local oldCount = _G.QuestLogCount
     if oldCount then oldCount:SetAlpha(0) end
     local nativeDisplay = native.MaximizeMinimizeFrame
