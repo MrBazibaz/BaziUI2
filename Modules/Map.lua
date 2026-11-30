@@ -1445,6 +1445,15 @@ local function applyChrome()
         list.baziQuestBackdrop:Hide()
     end
     local search, options = list and list.SearchBox, list and list.SettingsDropdown
+    -- Keep native quest controls parented to the quest list. Exclude their
+    -- portion of the header from the custom window drag hit rectangle.
+    if search and options and questWidth > 0 then
+        local width = header:GetWidth()
+        local searchStart = math.max(width - questWidth + 7, 420)
+        header:SetHitRectInsets(0, math.max(0, width - searchStart + 2), 0, 0)
+    else
+        header:SetHitRectInsets(0, 0, 0, 0)
+    end
     if search and options then
         options:ClearAllPoints()
         options:SetPoint("RIGHT", displayControl:IsShown() and displayControl or closeControl, "LEFT", -5, 0)
