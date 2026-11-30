@@ -1139,6 +1139,44 @@ SlashCmdList.BAZIMAPLAYOUT = function()
     inspect("Quest",world.QuestLog or QuestMapFrame)
     local list = QuestScrollFrame or (QuestMapFrame and QuestMapFrame.QuestsFrame)
     inspect("Quest list",list)
+    -- Inspect clipping and the actual mouse hit target without changing frames.
+    local function clipInfo(label, f)
+        if not f then return end
+        local ok = pcall(function()
+            local clips = f.DoesClipChildren and f:DoesClipChildren()
+            lines[#lines+1] = label .. " clipsChildren=" .. tostring(clips)
+            if f.GetHitRectInsets then
+                local l,r,t,b = f:GetHitRectInsets()
+                lines[#lines+1] = label .. " hitInsets=" .. tostring(l)..","..tostring(r)..","..tostring(t)..","..tostring(b)
+            end
+        end)
+        if not ok then lines[#lines+1]=label.." clipping info unavailable" end
+    end
+    clipInfo("Header",header)
+    for _, entry in ipairs({{"Search",list and list.SearchBox},{"Settings",list and list.SettingsDropdown}}) do
+        local f=entry[2]
+        for i=0,5 do
+            if not f then break end
+            clipInfo(entry[1].." ancestor "..i,f)
+            f=f:GetParent()
+        end
+    end
+    if GetMouseFoci then
+        local ok, foci = pcall(GetMouseFoci)
+        if ok and type(foci)=="table" then
+            for i,f in ipairs(foci) do
+                if i>8 then break end
+                local ok2=pcall(function()
+                    local label="Mouse focus "..i
+                    if f==header then label=label.." (Bazi header)" end
+                    if list and f==list.SearchBox then label=label.." (Search)" end
+                    if list and f==list.SettingsDropdown then label=label.." (Settings)" end
+                    inspect(label,f)
+                end)
+                if not ok2 then lines[#lines+1]="Mouse focus unavailable" end
+            end
+        end
+    end
     -- Read-only inspection of header controls and their inherited layers.
     for _, entry in ipairs({{"Search",list and list.SearchBox},{"Settings",list and list.SettingsDropdown}}) do
         local label,f=entry[1],entry[2]
