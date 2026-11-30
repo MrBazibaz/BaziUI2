@@ -89,7 +89,6 @@ function M:Refresh()
         label:SetPoint("CENTER")
         badge=frame:CreateTexture(nil,"OVERLAY")
         badge:SetPoint("RIGHT",label,"LEFT",-5,0)
-        badge:SetTexCoord(.08,.92,.08,.92)
         frame:Hide()
     end
     local faction,seconds
@@ -118,7 +117,13 @@ function M:Refresh()
         label:SetText(string.format("%s wins in %02d:%02d",faction,math.floor(seconds/60),seconds%60))
         local size=c.fontSize+4
         badge:SetSize(size,size)
-        badge:SetTexture("Interface\\Icons\\INV_BannerPVP_0"..(faction=="Alliance" and "2" or "1"))
+        local atlas="UI-Character-Info-Honor-Icon-"..faction
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
+            badge:SetAtlas(atlas,false)
+        else
+            badge:SetTexture("Interface\\TargetingFrame\\UI-PVP-"..faction)
+            badge:SetTexCoord(0,1,0,1)
+        end
         label:SetPoint("CENTER",frame,"CENTER",(size+5)/2,0)
         badge:Show()
     end
