@@ -1,0 +1,56 @@
+# Bazi UI — third-party notices and credits
+
+Release candidate: v1.19. This document records provenance and outstanding
+distribution requirements. It does not grant rights to third-party material
+or declare the current package cleared for publication.
+
+## Credits and existing licenses
+
+- **EverChat — Lokzsxf:** MIT. Original copyright and license in
+  Modules/Chat/BaziChat/LICENSE. https://www.curseforge.com/wow/addons/everchat
+- **Lueur — Armytille:** MIT. Original copyright and license in
+  Modules/Gathering/Lueur/LICENSE.txt, covering the identified Lua and gathering
+  textures. https://www.curseforge.com/wow/addons/lueur
+- **FlareUI — Malkkav:** MIT-licensed code; design and behavior references and
+  adapted minimap implementation. Credit to FlareUI.
+  https://www.curseforge.com/wow/addons/flareui
+  Original version-specific copyright notice and license files must be obtained
+  and retained before release; the project page uses a generic MIT template.
+  Separate artwork and dependencies are not automatically covered.
+- **Npc Icons / QuestieDB:** GPL-3.0 data provenance described in
+  LICENSE-NPC-DATA.md. Full GPL text in LICENSE-GPL-3.0.txt.
+  https://github.com/Questie/QuestieDB
+- **ForeverQuestTint / Questie:** Classic quest ID range data in
+  Modules/VanillaQuestIDs.lua, identified there as GPL-3.0.
+  https://www.curseforge.com/wow/addons/forever-quest-tint
+  Preserve original attribution and applicable source and modification notices.
+- **LibActionButton-1.0, LibButtonGlow-1.0, LibStub:** retain original headers
+  and applicable license notices in Modules/ActionBars/Libs.
+- **CallbackHandler-1.0:** BSD license; retain upstream copyright and complete
+  license text. https://www.curseforge.com/wow/addons/callbackhandler/license
+  Exact upstream notice still needs to be retrieved.
+- Thanks to Blizzard Entertainment for the game and its UI APIs.
+  Bazi UI is an independent fan project, not endorsed by Blizzard.
+
+## Original artwork and media
+
+Bazi UI's original branding and interface artwork are documented in
+Assets/README.txt. The user's selected notification sound pack was obtained
+as a reportedly free-to-use pack; its precise source and redistribution
+terms have not yet been established. Do not infer permission from this
+description. Verify separately sourced icons, textures and audio.
+
+## Pending release requirements
+
+- Leatrix Maps: All Rights Reserved. Review the origin and rights of
+  Modules/MapData.lua; distinguish independent game facts from protected
+  expression and database extraction.
+- ilvl Forever (Vannx): All Rights Reserved. Existing item-level files
+  require permission or an independently authored replacement before release.
+- Obtain missing original FlareUI and CallbackHandler notices, and verify
+  the media sources and any remaining third-party notices.
+- Proposed combined-work license: GPL-3.0, subject to the owner's approval
+  and clearance of all incompatible components. Existing GPL obligations
+  remain applicable; this proposal is not a license grant for Bazi UI.
+  Preserve corresponding source, copyright notices and modification notices
+  as required. Do not publish the current package as cleared until resolved.
