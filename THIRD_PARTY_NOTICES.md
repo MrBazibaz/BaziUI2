@@ -59,3 +59,9 @@ description. Verify separately sourced icons, textures and audio.
   remain applicable; this proposal is not a license grant for Bazi UI.
   Preserve corresponding source, copyright notices and modification notices
   as required. Do not publish the current package as cleared until resolved.
+
+## Audio provenance review
+
+Development records dated 2026-11-27 identify 19 imported sounds from Universal UI Soundpack by Nathan Gibson (Cyrex Studios), licensed CC BY 4.0: https://cyrex-studios.itch.io/universal-ui-soundpack . License: https://creativecommons.org/licenses/by/4.0/ . Some imported sounds were renamed or adapted for Bazi UI. Credit: Sound effects by Nathan Gibson (Cyrex Studios). Other sounds are described in the development records as created for Bazi UI; individual file provenance has not been independently verified.
+
+A comparison of Git blob hashes found no byte-identical images between the 224 Bazi UI images and 94 images in the current FlareUI repository. This does not establish provenance of modified images or historical versions. The Ace3 standalone redistribution restriction remains a potential GPL compatibility issue; no definitive compatibility finding has been made.
