@@ -1472,6 +1472,11 @@ local function applyChrome()
     end
     local search, options = list and list.SearchBox, list and list.SettingsDropdown
     if search and options then
+        -- The header isolation test confirmed that the custom header occludes
+        -- these native controls. Preserve their parent and native handlers.
+        local controlStrata = maximized and "TOOLTIP" or "DIALOG"
+        options:SetFrameStrata(controlStrata)
+        search:SetFrameStrata(controlStrata)
         options:ClearAllPoints()
         options:SetPoint("RIGHT", displayControl:IsShown() and displayControl or closeControl, "LEFT", -5, 0)
         options:SetSize(20, 20)
