@@ -9,6 +9,7 @@
 Core\Bootstrap.lua
 Core\Database.lua
 Config\DefaultProfile.lua
+Config\Preset1440.lua
 Core\Theme.lua
 Core\Setup.lua
 Core\Typography.lua

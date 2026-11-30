@@ -294,6 +294,11 @@ function database:Initialize()
     if not saved.profiles[initialProfile] then
         saved.profiles[initialProfile] = CopyDefaults(self.bundledDefaults or {}, {})
     end
+    for name, preset in pairs(self.bundledPresets or {}) do
+        if not saved.profiles[name] then
+            saved.profiles[name] = CopyDefaults(preset, {})
+        end
+    end
     saved.profile = nil
     if not saved.profiles[saved.defaultProfile] then
         saved.defaultProfile = initialProfile
