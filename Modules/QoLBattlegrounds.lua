@@ -107,7 +107,7 @@ function M:Refresh()
     local font,_,flags=label:GetFont()
     label:SetFont(font,c.fontSize,"THICKOUTLINE")
     label:SetShadowColor(0,0,0,1)
-    label:SetShadowOffset(1,-1)
+    label:SetShadowOffset(2,-2)
     label:SetTextColor(A.Headers.Text("settings",unpack(A.Theme.colors.headerText)))
     if faction=="Draw" then
         label:SetText("Draw predicted")
