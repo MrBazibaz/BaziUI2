@@ -414,6 +414,49 @@ local function updateRangeTicker()
     end
 end
 
+-- Temporary quest source diagnostic, explicitly requested by slash command.
+SLASH_BAZIQUESTDEBUG1 = "/baziquestdebug"
+SlashCmdList.BAZIQUESTDEBUG = function()
+    local lines, seen = {}, {}
+    local function safe(v)
+        return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
+    end
+    local function dump(label, value, depth)
+        if #lines >= 500 then return end
+        local prefix = string.rep(" ", depth * 2) .. label .. ": "
+        if not safe(value) then lines[#lines+1] = prefix .. "<secret>"; return end
+        if type(value) ~= "table" then lines[#lines+1] = prefix .. tostring(value); return end
+        if seen[value] or depth >= 5 then lines[#lines+1] = prefix .. "<table>"; return end
+        seen[value] = true
+        lines[#lines+1] = prefix
+        for k, v in pairs(value) do
+            if safe(k) then dump(tostring(k), v, depth + 1) end
+        end
+    end
+    local function capture(label, fn, ...)
+        if type(fn) ~= "function" then lines[#lines+1] = label .. ": unavailable"; return end
+        local ok, value = pcall(fn, ...)
+        if ok then dump(label, value, 0) else lines[#lines+1] = label .. ": " .. tostring(value) end
+    end
+    capture("Target name", UnitName, "target")
+    capture("Target GUID", UnitGUID, "target")
+    capture("Target tooltip", C_TooltipInfo and C_TooltipInfo.GetUnit, "target")
+    local q = C_QuestLog
+    if q and q.GetNumQuestLogEntries and q.GetInfo then
+        for i = 1, q.GetNumQuestLogEntries() do
+            local info = q.GetInfo(i)
+            if info and safe(info.questID) and safe(info.isHeader) and not info.isHeader and type(info.questID) == "number" then
+                capture("Quest " .. info.questID .. " title", q.GetTitleForQuestID, info.questID)
+                capture("Quest " .. info.questID .. " objectives", q.GetQuestObjectives, info.questID)
+            end
+        end
+    end
+    if BaziUI.BugTab and BaziUI.BugTab.AddDiagnostic then
+        BaziUI.BugTab.AddDiagnostic("Quest nameplate source diagnostics", table.concat(lines, "\n"))
+        print("BaziUI: Quest diagnostics saved to BugTab.")
+    end
+end
+
 local function updateQuest(f)
     f.quest:Hide()
     if not f.db.enemyQuest then return end
