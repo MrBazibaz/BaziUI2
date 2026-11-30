@@ -153,9 +153,13 @@ local function applyNative(key)
     local state = hooks[key]
     local frame = state and state.frame
     if not frame or not frame.auraFrames then return end
-    if InCombatLockdown() then return end
+    local inCombat = InCombatLockdown()
+    -- Aura updates can rebuild the native layout during combat. Reapply
+    -- our buff layout only to unrestricted buttons; defer restoration.
+    if inCombat and key ~= "buffs" then return end
     local cfg = hud.Settings(key)
     if not cfg.enabled then
+        if inCombat then return end
         for button, original in pairs(nativeButtons) do
             if original.key == key then restore(button, original) end
         end
@@ -166,13 +170,13 @@ local function applyNative(key)
     local index = 0
     local consolidated = frame.ConsolidatedBuffs
     if consolidated and consolidated.Icon and consolidated:IsShown()
-        and not (InCombatLockdown() and consolidated:IsProtected()) then
+        and not (inCombat and consolidated:IsProtected()) then
         index = 1
         styleButton(consolidated, cfg, index, key)
     end
     for _, button in ipairs(frame.auraFrames) do
         if button.Icon and not button.isAuraAnchor and button:IsShown()
-            and not (InCombatLockdown() and button:IsProtected()) then
+            and not (inCombat and button:IsProtected()) then
             index = index + 1
             styleButton(button, cfg, index, key)
         end
