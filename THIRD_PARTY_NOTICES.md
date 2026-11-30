@@ -113,3 +113,7 @@ Stratholme main gate (26.5,10.4): https://mmonster.co/wow-forever/guides/dungeon
 ## Deeprun Tram references
 
 Both remaining tram coordinates are corroborated by the Forever city-map route listing https://foreverwowmap.com/transport/ (Stormwind 66.6,34.7; Ironforge 73,50.2). https://wowbocho.com/forever/travel/?ui=en reports independent client AreaTrigger 2173 and 2175 evidence for the entrances, but other sources use different coordinates or maps. Existing city-map positions retained pending direct in-game confirmation. No external code imported. Source independence of the matching route listing is not established.
+
+## Client-derived entrance coordinates
+
+Three individual game coordinate facts sourced from Shortest Path Forever, GPL-3.0, Data/Portals.lua, commit e21632b6b49b11a9af7219be7c782bf7142ba6ff (https://github.com/cjber/shortest-path-forever/blob/e21632b6b49b11a9af7219be7c782bf7142ba6ff/Data/Portals.lua): AreaTrigger 2173 (Stormwind tram), 2175 (Ironforge tram), and instance 533 (Naxxramas). Source documents Wago DB2 build 1.60.1.71139 and classic-db. Existing names, destination map IDs and floor IDs preserved; old local coordinates removed. Full GPL text already included in LICENSE-GPL-3.0.txt. No routing implementation imported. Test all three positions in game. The Skyborne portal source uses world map 571; projection onto zone 1416 is not verified, so it remains pending along with 124 crossing markers. Earlier tram/Naxxramas position notes are superseded by this change.
