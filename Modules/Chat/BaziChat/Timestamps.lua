@@ -532,4 +532,32 @@ function Timestamps.Init()
 	SetupAllChatFrames()
 	hooksecurefunc("FCF_OpenNewWindow", SetupAllChatFrames)
 	hooksecurefunc("FCF_OpenTemporaryWindow", SetupAllChatFrames)
+	-- Instance transitions can reset the native chat display layout.
+	-- Reuse the existing callbacks; never install duplicate hooks or replay history.
+	local transition = CreateFrame("Frame")
+	transition:RegisterEvent("PLAYER_ENTERING_WORLD")
+	transition:RegisterEvent("PLAYER_REGEN_ENABLED")
+	local pending, generation = false, 0
+	local function refresh()
+		if not ns.active or InCombatLockdown() then return end
+		pending = false
+		SetupAllChatFrames()
+		ns.Lines.Refresh()
+		Timestamps.RefreshSeparators()
+	end
+	transition:SetScript("OnEvent", function(_, event)
+		if event == "PLAYER_REGEN_ENABLED" then
+			if pending then refresh() end
+			return
+		end
+		pending = true
+		generation = generation + 1
+		local current = generation
+		C_Timer.After(0.5, function()
+			if current == generation then refresh() end
+		end)
+		C_Timer.After(2, function()
+			if current == generation then refresh() end
+		end)
+	end)
 end
