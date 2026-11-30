@@ -17,7 +17,7 @@ fonts.groups = {
     {"Gathering", "Gathering"},
     {"HUD", "HUD", {{"Bar", "Cast and timer text"}, {"Aura", "Aura duration"}, {"Ammo", "Ammunition"}}},
     {"Inventory", "Inventory", {{"Header", "Window text"}, {"Items", "Item labels"}, {"Capacity", "Bag capacity"}, {"Cleanup", "Cleanup items"}}},
-    {"Map", "Map", {{"Header", "Header"}, {"Coordinates", "Coordinates"}}},
+    {"Map", "Map", {{"Header", "Header"}, {"Coordinates", "Coordinates"}, {"QuestCategories", "Quest categories"}, {"QuestTitles", "Quest titles"}, {"QuestObjectives", "Quest objectives"}}},
     {"Minimap", "Minimap", {{"Zone", "Zone name"}, {"Clock", "Clock"}, {"Info", "Coordinates and stats"}}},
     {"Nameplates", "Nameplates", {{"Friendly", "Friendly players"}, {"NPC", "NPCs"}, {"Enemy", "Enemies"}}},
     {"Quest", "Quest Tracker", {{"Header", "Header"}, {"Zone", "Zone headers"}, {"Objectives", "Quests and objectives"}}},
