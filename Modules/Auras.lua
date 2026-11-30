@@ -65,15 +65,7 @@ local function getPoints(region)
     return points
 end
 
-local function restoreHover(button, state)
-    if state.hoverAlpha ~= nil then
-        button:SetAlpha(state.hoverAlpha)
-        state.hoverAlpha = nil
-    end
-end
-
 local function restore(button, state)
-    restoreHover(button, state)
     if state.placed then
         button:SetScale(state.scale)
         button:SetSize(state.width, state.height)
@@ -105,7 +97,6 @@ local function styleButton(button, cfg, index, key)
         nativeButtons[button] = state
     end
     if index > cfg.columns * cfg.rows or button.isExample then
-        restoreHover(button, state)
         state.active = nil
         if not state.hidden then
             state.alpha, state.mouse = button:GetAlpha(), button:IsMouseEnabled()
@@ -193,16 +184,20 @@ local function queueNative(key)
     end)
 end
 
--- Native buttons retain mouse input while transparent. Use the actual
--- displayed bounds so gaps between icons do not collapse the group.
+-- Gate visibility on the buff container, not individual buttons.
+-- Blizzard can animate button alpha for expiring auras without revealing
+-- children of a transparent parent. Anchoring to UIParent does not reparent.
 local function updateBuffHover()
+    local state = hooks.buffs
+    local frame = state and state.frame
+    if not frame then return end
     local cfg = hud.Settings("buffs")
     local enabled = cfg.enabled and cfg.hiddenUnlessMouseover and not demo
     local left, right, bottom, top
-    local x, y = GetCursorPosition()
     if enabled then
-        for button, state in pairs(nativeButtons) do
-            if state.key == "buffs" and state.active and not state.hidden and button:IsVisible() then
+        local x, y = GetCursorPosition()
+        for button, original in pairs(nativeButtons) do
+            if original.key == "buffs" and original.active and not original.hidden and button:IsVisible() then
                 local l, b, w, h = button:GetRect()
                 if l and b and w and h then
                     local scale = button:GetEffectiveScale()
@@ -214,17 +209,16 @@ local function updateBuffHover()
                 end
             end
         end
-    end
-    local over = left and x >= left - 4 and x <= right + 4 and y >= bottom - 4 and y <= top + 4
-    for button, state in pairs(nativeButtons) do
-        if state.key == "buffs" then
-            if enabled and not over and state.active and not state.hidden and button:IsVisible() then
-                if state.hoverAlpha == nil then state.hoverAlpha = button:GetAlpha() end
-                if button:GetAlpha() ~= 0 then button:SetAlpha(0) end
-            else
-                restoreHover(button, state)
-            end
+        local over = left and x >= left - 4 and x <= right + 4 and y >= bottom - 4 and y <= top + 4
+        if not over then
+            if state.hoverAlpha == nil then state.hoverAlpha = frame:GetAlpha() end
+            if frame:GetAlpha() ~= 0 then frame:SetAlpha(0) end
+            return
         end
+    end
+    if state.hoverAlpha ~= nil then
+        frame:SetAlpha(state.hoverAlpha)
+        state.hoverAlpha = nil
     end
 end
 
