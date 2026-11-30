@@ -1344,7 +1344,7 @@ SlashCmdList.BAZIMAPPLAYDEBUG = function()
     end
 end
 
-local backing
+local backing, footer
 local function applyChrome()
     if applyingChrome or InCombatLockdown() then return end
     applyingChrome = true
@@ -1395,6 +1395,13 @@ local function applyChrome()
     header:SetPoint("TOPRIGHT", world, "TOPRIGHT", -3, -3 - topInset)
     border:SetPoint("TOPLEFT", world, "TOPLEFT", 0, -topInset)
     backing:SetPoint("TOPLEFT", world, "TOPLEFT", 3, -3 - topInset)
+    -- Extend only Bazi's decorative frame below the native map viewport.
+    -- Do not resize or reanchor the native map canvas.
+    local bottomInset = maximized and 0 or 20
+    border:SetPoint("BOTTOMRIGHT", world, "BOTTOMRIGHT", 0, -bottomInset)
+    footer:ClearAllPoints()
+    footer:SetPoint("BOTTOMLEFT", world, "BOTTOMLEFT", 3, 3 - bottomInset)
+    footer:SetPoint("BOTTOMRIGHT", world, "BOTTOMRIGHT", -3, 3 - bottomInset)
     local oldCount = _G.QuestLogCount
     if oldCount then oldCount:SetAlpha(0) end
     local nativeDisplay = native.MaximizeMinimizeFrame
@@ -1444,6 +1451,7 @@ local function applyChrome()
         list.baziQuestBackdrop:Show()
         hideQuestPanelArt(list, quest)
         local panel = list.baziQuestBackdrop
+        panel:SetPoint("BOTTOMRIGHT", world, "BOTTOMRIGHT", -4, maximized and 22 or 2)
         list:ClearAllPoints()
         list:SetPoint("TOPLEFT", panel, "TOPRIGHT", 9 - questWidth, -5)
         list:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -18, 5)
@@ -1605,7 +1613,7 @@ local function install()
     end)
     grip:SetScript("OnDragStop", function() drag = nil end)
 
-    local footer = CreateFrame("Frame", nil, border)
+    footer = CreateFrame("Frame", nil, border)
     footer:SetHeight(19)
     footer:SetPoint("BOTTOMLEFT", world, "BOTTOMLEFT", 3, 3)
     footer:SetPoint("BOTTOMRIGHT", world, "BOTTOMRIGHT", -3, 3)
