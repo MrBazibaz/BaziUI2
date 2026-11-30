@@ -1299,7 +1299,7 @@ data.points = {
     [1416] = {
         {"Dungeon", 8.5, 59.3, "City of Dalaran", nil},
         {"TravelA", nil, nil, "Boat to Zephras Isle", 2521, nil, {0, 544.8, 424.2}},
-        {"PortalA", 12.0, 56.2, "Portal to Stormwind", 1453},
+        {"PortalA", 12.0, 56.2, "Portal to Stormwind", 1453}, -- Quest 94947, object 631299; independently published quest objective position.
     },
     [1417] = {
         {"FlightA", nil, nil, "Refuge Pointe", nil, nil, {0, -1240.5, -2515.1}},

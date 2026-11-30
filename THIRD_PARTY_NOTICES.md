@@ -121,3 +121,7 @@ Three individual game coordinate facts sourced from Shortest Path Forever, GPL-3
 ## Zone crossing removal
 
 At the project owner's request, all 124 legacy Arrow/zone crossing records, their display option, and associated marker rendering branches and preset defaults were removed. No replacement road data, code, or Polestar data imported. The existing portal marker and all other marker categories remain unchanged. Old saved profiles may retain an unused crossings key; it has no effect.
+
+## Final portal coordinate reference
+
+The single remaining Portal to Stormwind position (Alterac Mountains 12.0, 56.2) is corroborated by the published objective coordinates for quest 94947, Welcome to Azeroth: https://foreverquestlog.com/quests/94947/ . Object 631299 is identified at https://outof.games/realms/forever/object/631299-skyborne-portal-to-stormwind/ . The route is also described at https://www.wowhead.com/news/what-to-do-in-dalaran-in-wow-forever-383146 . Only the individual gameplay location fact is retained; no code, guide prose, assets or additional dependency imported. The public objective coordinate's upstream provenance is not independently established. In-game placement remains to be tested. This closes the point-coordinate review, not a blanket legal clearance of the complete addon or retained dungeon floor IDs.
