@@ -183,9 +183,9 @@ local function TabFor(conv)
 	return _G[DEFAULT_CHAT_FRAME:GetName() .. "Tab"]
 end
 
--- What the notice would open, for /everchat whispers.
+-- What the notice would open, for /BaziChat whispers.
 function Whispers.Report()
-	print("Everchat whispers: whisperMode = " .. tostring(C_CVar.GetCVar("whisperMode")))
+	print("BaziChat whispers: whisperMode = " .. tostring(C_CVar.GetCVar("whisperMode")))
 	for _, name in ipairs(CHAT_FRAMES) do
 		local chatFrame = _G[name]
 		if chatFrame and chatFrame.isTemporary then
@@ -785,7 +785,7 @@ local function CreateGrabber()
 end
 
 local function Build()
-	toast = CreateFrame("Frame", "BaziEverchatWhisperToast", UIParent)
+	toast = CreateFrame("Frame", "BaziChatWhisperToast", UIParent)
 	toast:SetWidth(WIDTH)
 	toast:SetFrameStrata("HIGH")
 	toast:SetClampedToScreen(true)
@@ -998,7 +998,7 @@ local function Build()
 	timer:SetPoint("BOTTOMLEFT", toast, "BOTTOMLEFT", PAD, 6)
 	toast.timer = timer
 
-	local open = CreateFrame("Button", "BaziEverchatWhisperOpen", UIParent, "SecureActionButtonTemplate")
+	local open = CreateFrame("Button", "BaziChatWhisperOpen", UIParent, "SecureActionButtonTemplate")
 	-- On release only: closing the notice as the button goes down would hide
 	-- it before the release that clicks the tab.
 	open:RegisterForClicks("AnyUp")

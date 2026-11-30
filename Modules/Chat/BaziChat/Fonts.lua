@@ -59,7 +59,7 @@ end
 -- Font files are tried out on a Font object of their own before use: the
 -- game raises an error for a file it doesn't have. The answer is kept per
 -- file.
-local probeFont = CreateFont("BaziEverchatFontProbe")
+local probeFont = CreateFont("BaziChatFontProbe")
 local loads = {}
 
 local function Loads(file)
@@ -125,7 +125,7 @@ end
 local function ShareOwnFonts(media)
 	local western, russian = media.LOCALE_BIT_western, media.LOCALE_BIT_ruRU
 	for _, font in ipairs(Fonts.FONTS) do
-		media:Register(media.MediaType.FONT, font.label .. " (Everchat)", font.file,
+		media:Register(media.MediaType.FONT, font.label .. " (Bazi UI)", font.file,
 			font.cyrillic and western + russian or western)
 	end
 end
@@ -286,7 +286,7 @@ end
 function Fonts.ForSize(size)
 	size = math.floor(size + 0.5)
 	if not families[size] then
-		families[size] = BuildFamily("BaziEverchatChatFont" .. size, size)
+		families[size] = BuildFamily("BaziChatChatFont" .. size, size)
 	end
 	return families[size]
 end
@@ -297,7 +297,7 @@ local tabFamily
 
 function Fonts.ForTabs()
 	if not tabFamily then
-		tabFamily = BuildFamily("BaziEverchatTabFont", TAB_SIZE, true)
+		tabFamily = BuildFamily("BaziChatTabFont", TAB_SIZE, true)
 	end
 	return tabFamily
 end
@@ -355,7 +355,7 @@ function Fonts.Sample(key)
 	if not samples[key] then
 		local gameFile, _, flags = GameFont()
 		sampleCount = sampleCount + 1
-		local sample = CreateFont("BaziEverchatFontSample" .. sampleCount)
+		local sample = CreateFont("BaziChatFontSample" .. sampleCount)
 		sample:CopyFontObject(GameFontHighlight)
 		sample:SetFont(file or gameFile, BASE_SIZE, flags or "")
 		-- A font object brings its own justification to what takes it.
@@ -519,7 +519,7 @@ function Fonts.BubbleSample(key)
 	if not bubbleSample then
 		local members = BubbleMembers()
 		local original = members and members.roman
-		bubbleSample = CreateFont("BaziEverchatFontSampleFriz")
+		bubbleSample = CreateFont("BaziChatFontSampleFriz")
 		bubbleSample:CopyFontObject(GameFontHighlight)
 		if original then
 			bubbleSample:SetFont(original.file, BASE_SIZE, "")

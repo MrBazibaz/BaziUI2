@@ -11,9 +11,9 @@ ns.Links = Links
 -- any of its own link code. Lines.lua applies it to each line it can read
 -- (secret messages pass untouched). Text already inside a link (items,
 -- players, the game's own web links) is left alone.
-local LINK_PREFIX = "addon:Everchat:url:"
+local LINK_PREFIX = "addon:BaziUI:url:"
 -- The time at the start of a line (Timestamps.lua): opens that line as text.
-local LINE_PREFIX = "addon:Everchat:line:"
+local LINE_PREFIX = "addon:BaziUI:line:"
 -- BaziChat's links in a line (web addresses, "inv") are in the game's gold
 -- and in brackets (2026-10-13, the user): brackets are how the game's chat
 -- shows what can be clicked, and players' addresses aren't links in the game,
@@ -116,7 +116,7 @@ end
 -- game's gold like the web links, and in brackets: gold without them is how
 -- BaziChat marks a mention, which can't be clicked (2026-10-13, the user:
 -- the first build's light blue looked worse; Prat's were yellow, ffff00).
-local INVITE_PREFIX = "addon:Everchat:inv:"
+local INVITE_PREFIX = "addon:BaziUI:inv:"
 local INVITE_EVENTS = { CHAT_MSG_WHISPER = true, CHAT_MSG_GUILD = true, CHAT_MSG_OFFICER = true }
 -- Only the short forms players type to ask, as whole words: full words
 -- ("invite", "invita", "инвайт") also come up in conversation and in
@@ -387,6 +387,7 @@ function Links.CreateCopyEntry(chatFrame)
 end
 
 local function OnLinkClicked(_, link, _, button, chatFrame)
+	if type(link) == "string" then link = link:gsub("^addon:Everchat:", "addon:BaziUI:") end
 	if type(link) ~= "string" then
 		return
 	end
@@ -438,7 +439,7 @@ local smallTip
 -- offset the anchor. Returns the tooltip, shown.
 local function ShowTip(owner, anchor, lines, x, y, small)
 	if not smallTip then
-		smallTip = CreateFrame("GameTooltip", "BaziEverchatSmallTooltip", UIParent, "GameTooltipTemplate")
+		smallTip = CreateFrame("GameTooltip", "BaziChatSmallTooltip", UIParent, "GameTooltipTemplate")
 	end
 	smallTip:SetOwner(owner, anchor, x or 0, y or 0)
 	for _, line in ipairs(lines) do
@@ -448,7 +449,7 @@ local function ShowTip(owner, anchor, lines, x, y, small)
 	local font = small and (GameTooltipTextSmall or GameFontHighlightSmall) or GameTooltipText
 	for index = 1, smallTip:NumLines() do
 		local header = not small and index == 1 and GameTooltipHeaderText
-		_G["BaziEverchatSmallTooltipTextLeft" .. index]:SetFontObject(header or font)
+		_G["BaziChatSmallTooltipTextLeft" .. index]:SetFontObject(header or font)
 	end
 	smallTip:Show()
 	return smallTip
@@ -470,6 +471,7 @@ end
 
 -- The mouse over a link in a chat window (or Search.lua's results).
 function Links.OnHoverLink(owner, link)
+	if type(link) == "string" then link = link:gsub("^addon:Everchat:", "addon:BaziUI:") end
 	if type(link) ~= "string" or not canaccessvalue(link) then
 		return
 	end

@@ -24,7 +24,7 @@ ns.Resize = Resize
 -- grip. Edit Mode still moves it.
 --
 -- The main window's size and position belong to Edit Mode. A size or place
--- set here is saved by Everchat and re-applied whenever Edit Mode applies its
+-- set here is saved by BaziChat and re-applied whenever Edit Mode applies its
 -- layout; moving or resizing the chat in Edit Mode hands control back to Edit
 -- Mode. Edit Mode's manager is never called (only asked whether it's active),
 -- so its code isn't tainted.
@@ -33,7 +33,7 @@ local GRIP_INSET = 2
 -- The grip's mark: three gold grooves across the corner (Media/
 -- IconGripResize, art/add-icons.py, in the header icons' gold; 2026-10-11,
 -- the user's pick: grooves here, studs on the header's move grip), glowing
--- under the mouse like Everchat's other gold glyphs. Before: a triangle of
+-- under the mouse like BaziChat's other gold glyphs. Before: a triangle of
 -- flat gold dots; Blizzard's own grabber art (UI-ChatIM-SizeGrabber) read as
 -- the 2004 game.
 local GRIP_ICON = "Interface\\AddOns\\BaziUI\\Assets\\Chat\\BaziChat\\IconGripResize"
@@ -125,7 +125,7 @@ end
 
 -- Before v0.23.1 one layout served the whole account, so every character got
 -- the first one's chat. It goes to the character with the most saved chat
--- (History), the one most played with Everchat; others start from Edit Mode.
+-- (History), the one most played with BaziChat; others start from Edit Mode.
 local function AdoptAccountLayout()
 	local layout = ns.db.chatLayout
 	if not layout then
