@@ -1,5 +1,4 @@
--- Bazi UI item-level integration, adapted from ilvl Forever's inspect workflow.
--- Uses our own labels and no third-party artwork.
+-- Bazi UI equipment display and asynchronous player inspection.
 local addon = BaziUI
 addon.ItemLevel = addon.ItemLevel or {}
 local M = addon.ItemLevel
@@ -7,12 +6,7 @@ local slots = {"HeadSlot","NeckSlot","ShoulderSlot","BackSlot","ChestSlot",
     "WristSlot","HandsSlot","WaistSlot","LegsSlot","FeetSlot",
     "Finger0Slot","Finger1Slot","Trinket0Slot","Trinket1Slot",
     "MainHandSlot","SecondaryHandSlot","RangedSlot"}
-local cache, pending, lastRequest = {}, nil, -10
-local retryScheduled = false
-local added = {}
 local labels, averageLabel = {}, nil
-local REQUEST_GAP, REQUEST_TIMEOUT, CACHE_TIME = 1.5, 4, 300
-local eventFrame = CreateFrame("Frame")
 local function usable(v)
     return v ~= nil and (not issecretvalue or not issecretvalue(v))
         and (not canaccessvalue or canaccessvalue(v))
@@ -25,11 +19,6 @@ local function stringValue(v)
 end
 local function settings()
     return addon.db and addon.db.profile
-end
--- Baseline isolation: ilvl Forever owns ALL tooltip item-level behavior.
--- Preserve Bazi UI's independent Character Pane QoL labels.
-local function tooltipEnabled()
-    return false
 end
 local function characterEnabled()
     local p = settings()
@@ -63,172 +52,6 @@ local function ownAverage()
         if number(equipped) and equipped > 0 then return equipped end
         if number(overall) and overall > 0 then return overall end
     end
-end
-local function guidOf(unit)
-    local ok, guid = pcall(UnitGUID, unit)
-    if ok and stringValue(guid) then return guid end
-end
-local function tooltipUnit()
-    local _, unit = GameTooltip:GetUnit()
-    return stringValue(unit) and unit or nil
-end
-local function hasLevelLine()
-    for i = 2, GameTooltip:NumLines() do
-        local line = _G["GameTooltipTextLeft" .. i]
-        local value = line and line:GetText()
-        if stringValue(value) and value:find("Item Level:", 1, true) then return true end
-    end
-end
-local function addLevel(guid, level)
-    if not tooltipEnabled() or not number(level) then return end
-    local unit = tooltipUnit()
-    if not unit or guidOf(unit) ~= guid or added[GameTooltip] == guid then return end
-    if hasLevelLine() then added[GameTooltip] = guid; return end
-    GameTooltip:AddLine(string.format("Item Level: %.1f", level), 1, 0.79, 0.43)
-    added[GameTooltip] = guid
-end
-function M:ResetTooltipRow(frame)
-    added[frame or GameTooltip] = nil
-end
-local function inspectOpen()
-    return InspectFrame and InspectFrame:IsShown()
-end
-local function findUnit(guid)
-    if UnitTokenFromGUID then
-        local ok, unit = pcall(UnitTokenFromGUID, guid)
-        if ok and stringValue(unit) then return unit end
-    end
-    for _, unit in ipairs({"mouseover","target","focus"}) do
-        if guidOf(unit) == guid then return unit end
-    end
-end
-local function averageFromInspect(unit)
-    if C_PaperDollInfo and C_PaperDollInfo.GetInspectItemLevel then
-        local ok, level = pcall(C_PaperDollInfo.GetInspectItemLevel, unit)
-        if ok and number(level) and level > 0 then return level end
-    end
-    -- Fallback: average equipped items, excluding shirt and tabard.
-    local total, count = 0, 0
-    for _, name in ipairs(slots) do
-        local id = GetInventorySlotInfo(name)
-        if number(id) then
-            local ok, link = pcall(GetInventoryItemLink, unit, id)
-            local level = ok and getLevel(link)
-            if level then total, count = total + level, count + 1 end
-        end
-    end
-    -- ilvl Forever waits for item information before averaging.
-    if count >= 8 then return total / count end
-end
--- Capture item links before ClearInspectPlayer. The item cache can be
--- incomplete on the first inspect; retry the saved links when they load.
-local waitingLinks = {}
-local function averageSavedLinks(links)
-    local total, count = 0, 0
-    for _, link in pairs(links) do
-        if link then
-            local level = getLevel(link)
-            if not level then return nil end
-            total, count = total + level, count + 1
-        end
-    end
-    if count >= 8 then return total / count end
-end
-local function retrySavedLinks(guid)
-    local links = waitingLinks[guid]
-    if not links then return end
-    local level = averageSavedLinks(links)
-    if level then
-        waitingLinks[guid] = nil
-        cache[guid] = {value=level,time=GetTime()}
-        local unit = tooltipUnit()
-        if unit and guidOf(unit) == guid and GameTooltip:IsShown() then
-            addLevel(guid,level)
-            GameTooltip:Show()
-        end
-    end
-end
-local function request(unit, guid)
-    if not NotifyInspect or not CanInspect or InCombatLockdown() or inspectOpen() then return end
-    local now = GetTime()
-    local wait
-    if pending and now - pending.time < REQUEST_TIMEOUT then
-        wait = pending.time + REQUEST_TIMEOUT - now
-    elseif now - lastRequest < REQUEST_GAP then
-        wait = lastRequest + REQUEST_GAP - now
-    end
-    if wait then
-        if not retryScheduled and C_Timer and C_Timer.After then
-            retryScheduled = true
-            C_Timer.After(math.max(wait, 0.1), function()
-                retryScheduled = false
-                if tooltipEnabled() and GameTooltip:IsShown() then M:OnUnit() end
-            end)
-        end
-        return
-    end
-    local ok, can = pcall(CanInspect, unit)
-    if not ok or not usable(can) or not can then return end
-    pending = {guid=guid,time=now}
-    lastRequest = now
-    local sent = pcall(NotifyInspect, unit)
-    if not sent then pending = nil end
-end
-function M:OnUnit()
-    if not tooltipEnabled() then return end
-    local unit = tooltipUnit()
-    if not unit then return end
-    local ok, isPlayer = pcall(UnitIsPlayer, unit)
-    if not ok or not usable(isPlayer) or not isPlayer then return end
-    local guid = guidOf(unit)
-    if not guid then return end
-    if guid == guidOf("player") then
-        addLevel(guid, ownAverage())
-    else
-        local entry = cache[guid]
-        if entry and GetTime() - entry.time < CACHE_TIME then
-            addLevel(guid, entry.value)
-        else
-            request(unit, guid)
-        end
-    end
-end
-local function onInspectReady(guid)
-    if not pending or not stringValue(guid) or pending.guid ~= guid then return end
-    pending = nil
-    local unit = findUnit(guid)
-    if unit then
-        local level = averageFromInspect(unit)
-        if not number(level) then
-            local links = {}
-            for _, name in ipairs(slots) do
-                local id = GetInventorySlotInfo(name)
-                if number(id) then
-                    local ok, link = pcall(GetInventoryItemLink, unit, id)
-                    if ok and stringValue(link) then links[id] = link end
-                end
-            end
-            waitingLinks[guid] = links
-            level = averageSavedLinks(links)
-            if not level and C_Item and C_Item.RequestLoadItemDataByID then
-                for _, link in pairs(links) do
-                    local itemID = link:match("item:(%d+)")
-                    if itemID then pcall(C_Item.RequestLoadItemDataByID, tonumber(itemID)) end
-                end
-            end
-        end
-        if number(level) then
-            cache[guid] = {value=level,time=GetTime()}
-            -- Match ilvl Forever: put the inspected result directly into
-            -- the currently visible tooltip and ask it to lay out the new line.
-            local shownUnit = tooltipUnit()
-            if GameTooltip:IsShown() and shownUnit and guidOf(shownUnit) == guid then
-                addLevel(guid, level)
-                GameTooltip:Show()
-            end
-        end
-    end
-    if ClearInspectPlayer and not inspectOpen() then pcall(ClearInspectPlayer) end
 end
 local function createCharacterLabels()
     if not PaperDollFrame then return end
@@ -287,22 +110,177 @@ function M:RefreshCharacter()
         end
     end
 end
+
+-- A single request driver owns inspection; the tooltip is only a consumer.
+local driver = CreateFrame("Frame")
+local memo = {}
+local active, nextRequest, wanted = nil, 0, nil
+local inventorySlots = {1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18}
+local function readGUID(unit)
+    if not unit then return end
+    local ok, value = pcall(UnitGUID, unit)
+    if ok and stringValue(value) then return value end
+end
+local function currentPlayer(frame)
+    if not frame or (frame.IsForbidden and frame:IsForbidden()) then return end
+    local _, token = frame:GetUnit()
+    if not stringValue(token) then return end
+    local ok, result = pcall(UnitIsPlayer, token)
+    if ok and usable(result) and result then return token, readGUID(token) end
+end
+local function enabled(frame)
+    local p = settings()
+    return p and p.tooltip and p.tooltip.enabled ~= false and p.tooltip.itemLevel ~= false
+        and not (addon.TooltipUsesCompactUnitView and addon.TooltipUsesCompactUnitView(frame))
+end
+local function showLevel(frame, value)
+    if not enabled(frame) or not number(value) or value <= 0 then return end
+    local name = frame:GetName()
+    if name then
+        for i = 1, frame:NumLines() do
+            local line = _G[name .. "TextLeft" .. i]
+            local content = line and line:GetText()
+            if stringValue(content) and content:find("Item Level:", 1, true) then return end
+        end
+    end
+    frame:AddLine(("Item Level: |cffffffff%.1f|r"):format(value), 1, 0.82, 0)
+end
+local function manualInspect()
+    return InspectFrame and InspectFrame:IsShown()
+end
+local function publish(key, value)
+    if not number(value) or value <= 0 then return end
+    memo[key] = {level = value, expires = GetTime() + 300}
+    local _, visible = currentPlayer(GameTooltip)
+    if GameTooltip:IsShown() and visible == key then
+        showLevel(GameTooltip, value)
+        GameTooltip:Show()
+    end
+end
+local function snapshot(unit)
+    local links = {}
+    for _, slot in ipairs(inventorySlots) do
+        local ok, link = pcall(GetInventoryItemLink, unit, slot)
+        if ok and stringValue(link) then links[slot] = link end
+    end
+    return links
+end
+local waiting = {}
+local function evaluate(key, record)
+    local total, filled = 0, 0
+    for slot, link in pairs(record.links) do
+        local level = getLevel(link)
+        if not level then return end
+        total = total + level
+        filled = filled + 1
+        if slot == 16 and not record.links[17] then
+            local getter = C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+            if getter then
+                local ok, _, _, _, equip = pcall(getter, link)
+                if ok and stringValue(equip) and equip == "INVTYPE_2HWEAPON" then total = total + level end
+            end
+        end
+    end
+    waiting[key] = nil
+    if filled > 0 then publish(key, total / #inventorySlots) end
+end
+local function receive(key)
+    if not active or not stringValue(key) or active.guid ~= key then return end
+    local request = active
+    active = nil
+    if manualInspect() or InCombatLockdown() then return end
+    local unit = request.token
+    if readGUID(unit) ~= key then
+        unit = currentPlayer(GameTooltip)
+        if readGUID(unit) ~= key then return end
+    end
+    local getter = C_PaperDollInfo and C_PaperDollInfo.GetInspectItemLevel
+    local ok, value
+    if getter then ok, value = pcall(getter, unit) end
+    if ok and number(value) and value > 0 then
+        publish(key, value)
+    else
+        local record = {links = snapshot(unit), expires = GetTime() + 10}
+        waiting[key] = record
+        evaluate(key, record)
+        if waiting[key] and C_Item and C_Item.RequestLoadItemDataByID then
+            for _, link in pairs(record.links) do
+                local id = tonumber(link:match("item:(%d+)"))
+                if id then pcall(C_Item.RequestLoadItemDataByID, id) end
+            end
+        end
+    end
+    if ClearInspectPlayer and not manualInspect() then pcall(ClearInspectPlayer) end
+end
+function M:ResetTooltipRow()
+    wanted = nil
+end
+function M:OnUnit(frame)
+    frame = frame or GameTooltip
+    if not enabled(frame) then return end
+    local unit, key = currentPlayer(frame)
+    if not key then return end
+    if key == readGUID("player") then
+        showLevel(frame, ownAverage())
+    else
+        local entry = memo[key]
+        if entry and entry.expires > GetTime() then
+            showLevel(frame, entry.level)
+        elseif frame == GameTooltip then
+            wanted = key
+        end
+    end
+end
+local tick = 0
+driver:SetScript("OnUpdate", function(_, elapsed)
+    tick = tick + elapsed
+    if tick < 0.2 then return end
+    tick = 0
+    local now = GetTime()
+    if active and active.deadline <= now then active = nil end
+    for key, record in pairs(waiting) do
+        if record.expires <= now then waiting[key] = nil end
+    end
+    if not wanted or active or now < nextRequest or InCombatLockdown() or manualInspect()
+        or not GameTooltip:IsShown() or not enabled(GameTooltip) then return end
+    local unit, key = currentPlayer(GameTooltip)
+    if key ~= wanted then wanted = nil; return end
+    if waiting[key] then return end
+    local entry = memo[key]
+    if entry and entry.expires > now then wanted = nil; return end
+    if not NotifyInspect or not CanInspect then return end
+    local ok, allowed = pcall(CanInspect, unit)
+    nextRequest = now + 1.5
+    if not ok or not usable(allowed) or not allowed then return end
+    active = {guid = key, token = unit, deadline = now + 4}
+    if not pcall(NotifyInspect, unit) then active = nil end
+end)
 function M:Initialize()
-    -- No Bazi tooltip pre/post-calls while testing original addons.
-    eventFrame:RegisterEvent("INSPECT_READY")
-    eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-    eventFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-    pcall(eventFrame.RegisterEvent,eventFrame,"PLAYER_AVG_ITEM_LEVEL_UPDATE")
-    eventFrame:SetScript("OnEvent",function(_,event,guid)
-        if event=="INSPECT_READY" then onInspectReady(guid)
-        elseif event=="GET_ITEM_INFO_RECEIVED" then
-            for waitingGUID in pairs(waitingLinks) do retrySavedLinks(waitingGUID) end
-        else M:RefreshCharacter() end
+    if self.initialized then return end
+    self.initialized = true
+    driver:RegisterEvent("INSPECT_READY")
+    driver:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+    driver:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+    pcall(driver.RegisterEvent, driver, "PLAYER_AVG_ITEM_LEVEL_UPDATE")
+    driver:SetScript("OnEvent", function(_, event, argument)
+        if event == "INSPECT_READY" then
+            receive(argument)
+        elseif event == "GET_ITEM_INFO_RECEIVED" then
+            for key, record in pairs(waiting) do evaluate(key, record) end
+            if PaperDollFrame and PaperDollFrame:IsShown() then M:RefreshCharacter() end
+        else
+            M:RefreshCharacter()
+        end
     end)
+    if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Unit then
+        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(frame)
+            M:OnUnit(frame)
+        end)
+    end
     if PaperDollFrame_SetLevel then
-        hooksecurefunc("PaperDollFrame_SetLevel",function() M:RefreshCharacter() end)
+        hooksecurefunc("PaperDollFrame_SetLevel", function() M:RefreshCharacter() end)
     end
     if PaperDollFrame then
-        PaperDollFrame:HookScript("OnShow",function() M:RefreshCharacter() end)
+        PaperDollFrame:HookScript("OnShow", function() M:RefreshCharacter() end)
     end
 end

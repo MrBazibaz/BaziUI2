@@ -125,3 +125,7 @@ At the project owner's request, all 124 legacy Arrow/zone crossing records, thei
 ## Final portal coordinate reference
 
 The single remaining Portal to Stormwind position (Alterac Mountains 12.0, 56.2) is corroborated by the published objective coordinates for quest 94947, Welcome to Azeroth: https://foreverquestlog.com/quests/94947/ . Object 631299 is identified at https://outof.games/realms/forever/object/631299-skyborne-portal-to-stormwind/ . The route is also described at https://www.wowhead.com/news/what-to-do-in-dalaran-in-wow-forever-383146 . Only the individual gameplay location fact is retained; no code, guide prose, assets or additional dependency imported. The public objective coordinate's upstream provenance is not independently established. In-game placement remains to be tested. This closes the point-coordinate review, not a blanket legal clearance of the complete addon or retained dungeon floor IDs.
+
+## Item level replacement (runtime testing pending)
+
+Removed both explicitly ported ilvl Forever player tooltip files from the tree and TOC, and removed the disabled adapted inspect workflow in ItemLevel.lua. A new single request driver uses client inspection and item APIs with per-GUID expiry and deferred item data events. Existing Bazi UI character labels, bag item level interface and item tooltip line retained. This is a replacement implementation, not a claim of certified clean-room development; client tests and comparison against upstream remain pending. Recovery baseline: a1d7382737f67c593b19b1de186ddc97453f26f8.
