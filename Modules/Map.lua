@@ -1111,6 +1111,64 @@ SlashCmdList.BAZIMAPLAYOUT = function()
     end
 end
 
+-- Read-only playback anchor diagnostic; safe to request during combat.
+SLASH_BAZIMAPPLAYDEBUG1 = "/bazimapplaydebug"
+SlashCmdList.BAZIMAPPLAYDEBUG = function()
+    local lines = {"Combat: "..tostring(InCombatLockdown())}
+    local function safe(v)
+        return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
+    end
+    local function name(f)
+        if not f then return "nil" end
+        local n=f.GetName and f:GetName()
+        return n or tostring(f)
+    end
+    local function inspect(label,f)
+        if not f then return end
+        local ok,err=pcall(function()
+            local l,r=f:GetLeft(),f:GetRight()
+            lines[#lines+1]=label.." "..name(f).." parent="..name(f:GetParent()).." protected="..tostring(f.IsProtected and f:IsProtected() or false)
+            if safe(l) and safe(r) and l and r then lines[#lines+1]=string.format("  left=%.1f right=%.1f",l,r) end
+            for i=1,f:GetNumPoints() do
+                local p,rel,rp,x,y=f:GetPoint(i)
+                if safe(p) and safe(rel) and safe(rp) and safe(x) and safe(y) then
+                    lines[#lines+1]=string.format("  %s -> %s %s %.1f %.1f",tostring(p),name(rel),tostring(rp),x or 0,y or 0)
+                end
+            end
+        end)
+        if not ok then lines[#lines+1]=label..": unavailable" end
+    end
+    local list=QuestScrollFrame or (QuestMapFrame and QuestMapFrame.QuestsFrame)
+    local parents, count={},0
+    for row in pairs(questListRows) do
+        if row:IsVisible() and row.TagText and row.TagText:IsShown() and row.Checkbox then
+            local parent=row:GetParent()
+            parents[parent]=true
+            local id=row.questID or row.QuestID
+            lines[#lines+1]="Quest "..(safe(id) and tostring(id) or "<protected>")
+            inspect("Row",row)
+            inspect("Title",row.Text)
+            inspect("Tag",row.TagText)
+            inspect("Checkbox",row.Checkbox)
+            count=count+1
+            if count>=5 then break end
+        end
+    end
+    for parent in pairs(parents) do
+        for _,button in ipairs({parent:GetChildren()}) do
+            if button.MatchBox and button.SetState and button.glyph and button:IsVisible() then
+                local id=button.questID or (button.soundData and button.soundData.questID)
+                inspect("Play quest "..(safe(id) and tostring(id) or "<protected>"),button)
+            end
+        end
+    end
+    if count==0 then lines[#lines+1]="No visible tagged quest rows found." end
+    if BaziUI.BugTab and BaziUI.BugTab.AddDiagnostic then
+        BaziUI.BugTab.AddDiagnostic("Map quest playback anchor diagnostics",table.concat(lines,"\n"))
+        print("BaziUI: Playback diagnostics saved to BugTab.")
+    end
+end
+
 local function applyChrome()
     if applyingChrome or InCombatLockdown() then return end
     applyingChrome = true
