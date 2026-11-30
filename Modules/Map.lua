@@ -1058,6 +1058,38 @@ local function placeWindowControls(maximized)
     fullscreenControls:SetShown(maximized and world:IsVisible())
 end
 
+SLASH_BAZIMAPLAYOUT1 = "/bazimaplayout"
+SlashCmdList.BAZIMAPLAYOUT = function()
+    if not world or not world:IsShown() then print("BaziUI: Open the world map first."); return end
+    local lines = {}
+    local function inspect(label, f)
+        if not f then return end
+        lines[#lines+1] = label .. ": " .. tostring(f:GetFrameStrata()) .. " level=" .. tostring(f:GetFrameLevel()) .. " alpha=" .. tostring(f:GetAlpha()) .. " effectiveAlpha=" .. tostring(f:GetEffectiveAlpha())
+        local l,b,w,h = f:GetRect()
+        if l and b and w and h then lines[#lines+1] = string.format("  rect %.1f %.1f %.1f %.1f", l,b,w,h) end
+        for i=1,f:GetNumPoints() do
+            local p, rel, rp, x, y = f:GetPoint(i)
+            lines[#lines+1] = string.format("  %s -> %s %s %.1f %.1f", tostring(p), rel and (rel:GetName() or tostring(rel)) or "nil", tostring(rp), x or 0, y or 0)
+        end
+    end
+    inspect("World",world)
+    inspect("Header",header)
+    inspect("Bazi border",border)
+    inspect("Native border",world.BorderFrame)
+    inspect("Canvas",world.ScrollContainer)
+    inspect("Quest",world.QuestLog or QuestMapFrame)
+    local list = QuestScrollFrame or (QuestMapFrame and QuestMapFrame.QuestsFrame)
+    inspect("Quest list",list)
+    inspect("Quest backdrop",list and list.baziQuestBackdrop)
+    for k,v in pairs(world) do
+        if type(k) == "string" and k:lower():find("spacer") and type(v) == "table" and v.GetFrameLevel then inspect(k,v) end
+    end
+    if BaziUI.BugTab and BaziUI.BugTab.AddDiagnostic then
+        BaziUI.BugTab.AddDiagnostic("World map layout diagnostics",table.concat(lines,"\n"))
+        print("BaziUI: Map diagnostics saved to BugTab.")
+    end
+end
+
 local function applyChrome()
     if applyingChrome or InCombatLockdown() then return end
     applyingChrome = true
