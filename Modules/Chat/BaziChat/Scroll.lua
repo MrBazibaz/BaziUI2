@@ -178,7 +178,7 @@ local function Bar(owner, layer, relief)
 	return bar
 end
 
--- The same bar for Everchat's other scrolling views (Whispers.lua).
+-- The same bar for BaziChat's other scrolling views (Whispers.lua).
 Scroll.CreateBar = Bar
 
 -- At the header's icons' size, on whole pixels; the top one flipped (turned,
@@ -302,7 +302,7 @@ local function Beat(t)
 	return math.max(Pulse(0.18, 0.09), 0.7 * Pulse(0.46, 0.11))
 end
 
--- In Everchat's small tooltip, like its other hints.
+-- In BaziChat's small tooltip, like its other hints.
 local function ShowBottomTip(button)
 	local art = bars[button:GetParent()]
 	local lines
@@ -562,7 +562,7 @@ local function Setup(chatFrame)
 	ShowArt(art)
 end
 
--- Another window's MinimalScrollBar (the options window's) in Everchat's
+-- Another window's MinimalScrollBar (the options window's) in BaziChat's
 -- look, in the game's gold whatever the chat's theme, as that window keeps
 -- it: always wide (a bar there is for using, and in no one's way), its
 -- chevrons the size of the game's own bar's.

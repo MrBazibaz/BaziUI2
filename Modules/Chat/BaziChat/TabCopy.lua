@@ -6,7 +6,7 @@ ns.TabCopy = TabCopy
 
 -- Setting the chat up again on every character is the chore players of every
 -- chat addon complain about most. Each character's tabs are remembered (their
--- names, what they show, font size, Everchat's alert switches and sound, and
+-- names, what they show, font size, BaziChat's alert switches and sound, and
 -- their order), and the options' "Copy tabs from another character" adds the
 -- ones this character lacks. Only when the player asks, and only adding: tabs
 -- already here are never changed or removed, General is left alone, and
@@ -170,7 +170,7 @@ local function OthersSorted()
 	return keys
 end
 
--- In Everchat's window look, like the options window (Options.CreateWindow),
+-- In BaziChat's window look, like the options window (Options.CreateWindow),
 -- above the options, where it's opened from.
 local function CreateDialog()
 	dialog = ns.Options.CreateWindow(WIDTH, L.tabCopyTitle, "FULLSCREEN_DIALOG")

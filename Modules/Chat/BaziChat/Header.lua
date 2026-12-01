@@ -4,7 +4,7 @@ local Theme = ns.Theme
 local Header = {}
 ns.Header = Header
 
--- The header. Everchat lays the docked tabs out itself, inside a frame that
+-- The header. BaziChat lays the docked tabs out itself, inside a frame that
 -- clips them: the strip scrolls smoothly when the tabs don't fit, and a tab is
 -- reordered by dragging it along the strip while the others slide to open a
 -- gap. The "+" follows the last tab (pinned at the right, next to a chevron
@@ -20,7 +20,7 @@ ns.Header = Header
 -- the strip docks it where the gap shows (while the cursor stays near the
 -- strip the window is invisible and a ghost tab rides the cursor).
 --
--- The order shown is Everchat's, saved per character: Blizzard keeps its own
+-- The order shown is BaziChat's, saved per character: Blizzard keeps its own
 -- (General and the combat log first, every other window after them).
 
 -- Temporary (whisper) tabs may carry secret names, so they keep Blizzard's
@@ -121,7 +121,7 @@ local addButton, titleBar, titleGrip
 local gripLetter
 -- Places the move grip (defined with it, below; the layout calls it).
 local PlaceGrip
--- Everchat's regions on Blizzard's overflow button.
+-- BaziChat's regions on Blizzard's overflow button.
 local chevron, chevronBack
 -- Unread marks: on the chevron, and on its list's rows (by row).
 local chevronMark
@@ -218,7 +218,7 @@ end
 local L = ns.L
 
 -- After Blizzard's OnEnter has built its tooltip (the tab's name and the
--- right-click line): the same in Everchat's small tooltip, like the "+" and
+-- right-click line): the same in BaziChat's small tooltip, like the "+" and
 -- the free space next to it, plus reordering while there's more than one tab
 -- and scrolling while some are out of view. A name that can't be read (a
 -- whisper's, in chat lockdown) keeps Blizzard's tooltip.
@@ -964,7 +964,7 @@ local function DockChanged()
 	return false
 end
 
--- `force`: something only Everchat knows changed (a tab's name).
+-- `force`: something only BaziChat knows changed (a tab's name).
 local function OnDockUpdated(force)
 	local selected = FCFDock_GetSelectedWindow(dock)
 	local selectionChanged = selected ~= lastSelected

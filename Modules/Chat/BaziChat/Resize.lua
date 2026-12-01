@@ -24,7 +24,7 @@ ns.Resize = Resize
 -- grip. Edit Mode still moves it.
 --
 -- The main window's size and position belong to Edit Mode. A size or place
--- set here is saved by Everchat and re-applied whenever Edit Mode applies its
+-- set here is saved by BaziChat and re-applied whenever Edit Mode applies its
 -- layout; moving or resizing the chat in Edit Mode hands control back to Edit
 -- Mode. Edit Mode's manager is never called (only asked whether it's active),
 -- so its code isn't tainted.

@@ -121,7 +121,7 @@ local function UpdateButton()
 	hover:SetAlpha(menu and menu:IsShown() and Theme.GLOW_OPEN_ALPHA or Theme.GLOW_HOVER_ALPHA)
 end
 
--- What it does, in Everchat's small tooltip; not over its open menu.
+-- What it does, in BaziChat's small tooltip; not over its open menu.
 local function ShowTooltip()
 	ns.Links.ShowSmallTip(button, "ANCHOR_TOP", { { L.newTabTitle, HIGHLIGHT_FONT_COLOR } })
 end
