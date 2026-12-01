@@ -93,7 +93,7 @@ local function refreshHover()
 end
 local function makeStats()
     if stats.fps or not cluster then return end
-    -- FlareUI anchors stats to the minimap frame, not to the Edit Mode cluster.
+    -- Anchor stats to the minimap frame, not to the Edit Mode cluster.
     -- Its border is a separate child of the cluster in Bazi UI.
     local anchor = addon.Minimap and addon.Minimap.Border or _G.Minimap or cluster
     local holder = CreateFrame("Frame", nil, anchor)

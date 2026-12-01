@@ -363,7 +363,7 @@ function M:Initialize()
         end)
     end
     -- The runtime diagnostic proved GLOBAL_MOUSE_DOWN reaches the map while
-    -- the FlareUI-style overlay never receives OnMouseDown/OnMouseUp here.
+    -- the overlay never receives OnMouseDown/OnMouseUp here.
     -- Use the observed working event for the micro menu exclusively.
     local watcher = CreateFrame("Frame")
     watcher:RegisterEvent("GLOBAL_MOUSE_DOWN")
