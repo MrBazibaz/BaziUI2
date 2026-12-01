@@ -438,7 +438,7 @@ local smallTip
 -- offset the anchor. Returns the tooltip, shown.
 local function ShowTip(owner, anchor, lines, x, y, small)
 	if not smallTip then
-		smallTip = CreateFrame("GameTooltip", "BaziEverchatSmallTooltip", UIParent, "GameTooltipTemplate")
+		smallTip = CreateFrame("GameTooltip", "BaziChatSmallTooltip", UIParent, "GameTooltipTemplate")
 	end
 	smallTip:SetOwner(owner, anchor, x or 0, y or 0)
 	for _, line in ipairs(lines) do
@@ -448,7 +448,7 @@ local function ShowTip(owner, anchor, lines, x, y, small)
 	local font = small and (GameTooltipTextSmall or GameFontHighlightSmall) or GameTooltipText
 	for index = 1, smallTip:NumLines() do
 		local header = not small and index == 1 and GameTooltipHeaderText
-		_G["BaziEverchatSmallTooltipTextLeft" .. index]:SetFontObject(header or font)
+		_G["BaziChatSmallTooltipTextLeft" .. index]:SetFontObject(header or font)
 	end
 	smallTip:Show()
 	return smallTip
