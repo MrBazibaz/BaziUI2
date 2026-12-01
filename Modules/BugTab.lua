@@ -57,6 +57,7 @@ end
 
 function bugs.SelectedSound()
     local sound = store.sound
+    -- Migrate legacy saved sound paths without loading assets from another addon.
     if type(sound) == "string" and sound:find("Everchat\\Sounds\\", 1, true) then
         return soundPath .. "Urgent.ogg"
     end
