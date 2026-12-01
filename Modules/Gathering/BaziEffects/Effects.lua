@@ -1,5 +1,5 @@
 -- Derived from Lueur 2.0.0 by Armytille (MIT). See LICENSE.txt.
--- Lueur : les effets
+-- Gathering effects
 -- Un effet est une façon de dessiner la lueur posée sur l'objet visé. Glow.lua fait vivre
 -- l'état commun à tous (arrivée, à portée, indisponible, couleur) et le passe à chaque image
 -- à l'effet choisi, qui ne fait que placer et teinter ses propres couches.

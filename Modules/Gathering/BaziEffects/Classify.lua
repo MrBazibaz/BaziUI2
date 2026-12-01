@@ -1,5 +1,5 @@
 -- Derived from Lueur 2.0.0 by Armytille (MIT). See LICENSE.txt.
--- Lueur : ce qu'est la cible
+-- Target classification
 -- Le jeu ne dit pas ce qu'est un objet du décor. Sa catégorie se lit dans le curseur qu'il lui
 -- donnerait, dans son numéro (le flotteur), dans les quêtes en cours et dans son nom (objets de
 -- quête, coffres) ; son état, dans la portée d'interaction. Ce fichier trouve aussi la cible
