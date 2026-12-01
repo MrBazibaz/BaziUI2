@@ -7,8 +7,8 @@ ns.History = History
 -- character and added back when the game loads, with
 -- their own times (Timestamps) and without lighting tabs (Alerts).
 --
--- It can be turned off (/everchat history), which also deletes what's saved,
--- and cleared (/everchat history clear): whispers included, it's private chat
+-- It can be turned off (the chat command history), which also deletes what's saved,
+-- and cleared (the chat command history clear): whispers included, it's private chat
 -- kept in a file on the player's computer.
 --
 -- Only the game's own chat messages are kept (AddMessage with an event):

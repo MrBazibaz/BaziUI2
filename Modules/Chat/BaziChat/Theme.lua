@@ -18,7 +18,7 @@ Theme.TIME = CreateColor(0.55, 0.52, 0.48)
 
 -- The chat's look, chosen in the options (Appearance > Window: Theme and
 -- Minimal style): the open tab's metal frame, the lines where the header and
--- footer meet the messages, the tab names, Everchat's glyphs and the rail's
+-- footer meet the messages, the tab names, BaziChat's glyphs and the rail's
 -- buttons, and the header's color. Gold is the game's own; Silver and Bronze
 -- are the same pieces in another metal. The minimal style, in any of them,
 -- has no frame: the open tab is marked by its name and by the header's line,
@@ -33,12 +33,12 @@ Theme.TIME = CreateColor(0.55, 0.52, 0.48)
 -- row inside it that softens it (a lone 1px line looked ruled, "web").
 -- TAB_TEXT, _HOVER, TAB_OPEN: tab names at rest a muted gold (a warm tan
 -- read less like the game), lighter under the mouse, the open tab's in gold.
--- GLYPH, _HOVER: Everchat's glyphs on the chat (the "+", the chevrons, the
+-- GLYPH, _HOVER: BaziChat's glyphs on the chat (the "+", the chevrons, the
 -- grips, the scroll bar), like the glyphs on Blizzard's chat buttons,
 -- brighter under the mouse, with a soft glow (GLOW, Media/Halo) behind them
 -- instead of a lighter square. The current game's look: flat surfaces, gold
 -- accents, thin metal lines and glows, not 2004's textures and bevels.
--- RAIL_ICON: Everchat's white rail glyphs tinted like the game's gold ones.
+-- RAIL_ICON: BaziChat's white rail glyphs tinted like the game's gold ones.
 -- THUMB, _HOVER: the scroll bar's thumb, bronze-gold, gold under the mouse.
 -- RIM_TOP: the open tab's frame at its top, light metal; down its sides it
 -- turns into the header's line (LINE at HEADER_LINE_ALPHA) where they meet
@@ -61,7 +61,7 @@ Theme.TIME = CreateColor(0.55, 0.52, 0.48)
 -- light line around it. STRIP_HIDDEN: no header or footer fill at all, the
 -- tabs and the field standing over the world.
 -- GAME_ART: the game's own tabs, tab font and field box instead of
--- Everchat's (Tabs.lua, EditBox.lua); the minimal style doesn't apply.
+-- BaziChat's (Tabs.lua, EditBox.lua); the minimal style doesn't apply.
 local PALETTES = {
 	gold = {
 		HEADER = { 42 / 255, 34 / 255, 24 / 255, 0.93 },
@@ -158,7 +158,7 @@ local PALETTES = {
 		STRIP_HIDDEN = false,
 		GAME_ART = false,
 	},
-	-- The chat as the game drew it before Everchat: its own tabs (their
+	-- The chat as the game drew it before BaziChat: its own tabs (their
 	-- dark tops, the open one lit, the light under the mouse) in its font and
 	-- gold, floating over the messages with no strip behind them, no line,
 	-- shadow or side bar panel, and its own box around the field.
@@ -222,7 +222,7 @@ local MINIMAL = {
 -- the minimal style only names some of them: one left out would keep the
 -- previous theme's (tools/theme_test.lua checks).
 Theme.THEMES = { "gold", "silver", "bronze", "classic" }
--- What the options offer: a style (Everchat's own look, its minimal one or
+-- What the options offer: a style (BaziChat's own look, its minimal one or
 -- the game's) and, but for the game's, its metal (a palette).
 Theme.STYLES = { "everchat", "minimal", "classic" }
 Theme.METALS = { "gold", "silver", "bronze" }

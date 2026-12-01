@@ -1,4 +1,4 @@
--- Settings and integration for the MIT-licensed Everchat runtime. See Everchat/LICENSE.
+-- Settings and integration for the chat runtime. See BaziChat/LICENSE for upstream attribution.
 BaziUI.Chat = {}
 local ns = BaziUI.Chat
 
@@ -10,13 +10,13 @@ local DEFAULTS = {
 	-- Quests, items and spells other players link, named in this client's
 	-- language (Names.lua).
 	localNames = true,
-	-- Everchat's buttons on the side rail (Buttons.lua): copy, options and the
+	-- BaziChat's buttons on the side rail (Buttons.lua): copy, options and the
 	-- audio alerts' bell (railMute, below) by default.
 	railCopy = false,
 	railClear = false,
 	railOptions = true,
 	railRoll = false,
-	-- The chat's look (Theme.lua): "everchat", "minimal" (no frame on the
+	-- The chat's look (Theme.lua): "BaziChat", "minimal" (no frame on the
 	-- open tab) or "classic" (the game's own tabs and box); in the first two,
 	-- its metal, "gold", "silver" or "bronze".
 	theme = "everchat",
@@ -72,14 +72,14 @@ local DEFAULTS = {
 	mentions = true,
 	-- ...and the whisper sound plays (Alerts.lua).
 	mentionSound = true,
-	-- No Everchat sounds at all until turned back on: the rail's bell (Alerts.lua).
+	-- No BaziChat sounds at all until turned back on: the rail's bell (Alerts.lua).
 	soundsMuted = false,
 	railMute = true,
 	-- The whisper notices' switch (Whispers.lua), above the bell.
 	railWhispers = true,
 	-- The side bar's eye, going through the chat's states at rest (chatRest).
 	railHide = true,
-	-- No Everchat sounds in combat or inside instances (Alerts.lua).
+	-- No BaziChat sounds in combat or inside instances (Alerts.lua).
 	quietInCombat = false,
 	-- A mark before friends' and guild members' names in public channels (Channels.lua).
 	socialMarks = true,

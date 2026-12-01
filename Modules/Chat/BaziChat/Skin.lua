@@ -652,10 +652,10 @@ Skin.CreateShadow = CreateShadow
 
 -- The game's own Background setting (a tab's menu > Background: a color
 -- and an opacity slider) sets the card's color and how solid it is.
--- Opacity: its default (25%) is Everchat's look; below it the card fades out
+-- Opacity: its default (25%) is BaziChat's look; below it the card fades out
 -- with the slider, down to just the text at 0, and above it the fills reach
 -- full opacity at 100%. Lines, shadow and hairline fade with the fills, so a
--- clear chat has no card left. Color: the default black is Everchat's warm
+-- clear chat has no card left. Color: the default black is BaziChat's warm
 -- black; any other color tints the card dark (a bright color at the card's
 -- 89% would bury the text), the header a little lighter.
 -- Read with GetChatWindowInfo, then from FCF_SetWindowColor/Alpha's own
@@ -746,7 +746,7 @@ end
 -- The message area's color and alpha for the window's setting. With the
 -- game's art (Theme.GAME_ART) it's the game's own background, the setting's
 -- color and opacity as they are, so it's as see-through as the game's tabs
--- standing on it; otherwise Everchat's card for that setting.
+-- standing on it; otherwise BaziChat's card for that setting.
 local function BodyLook(chatFrame, opacity)
 	local color = ns.db.backgroundColor
 	if color then return color[1], color[2], color[3], opacity end
@@ -1440,7 +1440,7 @@ end
 -- A floating window's minimize button (the game shows it only while the
 -- window is undocked) stood alone beside the card, the one piece left of
 -- the game's button column there. It moves into the window's header, at its
--- right end, drawn as Everchat's other header controls are: its gold "-"
+-- right end, drawn as BaziChat's other header controls are: its gold "-"
 -- (Media/IconMinimize), lit under the mouse with the glow, or, with the
 -- game's art, drawn as the tabs' letters are (Tabs.CreateLetterGlyph). Its
 -- click stays the game's own. It rests with the chat's controls.
@@ -1583,7 +1583,7 @@ local function StyleCombatLogFilters()
 	if skin then
 		table.insert(skin.openTab, bar)
 		ApplyChrome(skin, skin.lit)
-		-- Its lines have no spacing of Everchat's (Timestamps.lua), so the
+		-- Its lines have no spacing of BaziChat's (Timestamps.lua), so the
 		-- frame's own callback tells when they move.
 		COMBATLOG:AddOnDisplayRefreshedCallback(ns.Guard("Skin.CombatLogEdges", function()
 			if Theme.hiddenAtRest then
