@@ -109,7 +109,7 @@ end
 -- With `lineID` (Lines.lua, readable lines only) the time is a link: clicking
 -- it opens the line as text, ready to copy (Links.lua), as BasicChatMods and
 -- Prat let players do.
-local LINE_LINK = "|Haddon:Everchat:line:%d|h%s|h"
+local LINE_LINK = "|Haddon:BaziChat:line:%d|h%s|h"
 
 function Timestamps.Prefix(text, clock, lineID)
 	if not IsEnabled() then
