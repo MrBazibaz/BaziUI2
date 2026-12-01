@@ -55,9 +55,9 @@ Modules\HUDAmmo.lua
 Modules\Auras.lua
 Modules\CastBars.lua
 Modules\Gathering\Bootstrap.lua
-Modules\Gathering\Lueur\Words.lua
-Modules\Gathering\Lueur\Effects.lua
-Modules\Gathering\Lueur\Classify.lua
+Modules\Gathering\BaziEffects\Words.lua
+Modules\Gathering\BaziEffects\Effects.lua
+Modules\Gathering\BaziEffects\Classify.lua
 Modules\Gathering\Gathering.lua
 Modules\Gathering\Fishing.lua
 Modules\Chat\Chat.lua

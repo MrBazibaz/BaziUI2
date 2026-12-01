@@ -9,7 +9,7 @@ or declare the current package cleared for publication.
 - **EverChat — Lokzsxf:** MIT. Original copyright and license in
   Modules/Chat/BaziChat/LICENSE. https://www.curseforge.com/wow/addons/everchat
 - **Lueur — Armytille:** MIT. Original copyright and license in
-  Modules/Gathering/Lueur/LICENSE.txt, covering the identified Lua and gathering
+  Modules/Gathering/BaziEffects/LICENSE.txt, covering the identified Lua and gathering
   textures. https://www.curseforge.com/wow/addons/lueur
 - **FlareUI — Malkkav:** MIT-licensed code; design and behavior references and
   adapted minimap implementation. Credit to FlareUI.

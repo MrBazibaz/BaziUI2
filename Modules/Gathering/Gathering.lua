@@ -1,7 +1,7 @@
 local G = BaziUI.Gathering
 local ns = G.vendor
 local safe = ns.SafeCall
-local media = "Interface\\AddOns\\BaziUI\\Assets\\Gathering\\Lueur\\"
+local media = "Interface\\AddOns\\BaziUI\\Assets\\Gathering\\BaziEffects\\"
 
 local function skillTooLow(color)
     return color and color.r >= 0.65 and color.g <= 0.35 and color.b <= 0.35
