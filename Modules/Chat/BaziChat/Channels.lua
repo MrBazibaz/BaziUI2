@@ -643,7 +643,7 @@ end
 -- shows what the name does. Not inside the game's link: shift-clicking that
 -- one puts its text in the edit box, and an icon in it would make it a link
 -- the game can't send.
-Channels.ICON_LINK = "addon:Everchat:icon:"
+Channels.ICON_LINK = "addon:BaziChat:icon:"
 
 local function IconLink(data, picture)
 	return "|H" .. Channels.ICON_LINK .. data .. "|h" .. picture .. "|h"

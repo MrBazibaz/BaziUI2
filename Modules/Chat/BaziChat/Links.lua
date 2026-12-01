@@ -6,14 +6,14 @@ ns.Links = Links
 
 -- Web addresses in chat become links; clicking one opens a small window with
 -- the address selected, ready for Ctrl+C (the game can't open a browser).
--- The link is an addon hyperlink (|Haddon:Everchat:url:...|h), which Blizzard
+-- The link is an addon hyperlink (|Haddon:BaziChat:url:...|h), which Blizzard
 -- hands to addons through EventRegistry's "SetItemRef" event without running
 -- any of its own link code. Lines.lua applies it to each line it can read
 -- (secret messages pass untouched). Text already inside a link (items,
 -- players, the game's own web links) is left alone.
-local LINK_PREFIX = "addon:Everchat:url:"
+local LINK_PREFIX = "addon:BaziChat:url:"
 -- The time at the start of a line (Timestamps.lua): opens that line as text.
-local LINE_PREFIX = "addon:Everchat:line:"
+local LINE_PREFIX = "addon:BaziChat:line:"
 -- Everchat's links in a line (web addresses, "inv") are in the game's gold
 -- and in brackets (2026-10-13, the user): brackets are how the game's chat
 -- shows what can be clicked, and players' addresses aren't links in the game,
@@ -116,7 +116,7 @@ end
 -- game's gold like the web links, and in brackets: gold without them is how
 -- Everchat marks a mention, which can't be clicked (2026-10-13, the user:
 -- the first build's light blue looked worse; Prat's were yellow, ffff00).
-local INVITE_PREFIX = "addon:Everchat:inv:"
+local INVITE_PREFIX = "addon:BaziChat:inv:"
 local INVITE_EVENTS = { CHAT_MSG_WHISPER = true, CHAT_MSG_GUILD = true, CHAT_MSG_OFFICER = true }
 -- Only the short forms players type to ask, as whole words: full words
 -- ("invite", "invita", "инвайт") also come up in conversation and in
@@ -386,10 +386,16 @@ function Links.CreateCopyEntry(chatFrame)
 	end)
 end
 
+-- Accept legacy hyperlinks from saved chat history.
+local function NormalizeChatLink(link)
+	return (link:gsub("^addon:Everchat:", "addon:BaziChat:", 1))
+end
+
 local function OnLinkClicked(_, link, _, button, chatFrame)
 	if type(link) ~= "string" then
 		return
 	end
+	link = NormalizeChatLink(link)
 	local iconLink = ns.Channels.ICON_LINK
 	if link:sub(1, #iconLink) == iconLink then
 		-- An item's, spell's or quest's icon (Channels.AddIcons): a plain
@@ -474,6 +480,7 @@ function Links.OnHoverLink(owner, link)
 		return
 	end
 	-- An icon before a link stands for the same thing (Channels.AddIcons).
+	link = NormalizeChatLink(link)
 	local iconLink = ns.Channels.ICON_LINK
 	if link:sub(1, #iconLink) == iconLink then
 		link = link:sub(#iconLink + 1)
