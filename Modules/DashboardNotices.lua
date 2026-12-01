@@ -131,8 +131,60 @@ function D.IsKillMessage(message)
     return false
 end
 
+-- Remember observed enemies by name and GUID. XP messages identify the killed
+-- creature by name, not by the currently selected target.
+local observed = {}
+local function rememberEnemy(unit)
+    if not D.Call(UnitCanAttack, "player", unit) or D.Call(UnitIsPlayer, unit) then return end
+    local guid, name, level = D.Call(UnitGUID, unit), D.Call(UnitName, unit), D.Call(UnitLevel, unit)
+    if type(guid) ~= "string" or type(name) ~= "string" or type(level) ~= "number" or level == 0 then return end
+    local at = GetTime()
+    for id, info in pairs(observed) do
+        if at - info.at > 120 then observed[id] = nil end
+    end
+    observed[guid] = {name = name, level = level, at = at}
+end
+
+local difficultyEvents = CreateFrame("Frame")
+for _, eventName in ipairs({"PLAYER_TARGET_CHANGED", "NAME_PLATE_UNIT_ADDED", "UNIT_HEALTH", "PLAYER_ENTERING_WORLD"}) do
+    difficultyEvents:RegisterEvent(eventName)
+end
+difficultyEvents:SetScript("OnEvent", function(_, eventName, unit)
+    if eventName == "PLAYER_ENTERING_WORLD" then wipe(observed); rememberEnemy("target")
+    elseif eventName == "PLAYER_TARGET_CHANGED" then rememberEnemy("target")
+    elseif eventName == "NAME_PLATE_UNIT_ADDED" then rememberEnemy(unit)
+    elseif unit == "target" or unit and unit:match("^nameplate%d+$") then
+        rememberEnemy(unit)
+        local guid = D.Call(UnitGUID, unit)
+        if guid and observed[guid] and D.Call(UnitIsDead, unit) then observed[guid].deadAt = GetTime() end
+    end
+end)
+
+function D.IsStreakKill(message)
+    if not D.IsKillMessage(message) then return false end
+    local name
+    for _, key in ipairs(killFormats) do
+        local xp = tonumber(matchFormat(message, _G[key], false, 2))
+        if xp and xp > 0 then name = matchFormat(message, _G[key], false, 1); break end
+    end
+    local at, deadGrey, seenGrey, seenRelevant, deadRelevant = GetTime(), false, false, false, false
+    for _, info in pairs(observed) do
+        if info.name == name and at - info.at <= 120 then
+            local color = info.level > 0 and D.Call(GetQuestDifficultyColor, info.level)
+            local grey = type(color) == "table" and color.r == 0.5 and color.g == 0.5 and color.b == 0.5
+            if grey then seenGrey = true else seenRelevant = true end
+            if info.deadAt and at - info.deadAt <= 3 then
+                if grey then deadGrey = true else deadRelevant = true end
+            end
+        end
+    end
+    if deadGrey ~= deadRelevant then return not deadGrey end
+    -- If the level is unknown or same-name enemies disagree, retain XP-based behavior.
+    return not (seenGrey and not seenRelevant)
+end
+
 local function killNotice(message)
-    if not grouped() and D.IsKillMessage(message) then
+    if not grouped() and D.IsStreakKill(message) then
         local total, best = accumulate("kills", 1)
         local tier = 0
         for index, milestone in ipairs(milestones) do if total >= milestone.at then tier = index end end

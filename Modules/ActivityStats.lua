@@ -3155,7 +3155,7 @@ events:SetScript("OnEvent", function(_, event, first, second, third, fourth, fif
                 break
             end
         end
-        if not isGrouped() then
+        if not isGrouped() and D.IsStreakKill(first) then
             local at = GetTime()
             chain = (lastKill and at - lastKill < 20 and chain or 0) + 1
             lastKill = at
