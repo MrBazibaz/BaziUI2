@@ -5,7 +5,7 @@ local addon = BaziUI
 addon.BossFrames = addon.BossFrames or {}
 local M = addon.BossFrames
 
--- Use a grayscale gradient as the actual StatusBar fill, like FlareUI.
+-- Use a grayscale gradient as the actual StatusBar fill.
 -- Tinting stays with the existing health/power code; no extra overlay layers.
 local function applyBarGradient(bar, direction)
     if not bar then return end
@@ -503,7 +503,7 @@ local function updateExtras(f, own)
     local classification = UnitClassification and readable(UnitClassification(unit))
     f.classIcon:SetShown(own.showClassification ~= false and
         (previewIndicators or classification == "elite" or classification == "rare" or classification == "rareelite" or classification == "worldboss"))
-    -- FlareUI uses Blizzard's native boss-portrait atlas, which is higher quality
+    -- Use Blizzard's native boss-portrait atlas, which is higher quality
     -- than the tiny world-quest dragon marker.
     local atlas
     if type(GetBossPortraitFrameData) == "function" then
@@ -532,7 +532,7 @@ local function layout(f, settings)
     local centreX = (side == "LEFT" and -5 or 5) + (tonumber(settings.portraitX) or 0)
     local centreY = tonumber(settings.portraitY) or 0
     local rimSize = portraitSize * 62 / 48
-    -- FlareUI UnitFramesRing.lua: portrait is 86% of ring diameter; backing 94%.
+    -- Portrait sizing: portrait is 86% of ring diameter; backing 94%.
     local innerSize = rimSize * 0.90
     local backSize = innerSize -- matching portrait and background masks avoid a transparent gap
     f.portraitAnchor:ClearAllPoints()
@@ -818,7 +818,7 @@ local function update(f)
     unitFrames.SetBarText(f.powerText, f.unit, own.powerText or "", false)
     updateExtras(f, own)
     if f.unit == "pet" then updatePetExtras(f) end
-    -- FlareUI's so-called "3d" mode is a Blizzard-rendered static portrait.
+    -- The "3d" mode is a Blizzard-rendered static portrait.
     -- Keep one masked texture in both modes; optional zoom changes its crop.
     SetPortraitTexture(f.portrait, f.unit, true)
     f.portrait:SetTexCoord(own.flipPortrait and 1 or 0, own.flipPortrait and 0 or 1, 0, 1)
@@ -1087,7 +1087,7 @@ local function create(key, spec)
     bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", side=="LEFT" and -4 or -49, 4)
     -- Keep the square backing fully transparent: its corners otherwise show outside the rim.
     bg:SetColorTexture(0.10, 0.065, 0.035, 0)
-    -- FlareUI-style composition: compact bronze plate, circular portrait on the outer side.
+    -- Frame composition: compact bronze plate, circular portrait on the outer side.
     -- Uses Blizzard's own ring atlas and portrait mask, not FlareUI's excluded artwork.
     local side = f.portraitSide
     -- Use the same Blizzard tooltip border texture, but at a slimmer edge size.
