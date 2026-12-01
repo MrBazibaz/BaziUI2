@@ -1705,9 +1705,16 @@ local function CreateProfilesPage()
     feedback:SetPoint("RIGHT", create, "RIGHT", -22, 0)
     feedback:SetJustifyH("LEFT")
     local refresh
-    local function createProfile(copyCurrent)
-        local created, errorText = database:CreateProfile(name:GetText(), copyCurrent)
-        if not created then feedback:SetText(errorText); return end
+    local function createProfile(copyCurrent, overwrite)
+        local created, errorText, existing = database:CreateProfile(overwrite or name:GetText(), copyCurrent, overwrite)
+        if not created then
+            if copyCurrent and existing then
+                StaticPopup_Show("BAZI_OVERWRITE_PROFILE_TEMPLATE", existing, nil, existing)
+            else
+                feedback:SetText(errorText)
+            end
+            return
+        end
         selected, selectedLabel = "template:" .. created, created
         managed = created
         name:SetText("")
@@ -1715,6 +1722,11 @@ local function CreateProfilesPage()
         refresh()
         feedback:SetText('Saved "' .. created .. '" as a template.')
     end
+    StaticPopupDialogs.BAZI_OVERWRITE_PROFILE_TEMPLATE = {
+        text = 'Replace template "%s" with current settings, including sounds?',
+        button1 = YES, button2 = CANCEL, timeout = 0, whileDead = true, hideOnEscape = true,
+        OnAccept = function(_, value) createProfile(true, value) end,
+    }
     name:SetScript("OnEnterPressed", function() createProfile(true) end)
     local blank = addon.Theme:CreateButton(create, "Create blank", 118, 25)
     blank:SetPoint("TOPRIGHT", -22, -46)

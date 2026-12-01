@@ -202,13 +202,19 @@ function database:ExportDefaults(name)
     return table.concat(lines, "\n") .. "\n"
 end
 
-function database:CreateProfile(name, copyCurrent)
+function database:CreateProfile(name, copyCurrent, overwrite)
     name = type(name) == "string" and name:match("^%s*(.-)%s*$") or ""
     if name == "" or (strlenutf8 or string.len)(name) > 48 or name:find("[%c|]") then
         return nil, "Enter a profile name up to 48 characters."
     end
     for existing in pairs(BaziUIDB.profiles) do
-        if existing:lower() == name:lower() then return nil, "A profile with that name already exists." end
+        if existing:lower() == name:lower() then
+            if not (copyCurrent and overwrite == existing) then
+                return nil, "A profile with that name already exists.", existing
+            end
+            name = existing
+            break
+        end
     end
     if copyCurrent and addon.Chat and addon.Chat.active then addon.Chat.TabCopy.Snapshot() end
     BaziUIDB.profiles[name] = CopyDefaults(copyCurrent and addon.db.profile or defaults.profile, {})
