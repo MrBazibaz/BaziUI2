@@ -252,15 +252,15 @@ end
 
 local function start(events)
     local db = settings()
-    local everchat = C_AddOns and C_AddOns.IsAddOnLoaded("Everchat")
-    if not db.enabled or everchat then
+    local conflictingChatLoaded = C_AddOns and C_AddOns.IsAddOnLoaded("Everchat")
+    if not db.enabled or conflictingChatLoaded then
         if db.nativeTimestamps then
             if C_CVar.GetCVar("showTimestamps") == "none" then
                 C_CVar.SetCVar("showTimestamps", db.nativeTimestamps)
             end
             db.nativeTimestamps = nil
         end
-        if db.enabled and everchat then ns.Print("Chat is paused while Everchat is loaded.") end
+        if db.enabled and conflictingChatLoaded then ns.Print("Chat is paused while Everchat is loaded.") end
         return
     end
     local timeFormat = C_CVar.GetCVar("showTimestamps")
