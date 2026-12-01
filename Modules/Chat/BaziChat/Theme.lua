@@ -224,7 +224,7 @@ local MINIMAL = {
 Theme.THEMES = { "gold", "silver", "bronze", "classic" }
 -- What the options offer: a style (BaziChat's own look, its minimal one or
 -- the game's) and, but for the game's, its metal (a palette).
-Theme.STYLES = { "everchat", "minimal", "classic" }
+Theme.STYLES = { "framed", "minimal", "classic" }
 Theme.METALS = { "gold", "silver", "bronze" }
 Theme.PALETTES = PALETTES
 Theme.MINIMAL = MINIMAL

@@ -16,10 +16,10 @@ local DEFAULTS = {
 	railClear = false,
 	railOptions = true,
 	railRoll = false,
-	-- The chat's look (Theme.lua): "BaziChat", "minimal" (no frame on the
+	-- The chat's look (Theme.lua): "framed", "minimal" (no frame on the
 	-- open tab) or "classic" (the game's own tabs and box); in the first two,
 	-- its metal, "gold", "silver" or "bronze".
-	theme = "everchat",
+	theme = "framed",
 	themeMetal = "gold",
 	-- Chat bubbles (Fonts.lua): their font ("friz", the game's, or a chat
 	-- font's key) and size.
@@ -101,6 +101,7 @@ local DEFAULTS = {
 local function settings()
     local profile = BaziUI.db.profile
     profile.chat = profile.chat or {}
+    if profile.chat.theme == "everchat" then profile.chat.theme = "framed" end
     if profile.chat.chatFont == "game" then profile.chat.chatFont = "general" end
     for key, value in pairs(DEFAULTS) do
         if profile.chat[key] == nil then
