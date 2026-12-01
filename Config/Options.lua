@@ -5104,7 +5104,7 @@ local function CreateGatheringPage()
                     layer:SetBlendMode("ADD")
                     layers[index] = layer
                 end
-                layer:SetTexture(ASSET .. "Gathering\\Lueur\\" .. file .. ".tga")
+                layer:SetTexture(ASSET .. "Gathering\\BaziEffects\\" .. file .. ".tga")
                 layer:SetSize(width * 60, height * 60)
                 layer:SetPoint("CENTER", tile, "CENTER", x * 60, y * 60 - 10)
                 local mix = core and 0.6 or 0
