@@ -59,7 +59,7 @@ L.optionAlertStyleTip = "Задает, как вкладки показываю�
 L.tabSound = "Звуковой сигнал"
 L.optionsOpenButton = "Открыть настройки"
 L.optionsVersion = "Версия %s"
-L.optionsPanelHint = "Также командой /everchat или кнопкой %s на боковой панели."
+L.optionsPanelHint = "Также командой /bazi или кнопкой %s на боковой панели."
 L.optionsText = "Текст"
 L.optionsWindow = "Окно"
 L.optionsLabels = "Имена и ссылки"
@@ -291,7 +291,7 @@ L.historyCleared = "Сохранённый чат удалён; то, что н�
 L.diagOn = "Режим диагностики: BaziChat не трогает строки чата (без времени, значков, точек непрочитанного и сохранённого чата). /everchat diag выключает его."
 L.fontReset = "Размер шрифта %d во всех окнах — значение по умолчанию для этого экрана."
 L.layoutReset = "Размер и положение чата возвращены режиму редактирования; /reload, чтобы применить."
-L.installed = "v%s установлена. /everchat — настройки."
+L.installed = "v%s установлена. /bazi — настройки."
 L.updated = "обновлена до v%s."
 
 L.linkTitle = "Веб-ссылка"

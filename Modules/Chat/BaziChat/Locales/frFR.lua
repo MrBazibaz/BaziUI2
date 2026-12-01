@@ -59,7 +59,7 @@ L.optionAlertStyleTip = "Définit comment les onglets affichent les messages non
 L.tabSound = "Alerte audio"
 L.optionsOpenButton = "Ouvrir les options"
 L.optionsVersion = "Version %s"
-L.optionsPanelHint = "Aussi avec /everchat ou %s sur la barre latérale."
+L.optionsPanelHint = "Aussi avec /bazi ou %s sur la barre latérale."
 L.optionsText = "Texte"
 L.optionsWindow = "Fenêtre"
 L.optionsLabels = "Noms et liens"
@@ -291,7 +291,7 @@ L.historyCleared = "Discussion enregistrée supprimée ; ce qui est à l'écran 
 L.diagOn = "Mode diagnostic : BaziChat ne touche pas aux lignes du chat (ni heure, ni icônes, ni points de non-lus, ni historique). /everchat diag le désactive."
 L.fontReset = "Taille de police %d dans toutes les fenêtres, la valeur par défaut pour cet écran."
 L.layoutReset = "Taille et position de la discussion rendues au mode Édition ; /reload pour appliquer."
-L.installed = "v%s installé. /everchat pour les options."
+L.installed = "v%s installé. /bazi pour les options."
 L.updated = "mis à jour en v%s."
 
 L.linkTitle = "Lien web"

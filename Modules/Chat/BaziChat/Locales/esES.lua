@@ -55,7 +55,7 @@ L.optionAlertStyleTip = "Cambia cómo muestran las pestañas los mensajes sin le
 L.tabSound = "Alerta de sonido"
 L.optionsOpenButton = "Abrir opciones"
 L.optionsVersion = "Versión %s"
-L.optionsPanelHint = "También con /everchat o con %s de la barra lateral."
+L.optionsPanelHint = "También con /bazi o con %s de la barra lateral."
 L.optionsText = "Texto"
 L.optionsWindow = "Ventana"
 L.optionsLabels = "Nombres y enlaces"
@@ -285,7 +285,7 @@ L.historyCleared = "Chat guardado borrado; lo que hay en pantalla se va en la si
 L.diagOn = "Modo diagnóstico: BaziChat no toca las líneas del chat (sin hora, iconos, puntos de no leído ni chat guardado). /everchat diag lo desactiva."
 L.fontReset = "Tamaño de fuente %d en todas las ventanas, el predeterminado para esta pantalla."
 L.layoutReset = "Tamaño y posición del chat devueltos al Modo Edición; /reload para aplicarlo."
-L.installed = "v%s instalado. /everchat para las opciones."
+L.installed = "v%s instalado. /bazi para las opciones."
 L.updated = "actualizado a v%s."
 
 L.linkTitle = "Enlace web"
