@@ -183,7 +183,7 @@ local function TabFor(conv)
 	return _G[DEFAULT_CHAT_FRAME:GetName() .. "Tab"]
 end
 
--- What the notice would open, for /everchat whispers.
+-- What the notice would open, for whisper diagnostics.
 function Whispers.Report()
 	print("BaziChat whispers: whisperMode = " .. tostring(C_CVar.GetCVar("whisperMode")))
 	for _, name in ipairs(CHAT_FRAMES) do

@@ -83,7 +83,7 @@ local function Compose(chatFrame, original, entry)
 end
 
 -- The lines as the game writes them, for a before-and-after picture of the
--- same lines (/everchat plain): nothing composed, no time. Not saved.
+-- same lines in plain mode: nothing composed, no time. Not saved.
 local plain = false
 
 -- What a remembered line shows: composed, with its time, or as written.
