@@ -105,7 +105,7 @@ end
 -- whispers, a shop's door bell for Trade, a kalimba for mixed or other talk
 -- (General, a channel's tab). In v0.39.0 and v0.40.0 the sound belonged to
 -- the message's kind, and before v0.41.0 a switch per kind sat beside the
--- tabs' own switches: two boxes for one thing, the user found. Everchat's own
+-- tabs' own switches: two boxes for one thing, the user found. BaziChat's own
 -- sounds (Media/Sounds, made by art/sounds.py; CLAUDE.md has the rounds
 -- tried).
 -- It plays when the tab's first unread message arrives, then at most once a
@@ -203,7 +203,7 @@ local function SharedName(key)
 end
 
 -- The library's own "None" is silent (the value 1, or a silent file in older
--- copies), and Everchat's sounds are already listed as they are.
+-- copies), and BaziChat's sounds are already listed as they are.
 local function Offered(name, file)
 	if (type(file) ~= "string" and type(file) ~= "number") or file == 1 then
 		return false
@@ -494,7 +494,7 @@ function Alerts.PlayTabSound(chatFrame)
 	Play(SoundOf(Alerts.GetTabSound(chatFrame)))
 end
 
--- Silent while the player has muted Everchat's audio alerts (the rail's
+-- Silent while the player has muted BaziChat's audio alerts (the rail's
 -- bell or the options; 2026-10-12, a "do not disturb" kept apart from the
 -- rule below), or by that rule while fighting or inside an instance.
 local function Quiet()
@@ -991,7 +991,7 @@ local FIRST_NAME_MIN = 3
 -- key = its first name in lower case: a line without any key can't mention
 -- anyone }: the character's own and, with `mentionAlts` (2026-10-14, the
 -- user's call, from the research on other chat addons), the account's other
--- characters Everchat has seen, so a guildmate asking for an alt is seen too.
+-- characters BaziChat has seen, so a guildmate asking for an alt is seen too.
 local mentionNames
 
 local function AnyCase(text)
@@ -1013,7 +1013,7 @@ local function NameEntry(name)
 	return entry
 end
 
--- The account's other characters, from the keys Everchat saves its data
+-- The account's other characters, from the keys BaziChat saves its data
 -- under ("Name Surname-Realm"; names have no hyphens, realms may). A key with
 -- the first name alone, kept under the old form until that character logs in
 -- again, is left out: matched as a full name, in any case, a first name that
@@ -1309,7 +1309,7 @@ local function SetupAllChatFrames()
 	end
 end
 
--- Everchat's part of the tab menu, all added here so its order never
+-- BaziChat's part of the tab menu, all added here so its order never
 -- depends on which addon callback runs first: at the top, a section in
 -- Blizzard's style (a gold title like their "Display" and "Filters", the
 -- switch for the tab's visual alert and the one for its sound; which sound is chosen
