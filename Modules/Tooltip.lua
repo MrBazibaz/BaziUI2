@@ -119,7 +119,7 @@ local function UpdateHealth()
         SetNativeBarHidden(db.enabled and mode == "off")
         return
     end
-    -- FlareUI approach: never reanchor Blizzard's native status bar.
+    -- Never reanchor Blizzard's native status bar.
     -- Its secure health values and layout belong to Blizzard.
     local native = _G.GameTooltipStatusBar or tip.StatusBar
     if not native then return end
@@ -146,7 +146,7 @@ local function UpdateHealth()
         SetNativeBarHidden(true)
         return
     end
-    -- FlareUI uses a fixed inset and never repositions its bar based
+    -- Use a fixed inset and never reposition the bar based
     -- on text width or tooltip contents. Only fall back if padding is secret.
     local placement = mode
     if mode == "insideBottom" and not SafeToPad() then placement = "below" end
